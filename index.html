@@ -1013,6 +1013,222 @@
 
     .toast.show { transform: translateY(0); opacity: 1; }
 
+    /* iOS Switch & Community Users Directory */
+    .ios-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background: linear-gradient(135deg, #10b981, #3b82f6);
+      border-color: transparent;
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .user-card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .user-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .user-card-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .user-avatar-lg {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .user-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .you-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(91, 156, 246, 0.35);
+    }
+
+    .taste-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.34);
+    }
+
+    .user-stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .user-stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .user-stat-pill strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .user-stat-pill span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .user-fav-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .user-fav-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .compare-score-pill {
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(7, 19, 26, 0.78);
+      backdrop-filter: blur(10px);
+      color: #93c5fd;
+      border: 1px solid rgba(91, 156, 246, 0.4);
+    }
+
+    .card-note-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .empty-state {
       text-align: center;
       padding: 46px 20px;
@@ -1070,6 +1286,7 @@
         <button class="nav-pill" data-route="#/ratings" onclick="navigate('#/ratings')">
           Мои оценки <span class="pill-badge" id="navRatingsCount">0</span>
         </button>
+        <button class="nav-pill" data-route="#/users" onclick="navigate('#/users')">Пользователи</button>
       </nav>
 
       <div class="nav-actions">
@@ -1083,7 +1300,7 @@
   <main class="container" id="app"></main>
 
   <footer class="footer">
-    <div>© 2026 <strong>Kinoshki</strong> — Каталог фильмов и сериалов, оценки 0–100, актёры дубляжа и облачная синхронизация</div>
+    <div>© 2026 <strong>Kinoshki</strong> — Каталог фильмов и сериалов, оценки 0–100, актёры дубляжа и сообщество</div>
     <div id="footerStatus">Локальное хранилище готово</div>
   </footer>
 
@@ -1554,11 +1771,22 @@
       // Favorite person live search state
       favPersonSearchQuery: '',
       favPersonRole: 'Актёр',
+      // Community users & public profiles state
+      publicUsers: [],
+      usersLoading: false,
+      usersError: '',
+      usersSearchQuery: '',
+      usersSort: 'recent',
+      viewedUserProfile: null,
+      viewedUserLoading: false,
+      viewedUserError: '',
+      viewedUserFilter: 'all',
+      viewedUserSort: 'score_desc',
       ratings: readLS(STORAGE_KEYS.RATINGS, {}),
       customTitles: readLS(STORAGE_KEYS.CUSTOM_TITLES, {}),
       favTitles: readLS(STORAGE_KEYS.FAV_TITLES, []),
       favPeople: readLS(STORAGE_KEYS.FAV_PEOPLE, []),
-      profile: readLS(STORAGE_KEYS.PROFILE, { nickname: 'Киноман', avatarType: 'preset', avatarValue: 'p1', updatedAt: 0 }),
+      profile: readLS(STORAGE_KEYS.PROFILE, { nickname: 'Киноман', bio: '', isPublic: true, avatarType: 'preset', avatarValue: 'p1', updatedAt: 0 }),
       theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark',
       fbConfig: readLS(STORAGE_KEYS.FB_CONFIG, null) || DEFAULT_FIREBASE_CONFIG,
       kpApiKey: localStorage.getItem(STORAGE_KEYS.KP_KEY) || '',
@@ -2454,6 +2682,51 @@
           customSeasons: state.customSeasons, customDubs: state.customDubs, customCast: state.customCast, profile: state.profile, updatedAt: now
         }));
         await setDoc(doc(fbDb, 'kinobaza_users', state.user.uid), payload, { merge: true });
+
+        // Publish public profile card (never includes email)
+        try {
+          const activeRated = getActiveRatedTitles();
+          const avgScore = activeRated.length ? Math.round(activeRated.reduce((acc, x) => acc + x.rating.score, 0) / activeRated.length) : 0;
+          const ratingsList = activeRated.map(({ id, rating, item }) => ({
+            id,
+            score: rating.score,
+            note: rating.note || '',
+            updatedAt: rating.updatedAt || now,
+            meta: {
+              title: item.title || id,
+              originalTitle: item.originalTitle || '',
+              year: item.year || '',
+              type: item.type || 'movie',
+              kpId: item.kpId || null,
+              genres: (item.genres || []).slice(0, 3),
+              posterUrl: state.customPosters[id] || item.posterUrl || state.posterCache[id] || '',
+              colors: item.colors || ['#102542', '#3b82f6', '#14b8a6']
+            }
+          }));
+
+          const publicPayload = JSON.parse(JSON.stringify({
+            uid: state.user.uid,
+            nickname: state.profile.nickname || 'Киноман',
+            bio: state.profile.bio || '',
+            avatarType: state.profile.avatarType || 'preset',
+            avatarValue: state.profile.avatarValue || 'p1',
+            isPublic: state.profile.isPublic !== false,
+            stats: {
+              ratedCount: activeRated.length,
+              avgScore,
+              favTitlesCount: state.favTitles.length,
+              favPeopleCount: state.favPeople.length
+            },
+            favTitles: state.favTitles.slice(0, 10),
+            favPeople: state.favPeople.slice(0, 10),
+            ratingsList,
+            updatedAt: now
+          }));
+          await setDoc(doc(fbDb, 'kinoshki_public_profiles', state.user.uid), publicPayload, { merge: true });
+        } catch (pubErr) {
+          console.warn('Public profile publish skipped:', pubErr.code || pubErr.message);
+        }
+
         state.cloudUpdatedAt = now;
         state.syncStatus = 'online';
         state.syncError = '';
@@ -2465,27 +2738,155 @@
       }
     }
 
+    async function loadPublicUsers(force = false) {
+      if (state.usersLoading) return;
+      if (!force && state.publicUsers.length && !state.usersError) return;
+      if (!fbDb || !window._fbModules) {
+        setTimeout(() => { if (fbDb && state.route === '#/users') loadPublicUsers(true); }, 900);
+        return;
+      }
+      state.usersLoading = true;
+      state.usersError = '';
+      renderApp();
+      try {
+        const { collection, getDocs } = window._fbModules.fsMod;
+        const snap = await getDocs(collection(fbDb, 'kinoshki_public_profiles'));
+        const list = [];
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          if (d && d.isPublic !== false) {
+            list.push({ uid: docSnap.id, ...d });
+          }
+        });
+        state.publicUsers = list;
+      } catch (err) {
+        state.usersError = err.code || err.message || 'permission-denied';
+      } finally {
+        state.usersLoading = false;
+        if (state.route === '#/users') renderApp();
+      }
+    }
+
+    async function loadSinglePublicUser(uid) {
+      if (!uid) return;
+      const cached = state.publicUsers.find(u => u.uid === uid);
+      if (cached) state.viewedUserProfile = cached;
+      if (!fbDb || !window._fbModules) {
+        setTimeout(() => { if (fbDb && state.route.startsWith('#/user/')) loadSinglePublicUser(uid); }, 900);
+        return;
+      }
+      state.viewedUserLoading = !cached;
+      state.viewedUserError = '';
+      renderApp();
+      try {
+        const { doc, getDoc } = window._fbModules.fsMod;
+        const snap = await getDoc(doc(fbDb, 'kinoshki_public_profiles', uid));
+        if (!snap.exists() || snap.data()?.isPublic === false) {
+          state.viewedUserProfile = null;
+          state.viewedUserError = 'not-found';
+        } else {
+          state.viewedUserProfile = { uid: snap.id, ...snap.data() };
+        }
+      } catch (err) {
+        state.viewedUserError = err.code || err.message || 'permission-denied';
+      } finally {
+        state.viewedUserLoading = false;
+        if (state.route.startsWith('#/user/')) renderApp();
+      }
+    }
+
+    function computeTasteMatch(otherRatingsList) {
+      if (!Array.isArray(otherRatingsList) || !otherRatingsList.length) return null;
+      const myRated = getActiveRatedTitles();
+      if (!myRated.length) return null;
+      const myMap = new Map(myRated.map(x => [x.id, x.rating.score]));
+      let sharedCount = 0;
+      let totalDiff = 0;
+      otherRatingsList.forEach(r => {
+        if (r && typeof r.score === 'number' && myMap.has(r.id)) {
+          sharedCount++;
+          totalDiff += Math.abs(myMap.get(r.id) - r.score);
+        }
+      });
+      if (!sharedCount) return null;
+      const avgDiff = totalDiff / sharedCount;
+      return { percent: Math.max(0, Math.round(100 - avgDiff)), sharedCount };
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return 'Недавно';
+      const diffMin = Math.floor((Date.now() - ts) / 60000);
+      if (diffMin < 2) return 'Только что';
+      if (diffMin < 60) return `${diffMin} мин. назад`;
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return `${diffHours} ч. назад`;
+      const diffDays = Math.floor(diffHours / 24);
+      if (diffDays < 30) return `${diffDays} дн. назад`;
+      return new Date(ts).toLocaleDateString('ru-RU');
+    }
+
+    function renderFirestoreRulesNotice() {
+      const rulesSnippet = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /kinobaza_users/{userId} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n    match /kinoshki_public_profiles/{userId} {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == userId;\n    }\n  }\n}`;
+      return `
+        <section class="bento-card" style="max-width:720px;margin:0 auto;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--warning);">
+            ${icon('alertCircle', 'sf-icon-lg')}
+            <h2 style="font-size:19px;font-weight:800;color:var(--text);">Нужно открыть доступ к публичным профилям в Firestore</h2>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+            База данных вернула <code>permission-denied</code> для коллекции <code>kinoshki_public_profiles</code>. Чтобы все пользователи могли видеть профили друг друга, откройте <strong>Firebase Console → Firestore Database → Rules</strong> и опубликуйте эти правила:
+          </p>
+          <pre class="code-box" id="publicRulesCode">${escapeHtml(rulesSnippet)}</pre>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn-primary" onclick="copyTextSafe(document.getElementById('publicRulesCode').textContent, 'Правила Firestore скопированы')">${icon('copy', 'sf-icon-sm')} Скопировать правила</button>
+            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', 'sf-icon-sm')} Проверить снова</button>
+          </div>
+        </section>
+      `;
+    }
+
     async function signInGoogle() {
-      if (!fbAuth || !window._fbModules) { showToast('Подключение к облаку ещё загружается...'); return; }
+      if (!fbAuth || !window._fbModules) {
+        showToast('Облако инициализируется, попробуйте через секунду');
+        return;
+      }
       const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = window._fbModules.authMod;
       const provider = new GoogleAuthProvider();
-      try { await signInWithPopup(fbAuth, provider); showToast('Вход через Google выполнен'); }
-      catch (e) {
-        if (e.code === 'auth/popup-blocked' || /mobile|android|iphone/i.test(navigator.userAgent)) await signInWithRedirect(fbAuth, provider);
-        else showToast('Ошибка входа: ' + (e.message || e.code));
+      try {
+        await signInWithPopup(fbAuth, provider);
+        showToast('Вход через Google выполнен');
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || /mobile|android|iphone/i.test(navigator.userAgent)) {
+          await signInWithRedirect(fbAuth, provider);
+        } else {
+          showToast('Ошибка входа: ' + (e.message || e.code));
+        }
       }
     }
 
     async function signInOrRegisterEmail(isRegister) {
-      if (!fbAuth || !window._fbModules) { showToast('Подключение к облаку ещё загружается...'); return; }
+      if (!fbAuth || !window._fbModules) {
+        showToast('Облако инициализируется, попробуйте через секунду');
+        return;
+      }
       const email = (document.getElementById('authEmail')?.value || '').trim();
       const pass = (document.getElementById('authPass')?.value || '').trim();
-      if (!email || pass.length < 6) { showToast('Введите email и пароль (минимум 6 символов)'); return; }
+      if (!email || pass.length < 6) {
+        showToast('Введите email и пароль (минимум 6 символов)');
+        return;
+      }
       const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = window._fbModules.authMod;
       try {
-        if (isRegister) { await createUserWithEmailAndPassword(fbAuth, email, pass); showToast('Аккаунт создан и подключён к облаку'); }
-        else { await signInWithEmailAndPassword(fbAuth, email, pass); showToast('Вход выполнен'); }
-      } catch (e) { showToast('Ошибка: ' + (e.message || e.code)); }
+        if (isRegister) {
+          await createUserWithEmailAndPassword(fbAuth, email, pass);
+          showToast('Аккаунт создан и подключён к облаку');
+        } else {
+          await signInWithEmailAndPassword(fbAuth, email, pass);
+          showToast('Вход выполнен');
+        }
+      } catch (e) {
+        showToast('Ошибка: ' + (e.message || e.code));
+      }
     }
 
     async function signOutCloud() {
@@ -2498,7 +2899,9 @@
     /* =========================================================================
        8. ROUTING & HEADER / THEME MANAGEMENT
        ========================================================================= */
-    function navigate(hash) { window.location.hash = hash; }
+    function navigate(hash) {
+      window.location.hash = hash;
+    }
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -2513,36 +2916,44 @@
     }
 
     function renderAvatarHtml(profile, sizeClass = 'sf-icon-sm') {
-      if (profile.avatarType === 'custom' && profile.avatarValue) return `<img src="${escapeHtml(profile.avatarValue)}" alt="Avatar" />`;
-      const preset = AVATAR_PRESETS.find(p => p.id === profile.avatarValue) || AVATAR_PRESETS[0];
+      const p = profile || {};
+      if (p.avatarType === 'custom' && p.avatarValue) {
+        return `<img src="${escapeHtml(p.avatarValue)}" referrerpolicy="no-referrer" alt="Avatar" />`;
+      }
+      const preset = AVATAR_PRESETS.find(x => x.id === p.avatarValue) || AVATAR_PRESETS[0];
       return `<span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${preset.bg};color:#fff;">${icon(preset.iconName, sizeClass)}</span>`;
     }
 
     function updateHeaderUI() {
       const logoBox = document.getElementById('brandLogoIcon');
       if (logoBox) logoBox.innerHTML = icon('playFill');
+
       const addBtn = document.getElementById('navAddBtn');
       if (addBtn) addBtn.innerHTML = `${icon('plus', 'sf-icon-sm')} Добавить фильм`;
 
+      const ratedCount = getActiveRatedTitles().length;
       const badge = document.getElementById('navRatingsCount');
-      if (badge) badge.textContent = String(getActiveRatedTitles().length);
+      if (badge) badge.textContent = String(ratedCount);
 
       const currentPath = (state.route || '#/').split('?')[0];
-      document.querySelectorAll('#mainNav .nav-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.route === currentPath));
+      document.querySelectorAll('#mainNav .nav-pill').forEach(btn => {
+        const routeMatch = btn.dataset.route === currentPath || (btn.dataset.route === '#/users' && currentPath.startsWith('#/user/'));
+        btn.classList.toggle('active', routeMatch);
+      });
 
-      const accountSlot = document.getElementById('accountActionSlot');
-      if (accountSlot) {
+      const slot = document.getElementById('accountActionSlot');
+      if (slot) {
         if (state.user) {
           const dotClass = state.syncStatus === 'online' ? 'online' : state.syncStatus === 'syncing' ? 'syncing' : state.syncStatus === 'error' ? 'error' : '';
-          accountSlot.innerHTML = `
-            <button class="profile-chip" title="Настройки профиля" onclick="navigate('#/profile')">
+          slot.innerHTML = `
+            <button class="profile-chip" onclick="navigate('#/profile')" title="Настройки профиля">
               <span class="avatar-mini">${renderAvatarHtml(state.profile, 'sf-icon-sm')}</span>
               <span>${escapeHtml(state.profile.nickname || 'Профиль')}</span>
               <span class="sync-dot ${dotClass}"></span>
             </button>
           `;
         } else {
-          accountSlot.innerHTML = `
+          slot.innerHTML = `
             <button class="btn-primary" style="height:36px;padding:0 15px;font-size:13px;" onclick="navigate('#/login')">
               ${icon('login', 'sf-icon-sm')} Вход
             </button>
@@ -2560,12 +2971,13 @@
     }
 
     /* =========================================================================
-       9. VIEWS RENDERING
+       9. VIEWS: CATALOG, DETAIL (5 <-> 50 CAST/DUB/CREW), LOGIN, PROFILE, USERS
        ========================================================================= */
     function renderMovieCard(item) {
       const ratingObj = state.ratings[item.id];
       const hasScore = ratingObj && !ratingObj.deleted && typeof ratingObj.score === 'number';
-      const favActive = isFavTitle(buildFavKey(item.id, 'overall'));
+      const favKey = buildFavKey(item.id, 'overall');
+      const favActive = isFavTitle(favKey);
 
       return `
         <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">
@@ -2576,7 +2988,7 @@
               ${item.isEnglish ? '<span class="dub-pill">RU Дубляж</span>' : ''}
             </div>
             <div class="card-bottom-badges">
-              ${item.kpRating ? `<span class="kp-badge">${item.kpRating}</span>` : '<span></span>'}
+              ${item.kpRating ? `<span class="kp-badge">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}</span>` : '<span></span>'}
               <div style="display:flex;align-items:center;gap:6px;">
                 ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(ratingObj.score)}">${ratingObj.score}</span>` : ''}
                 <button class="fav-heart-btn ${favActive ? 'active' : ''}" title="В любимые тайтлы" onclick="event.stopPropagation(); toggleFavTitle('${escapeHtml(item.id)}')">
@@ -2608,14 +3020,20 @@
         if (state.selectedGenre !== 'Все' && !(item.genres || []).includes(state.selectedGenre)) return false;
         if (state.selectedPersonFilter) {
           const pLow = state.selectedPersonFilter.toLowerCase();
-          const inCast = (item.cast || []).some(c => c.name.toLowerCase().includes(pLow));
+          const inCast = getCastForTitle(item).some(c => c.name.toLowerCase().includes(pLow));
           const inDub = getDubCastForTitle(item).some(d => d.name.toLowerCase().includes(pLow));
-          const inCrew = (item.crew || []).some(c => c.name.toLowerCase().includes(pLow));
+          const inCrew = getCrewForTitle(item).some(c => c.name.toLowerCase().includes(pLow));
           if (!inCast && !inDub && !inCrew) return false;
         }
         if (year && Number(item.year) !== year) return false;
         if (qLower) {
-          const hay = [item.title, item.originalTitle, String(item.year || ''), ...(item.genres || []), ...(item.cast || []).map(c => c.name), ...getDubCastForTitle(item).map(d => d.name), ...(item.crew || []).map(c => c.name)].join(' ').toLowerCase();
+          const hay = [
+            item.title, item.originalTitle, String(item.year || ''),
+            ...(item.genres || []),
+            ...getCastForTitle(item).map(c => c.name),
+            ...getDubCastForTitle(item).map(d => d.name),
+            ...getCrewForTitle(item).map(c => c.name)
+          ].join(' ').toLowerCase();
           return hay.includes(qLower);
         }
         return true;
@@ -2623,12 +3041,19 @@
 
       return `
         <section class="hero-section">
-          <div class="hero-eyebrow">Каталог фильмов и сериалов • Оценки 0–100 • Актёры дубляжа</div>
+          <div class="hero-eyebrow">Персональный рейтинг 0–100 • Сезоны • Актёры дубляжа</div>
           <h1 class="hero-title">Ваша киновселенная на русском</h1>
-          <p class="hero-sub">Находите фильмы и сериалы, оценивайте каждый сезон и серию от 0 до 100 и собирайте любимых актёров дубляжа.</p>
+          <p class="hero-sub">Находите фильмы и сериалы, оценивайте каждый сезон и серию от 0 до 100 и делитесь профилем с другими участниками.</p>
           <form class="search-box" onsubmit="event.preventDefault(); searchKinopoiskAndWiki(state.searchQuery);">
             <span class="search-icon">${icon('search')}</span>
-            <input id="mainSearchInput" class="search-input" type="text" placeholder="Поиск фильмов, мультфильмов и сериалов..." value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery = this.value; renderCatalogGridOnly();" />
+            <input
+              id="mainSearchInput"
+              class="search-input"
+              type="text"
+              placeholder="Поиск фильмов, сериалов и актёров..."
+              value="${escapeHtml(state.searchQuery)}"
+              oninput="state.searchQuery = this.value; renderCatalogGridOnly();"
+            />
             ${state.searchQuery ? `<button type="button" class="search-clear" onclick="state.searchQuery=''; state.liveResults=[]; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
             <button type="submit" class="btn-primary">${state.isSearching ? 'Поиск...' : 'Найти'}</button>
           </form>
@@ -2664,16 +3089,23 @@
       const container = document.getElementById('catalogGridContainer');
       if (!container) return;
       const filterType = state.route === '#/movies' ? 'movie' : state.route === '#/series' ? 'series' : 'all';
+      const allItems = getAllCatalogItems();
       const { cleanQuery, year } = parseSearchQuery(state.searchQuery);
       const qLower = cleanQuery.toLowerCase();
 
-      const filtered = getAllCatalogItems().filter(item => {
+      const filtered = allItems.filter(item => {
         if (filterType === 'movie' && item.type !== 'movie') return false;
         if (filterType === 'series' && item.type !== 'series') return false;
         if (state.selectedGenre !== 'Все' && !(item.genres || []).includes(state.selectedGenre)) return false;
         if (year && Number(item.year) !== year) return false;
         if (qLower) {
-          const hay = [item.title, item.originalTitle, String(item.year || ''), ...(item.genres || []), ...(item.cast || []).map(c => c.name), ...getDubCastForTitle(item).map(d => d.name), ...(item.crew || []).map(c => c.name)].join(' ').toLowerCase();
+          const hay = [
+            item.title, item.originalTitle, String(item.year || ''),
+            ...(item.genres || []),
+            ...getCastForTitle(item).map(c => c.name),
+            ...getDubCastForTitle(item).map(d => d.name),
+            ...getCrewForTitle(item).map(c => c.name)
+          ].join(' ').toLowerCase();
           return hay.includes(qLower);
         }
         return true;
@@ -2695,12 +3127,18 @@
       }
 
       const item = getTitleById(titleId);
-      if (!item) return `<div class="empty-state"><h2>Тайтл не найден</h2><br/><button class="btn-primary" onclick="navigate('#/')">Вернуться в каталог</button></div>`;
+      if (!item) {
+        return `<div class="empty-state"><h2>Тайтл не найден</h2><br/><button class="btn-primary" onclick="navigate('#/')">Вернуться в каталог</button></div>`;
+      }
 
       const seasons = getSeasonsForTitle(item);
-      if (item.type === 'series' && !seasons.some(s => s.num === state.selectedSeason)) state.selectedSeason = seasons[0]?.num || 1;
+      if (item.type === 'series' && !seasons.some(s => s.num === state.selectedSeason)) {
+        state.selectedSeason = seasons[0]?.num || 1;
+      }
       const currentSeasonObj = seasons.find(s => s.num === state.selectedSeason) || seasons[0];
-      if (currentSeasonObj && state.selectedEpisode > currentSeasonObj.episodes) state.selectedEpisode = 1;
+      if (currentSeasonObj && state.selectedEpisode > currentSeasonObj.episodes) {
+        state.selectedEpisode = 1;
+      }
 
       const ratingRecord = state.ratings[item.id] && !state.ratings[item.id].deleted ? state.ratings[item.id] : null;
       let activeScore = 85;
@@ -2742,59 +3180,49 @@
         }
       }
 
-      const favKey = buildFavKey(
-        item.id,
-        item.type === 'series' ? state.detailScope : 'overall',
-        state.selectedSeason,
-        state.selectedEpisode
-      );
+      const favKey = buildFavKey(item.id, item.type === 'series' ? state.detailScope : 'overall', state.selectedSeason, state.selectedEpisode);
       const isFavCurrent = isFavTitle(favKey);
 
       const allCast = getCastForTitle(item);
       const allDub = getDubCastForTitle(item);
       const allCrew = getCrewForTitle(item);
 
-      // Trigger background extended staff hydration (up to 50)
+      const castQ = state.castFilterQuery.trim().toLowerCase();
+      const filteredCast = castQ ? allCast.filter(a => `${a.name} ${a.role || ''}`.toLowerCase().includes(castQ)) : allCast;
+      const visibleCast = state.castExpanded ? filteredCast.slice(0, 50) : filteredCast.slice(0, 5);
+
+      const dubQ = state.dubFilterQuery.trim().toLowerCase();
+      const filteredDub = dubQ ? allDub.filter(d => `${d.name} ${d.role || ''} ${d.dubsFor || ''}`.toLowerCase().includes(dubQ)) : allDub;
+      const visibleDub = state.dubExpanded ? filteredDub.slice(0, 50) : filteredDub.slice(0, 5);
+
+      const crewQ = state.crewFilterQuery.trim().toLowerCase();
+      const filteredCrew = crewQ ? allCrew.filter(c => `${c.name} ${c.role || ''}`.toLowerCase().includes(crewQ)) : allCrew;
+      const visibleCrew = state.crewExpanded ? filteredCrew.slice(0, 50) : filteredCrew.slice(0, 5);
+
       if (!state.staffCache[item.id] && !hydratingStaffIds.has(item.id)) {
         setTimeout(() => hydrateExtendedStaff(item), 80);
       }
-
-      // Compute visible slices: 5 when collapsed, up to 50 when expanded (with optional mini-search)
-      const castFilter = state.castFilterQuery.trim().toLowerCase();
-      const filteredCast = state.castExpanded && castFilter
-        ? allCast.filter(a => `${a.name} ${a.role || ''}`.toLowerCase().includes(castFilter))
-        : allCast;
-      const visibleCast = state.castExpanded ? filteredCast.slice(0, 50) : allCast.slice(0, 5);
-
-      const dubFilter = state.dubFilterQuery.trim().toLowerCase();
-      const filteredDub = state.dubExpanded && dubFilter
-        ? allDub.filter(d => `${d.name} ${d.role || ''} ${d.dubsFor || ''}`.toLowerCase().includes(dubFilter))
-        : allDub;
-      const visibleDub = state.dubExpanded ? filteredDub.slice(0, 50) : allDub.slice(0, 5);
-
-      const crewFilter = state.crewFilterQuery.trim().toLowerCase();
-      const filteredCrew = state.crewExpanded && crewFilter
-        ? allCrew.filter(c => `${c.name} ${c.role || ''}`.toLowerCase().includes(crewFilter))
-        : allCrew;
-      const visibleCrew = state.crewExpanded ? filteredCrew.slice(0, 50) : allCrew.slice(0, 5);
-
-      // Lazy/batched portrait hydration: only for currently visible people
-      const visiblePeopleNames = [...visibleCast.map(c => c.name), ...visibleDub.map(d => d.name), ...visibleCrew.map(c => c.name)];
-      if (visiblePeopleNames.length) setTimeout(() => hydratePersonPortraits(visiblePeopleNames, 4), 60);
+      setTimeout(() => {
+        hydratePersonPortraits([
+          ...visibleCast.map(a => a.name),
+          ...visibleDub.map(d => d.name),
+          ...visibleCrew.map(c => c.name)
+        ], 4);
+      }, 60);
 
       return `
         <div class="detail-back">
           <button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} Назад в каталог</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-secondary" onclick="state.showPosterEditor = !state.showPosterEditor; renderApp();">${icon('photo', 'sf-icon-sm')} Изменить обложку</button>
+            <button class="btn-secondary" onclick="state.showPosterEditor=!state.showPosterEditor; renderApp();">${icon('photo', 'sf-icon-sm')} Изменить обложку</button>
           </div>
         </div>
 
         ${state.showPosterEditor ? `
           <div class="bento-card" style="padding:16px 20px;margin-bottom:18px;">
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-              <input id="customPosterUrlInput" class="form-input" style="flex:1;min-width:240px;" type="url" placeholder="Вставьте прямую ссылку на обложку (или оставьте пустым для сброса)" value="${escapeHtml(state.customPosters[item.id] || '')}" />
-              <button class="btn-primary" onclick="saveCustomPosterUrl('${escapeHtml(item.id)}')">Применить</button>
+              <input id="customPosterUrlInput" class="form-input" style="flex:1;min-width:220px;" type="url" placeholder="Вставьте прямую ссылку на обложку (оставьте пустым для сброса)..." value="${escapeHtml(state.customPosters[item.id] || '')}" />
+              <button class="btn-primary" onclick="saveCustomPosterUrl('${escapeHtml(item.id)}')">Сохранить обложку</button>
               <button class="btn-secondary" onclick="state.showPosterEditor=false; renderApp();">Отмена</button>
             </div>
           </div>
@@ -2810,8 +3238,8 @@
               ${item.year ? `<span class="type-pill">${escapeHtml(item.year)}</span>` : ''}
               ${item.country ? `<span class="type-pill">${escapeHtml(item.country)}</span>` : ''}
               ${item.duration ? `<span class="type-pill">${escapeHtml(item.duration)}</span>` : ''}
-              ${item.kpRating ? `<span class="kp-badge">Рейтинг ${item.kpRating}</span>` : ''}
-              ${item.isEnglish ? `<span class="dub-pill">Английский оригинал • RU Дубляж</span>` : ''}
+              ${item.kpRating ? `<span class="kp-badge">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}</span>` : ''}
+              ${item.isEnglish ? `<span class="dub-pill">Оригинал EN • RU Дубляж</span>` : ''}
             </div>
 
             <div>
@@ -2829,12 +3257,11 @@
               <button class="btn-primary" onclick="toggleFavTitle('${escapeHtml(item.id)}', '${item.type === 'series' ? state.detailScope : 'overall'}', ${state.selectedSeason}, ${state.selectedEpisode})">
                 ${isFavCurrent ? `${icon('heartFill', 'sf-icon-sm')} В любимых тайтлах` : `${icon('heart', 'sf-icon-sm')} В любимые`}${item.type === 'series' && state.detailScope === 'season' ? ` (Сезон ${state.selectedSeason})` : item.type === 'series' && state.detailScope === 'episode' ? ` (С${state.selectedSeason}·Э${state.selectedEpisode})` : ''}
               </button>
-              ${item.type === 'series' ? `<button class="btn-secondary" onclick="state.showSeasonEditor = !state.showSeasonEditor; renderApp();">${icon('gear', 'sf-icon-sm')} Настроить сезоны и серии</button>` : ''}
+              ${item.type === 'series' ? `<button class="btn-secondary" onclick="state.showSeasonEditor=!state.showSeasonEditor; renderApp();">${icon('gear', 'sf-icon-sm')} Настроить сезоны и серии</button>` : ''}
             </div>
           </div>
         </section>
 
-        <!-- Rating & Seasons/Episodes -->
         <section class="bento-card">
           <div class="bento-header">
             <h2 class="bento-title">${icon('starFill')} Ваша оценка (0–100 баллов)</h2>
@@ -2852,7 +3279,12 @@
               <div class="season-pills">
                 ${seasons.map(s => {
                   const sScore = ratingRecord?.seasons?.[s.num]?.score;
-                  return `<button class="season-pill ${state.selectedSeason === s.num ? 'active' : ''}" onclick="state.selectedSeason=${s.num}; state.selectedEpisode=1; renderApp();">${escapeHtml(s.title)} (${s.episodes} сер.) ${typeof sScore === 'number' ? `<span class="user-score-badge ${getScoreBadgeClass(sScore)}" style="padding:2px 6px;font-size:11px;">${sScore}</span>` : ''}</button>`;
+                  return `
+                    <button class="season-pill ${state.selectedSeason === s.num ? 'active' : ''}" onclick="state.selectedSeason=${s.num}; state.selectedEpisode=1; renderApp();">
+                      ${escapeHtml(s.title)} (${s.episodes} сер.)
+                      ${typeof sScore === 'number' ? `<span class="user-score-badge ${getScoreBadgeClass(sScore)}" style="padding:2px 6px;font-size:11px;">${sScore}</span>` : ''}
+                    </button>
+                  `;
                 }).join('')}
               </div>
               ${seasonEpAvg !== null ? `<div style="font-size:12px;color:var(--teal);margin-bottom:12px;font-weight:600;">Средний балл по оценённым сериям сезона ${state.selectedSeason}: ${seasonEpAvg} / 100</div>` : ''}
@@ -2865,23 +3297,14 @@
                   return `
                     <div class="ep-tile ${state.selectedEpisode === ep ? 'active' : ''}" onclick="state.selectedEpisode=${ep}; renderApp();">
                       <span class="ep-num">С${ep}</span>
-                      ${typeof eScore === 'number'
-                        ? `<span class="ep-score ${getScoreBadgeClass(eScore)}" style="color:#fff;">${eScore}</span>`
-                        : `<span class="ep-score" style="color:var(--text-muted);">—</span>`}
+                      ${typeof eScore === 'number' ? `<span class="ep-score ${getScoreBadgeClass(eScore)}" style="color:#fff;">${eScore}</span>` : `<span class="ep-score" style="color:var(--text-muted);">—</span>`}
                     </div>
                   `;
                 }).join('')}
               </div>
-
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
                 <span style="font-size:13px;font-weight:700;">Сезон ${currentSeasonObj.num}, Серия ${state.selectedEpisode}:</span>
-                <input
-                  id="epTitleInput"
-                  class="form-input"
-                  style="max-width:340px;padding:7px 12px;font-size:13px;"
-                  placeholder="Название серии (необязательно)"
-                  value="${escapeHtml(currentSeasonObj.episodeTitles?.[state.selectedEpisode] || '')}"
-                />
+                <input id="epTitleInput" class="form-input" style="max-width:340px;padding:7px 12px;font-size:13px;" placeholder="Название серии (необязательно)" value="${escapeHtml(currentSeasonObj.episodeTitles?.[state.selectedEpisode] || '')}" />
                 <button class="btn-secondary" onclick="saveEpisodeTitle('${escapeHtml(item.id)}', ${currentSeasonObj.num}, ${state.selectedEpisode}, document.getElementById('epTitleInput').value)">Сохранить название</button>
               </div>
             ` : ''}
@@ -2909,29 +3332,11 @@
           <div class="rating-controls">
             <div>
               <div class="slider-row">
-                <input
-                  id="scoreRange"
-                  class="score-slider"
-                  type="range"
-                  min="0"
-                  max="100"
-                  value="${activeScore}"
-                  oninput="document.getElementById('scoreNum').value = this.value"
-                />
-                <input
-                  id="scoreNum"
-                  class="score-number-input"
-                  type="number"
-                  min="0"
-                  max="100"
-                  value="${activeScore}"
-                  oninput="document.getElementById('scoreRange').value = Math.max(0, Math.min(100, Number(this.value)||0))"
-                />
+                <input id="scoreRange" class="score-slider" type="range" min="0" max="100" value="${activeScore}" oninput="document.getElementById('scoreNum').value = this.value" />
+                <input id="scoreNum" class="score-number-input" type="number" min="0" max="100" value="${activeScore}" oninput="document.getElementById('scoreRange').value = Math.max(0, Math.min(100, Number(this.value)||0))" />
               </div>
               <div class="presets-row">
-                ${[100, 95, 90, 85, 80, 70, 60, 50, 30, 10].map(v => `
-                  <button type="button" class="preset-btn" onclick="document.getElementById('scoreRange').value=${v}; document.getElementById('scoreNum').value=${v};">${v}</button>
-                `).join('')}
+                ${[100, 95, 90, 85, 80, 70, 60, 50, 30, 10].map(v => `<button type="button" class="preset-btn" onclick="document.getElementById('scoreRange').value=${v}; document.getElementById('scoreNum').value=${v};">${v}</button>`).join('')}
               </div>
               <input id="scoreNote" class="note-input" type="text" placeholder="Личная заметка или впечатление..." value="${escapeHtml(activeNote)}" />
             </div>
@@ -2942,42 +3347,29 @@
           </div>
         </section>
 
-        <!-- Expandable (5 -> up to 50) Parallel Cast + Russian Dubbing Actors -->
         <div class="cast-columns ${item.isEnglish ? '' : 'single'}">
-          <section id="section-cast" class="bento-card" style="margin-bottom:0;">
+          <section class="bento-card" style="margin-bottom:0;">
             <div class="bento-header">
-              <h2 class="bento-title">
-                ${icon('person2')} Актёрский состав ${item.isEnglish ? '(оригинал)' : ''}
-                <span class="count-pill">${state.castExpanded ? `${allCast.length} из 50 макс.` : `${Math.min(5, allCast.length)} из ${allCast.length}`}</span>
-              </h2>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${allCast.length > 5 ? `
-                  <button type="button" class="collapse-toggle-btn" onclick="togglePeopleSection('cast')">
-                    <span>${state.castExpanded ? 'Свернуть до 5' : `Развернуть (${allCast.length})`}</span>
-                    ${state.castExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
-                  </button>
-                ` : ''}
-                <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showCastEditor=!state.showCastEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
-              </div>
+              <h2 class="bento-title">${icon('person2')} Актёрский состав ${item.isEnglish ? '(оригинал)' : ''} <span class="count-pill">${visibleCast.length} из ${allCast.length}</span></h2>
+              <button class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showCastEditor=!state.showCastEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
             </div>
 
             ${hydratingStaffIds.has(item.id) ? `<div class="staff-loading-hint">${icon('sync', 'sf-icon-sm')} Подгружаем расширенный состав до 50 актёров...</div>` : ''}
 
             ${state.showCastEditor ? `
               <div style="padding:12px;border-radius:14px;background:var(--surface-2);border:1px dashed var(--border-strong);margin-bottom:14px;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <input id="castActorName" class="form-input" style="flex:1;min-width:150px;padding:8px 11px;font-size:13px;" placeholder="Имя актёра" />
-                  <input id="castActorRole" class="form-input" style="flex:1;min-width:140px;padding:8px 11px;font-size:13px;" placeholder="Роль в фильме" />
-                  <button class="btn-primary" style="padding:8px 14px;font-size:13px;" onclick="addCastActorToTitle('${escapeHtml(item.id)}')">Добавить</button>
+                <div class="form-row" style="margin-bottom:8px;">
+                  <input id="castActorName" class="form-input" style="padding:8px 11px;font-size:13px;" placeholder="Имя актёра" />
+                  <input id="castActorRole" class="form-input" style="padding:8px 11px;font-size:13px;" placeholder="Роль в фильме" />
                 </div>
+                <button class="btn-primary" style="padding:8px 14px;font-size:13px;" onclick="addCastActorToTitle('${escapeHtml(item.id)}')">Добавить актёра</button>
               </div>
             ` : ''}
 
-            ${state.castExpanded && allCast.length > 15 ? `
+            ${state.castExpanded && allCast.length > 10 ? `
               <div class="people-mini-search">
                 ${icon('search', 'sf-icon-sm')}
-                <input type="text" placeholder="Фильтр по имени или роли среди ${allCast.length} актёров..." value="${escapeHtml(state.castFilterQuery)}" oninput="state.castFilterQuery=this.value; renderApp();" />
-                ${state.castFilterQuery ? `<button type="button" class="mini-ctrl-btn" onclick="state.castFilterQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
+                <input type="text" placeholder="Поиск среди ${allCast.length} актёров..." value="${escapeHtml(state.castFilterQuery)}" oninput="state.castFilterQuery=this.value; renderApp();" />
               </div>
             ` : ''}
 
@@ -3001,29 +3393,19 @@
             </div>
 
             ${allCast.length > 5 ? `
-              <button type="button" class="expand-footer-btn" onclick="togglePeopleSection('cast')">
-                <span>${state.castExpanded ? 'Свернуть до 5' : `Развернуть список (ещё ${allCast.length - 5})`}</span>
-                ${state.castExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
+              <button class="expand-footer-btn" onclick="togglePeopleSection('cast')">
+                ${state.castExpanded
+                  ? `${icon('chevronUp', 'sf-icon-sm')} Свернуть до 5`
+                  : `${icon('chevronDown', 'sf-icon-sm')} Развернуть список (ещё ${Math.min(50, allCast.length) - 5})`}
               </button>
             ` : ''}
           </section>
 
           ${item.isEnglish ? `
-            <section id="section-dub" class="bento-card" style="margin-bottom:0; border-color: rgba(45, 212, 191, 0.32);">
+            <section class="bento-card" style="margin-bottom:0; border-color: rgba(45, 212, 191, 0.32);">
               <div class="bento-header">
-                <h2 class="bento-title">
-                  ${icon('mic')} Актёры русского дубляжа
-                  <span class="count-pill">${state.dubExpanded ? `${allDub.length} из 50 макс.` : `${Math.min(5, allDub.length)} из ${allDub.length}`}</span>
-                </h2>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${allDub.length > 5 ? `
-                    <button type="button" class="collapse-toggle-btn" onclick="togglePeopleSection('dub')">
-                      <span>${state.dubExpanded ? 'Свернуть до 5' : `Развернуть (${allDub.length})`}</span>
-                      ${state.dubExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
-                    </button>
-                  ` : ''}
-                  <button type="button" class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showDubEditor=!state.showDubEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
-                </div>
+                <h2 class="bento-title">${icon('mic')} Актёры русского дубляжа <span class="count-pill">${visibleDub.length} из ${allDub.length}</span></h2>
+                <button class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showDubEditor=!state.showDubEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
               </div>
 
               ${state.showDubEditor ? `
@@ -3039,11 +3421,10 @@
                 </div>
               ` : ''}
 
-              ${state.dubExpanded && allDub.length > 15 ? `
+              ${state.dubExpanded && allDub.length > 10 ? `
                 <div class="people-mini-search">
                   ${icon('search', 'sf-icon-sm')}
-                  <input type="text" placeholder="Фильтр по актёру дубляжа или роли..." value="${escapeHtml(state.dubFilterQuery)}" oninput="state.dubFilterQuery=this.value; renderApp();" />
-                  ${state.dubFilterQuery ? `<button type="button" class="mini-ctrl-btn" onclick="state.dubFilterQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
+                  <input type="text" placeholder="Поиск среди ${allDub.length} актёров дубляжа..." value="${escapeHtml(state.dubFilterQuery)}" oninput="state.dubFilterQuery=this.value; renderApp();" />
                 </div>
               ` : ''}
 
@@ -3064,42 +3445,24 @@
                       </button>
                     </div>
                   `;
-                }).join('') : `<div style="color:var(--text-secondary);font-size:13px;">Нажмите «Добавить», чтобы указать актёров русского дубляжа.</div>`}
+                }).join('') : `<div style="color:var(--text-secondary);font-size:13px;">Нажмите «+ Добавить», чтобы указать актёров русского дубляжа.</div>`}
               </div>
 
               ${allDub.length > 5 ? `
-                <button type="button" class="expand-footer-btn" onclick="togglePeopleSection('dub')">
-                  <span>${state.dubExpanded ? 'Свернуть до 5' : `Развернуть список (ещё ${allDub.length - 5})`}</span>
-                  ${state.dubExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
+                <button class="expand-footer-btn" onclick="togglePeopleSection('dub')">
+                  ${state.dubExpanded
+                    ? `${icon('chevronUp', 'sf-icon-sm')} Свернуть до 5`
+                    : `${icon('chevronDown', 'sf-icon-sm')} Развернуть список (ещё ${Math.min(50, allDub.length) - 5})`}
                 </button>
               ` : ''}
             </section>
           ` : ''}
         </div>
 
-        <!-- Expandable (5 -> up to 50) Creators & Crew -->
-        <section id="section-crew" class="bento-card" style="margin-top:22px;">
+        <section class="bento-card" style="margin-top:22px;">
           <div class="bento-header">
-            <h2 class="bento-title">
-              ${icon('clapper')} Создатели и съёмочная группа
-              <span class="count-pill">${state.crewExpanded ? `${allCrew.length} из 50 макс.` : `${Math.min(5, allCrew.length)} из ${allCrew.length}`}</span>
-            </h2>
-            ${allCrew.length > 5 ? `
-              <button type="button" class="collapse-toggle-btn" onclick="togglePeopleSection('crew')">
-                <span>${state.crewExpanded ? 'Свернуть до 5' : `Развернуть (${allCrew.length})`}</span>
-                ${state.crewExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
-              </button>
-            ` : ''}
+            <h2 class="bento-title">${icon('clapper')} Создатели и съёмочная группа <span class="count-pill">${visibleCrew.length} из ${allCrew.length}</span></h2>
           </div>
-
-          ${state.crewExpanded && allCrew.length > 15 ? `
-            <div class="people-mini-search">
-              ${icon('search', 'sf-icon-sm')}
-              <input type="text" placeholder="Фильтр по имени или должности..." value="${escapeHtml(state.crewFilterQuery)}" oninput="state.crewFilterQuery=this.value; renderApp();" />
-              ${state.crewFilterQuery ? `<button type="button" class="mini-ctrl-btn" onclick="state.crewFilterQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
-            </div>
-          ` : ''}
-
           <div class="people-grid">
             ${visibleCrew.length ? visibleCrew.map(person => {
               const photo = state.personCache[person.name];
@@ -3118,13 +3481,57 @@
               `;
             }).join('') : `<div style="color:var(--text-secondary);font-size:13px;">Список создателей не указан.</div>`}
           </div>
-
           ${allCrew.length > 5 ? `
-            <button type="button" class="expand-footer-btn" onclick="togglePeopleSection('crew')">
-              <span>${state.crewExpanded ? 'Свернуть до 5' : `Развернуть список (ещё ${allCrew.length - 5})`}</span>
-              ${state.crewExpanded ? icon('chevronUp', 'sf-icon-sm') : icon('chevronDown', 'sf-icon-sm')}
+            <button class="expand-footer-btn" onclick="togglePeopleSection('crew')">
+              ${state.crewExpanded
+                ? `${icon('chevronUp', 'sf-icon-sm')} Свернуть до 5`
+                : `${icon('chevronDown', 'sf-icon-sm')} Развернуть список (ещё ${Math.min(50, allCrew.length) - 5})`}
             </button>
           ` : ''}
+        </section>
+      `;
+    }
+
+    function renderLoginPage() {
+      if (state.user) {
+        setTimeout(() => navigate('#/profile'), 10);
+        return '';
+      }
+      return `
+        <div class="detail-back">
+          <button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} На главную</button>
+        </div>
+
+        <section class="bento-card" style="max-width:460px;margin:28px auto 0;">
+          <div style="text-align:center;margin-bottom:22px;">
+            <div class="brand-logo" style="width:52px;height:52px;border-radius:16px;margin:0 auto 12px;">${icon('playFill', 'sf-icon-lg')}</div>
+            <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.025em;margin-bottom:6px;">Вход в Kinoshki</h1>
+            <p style="font-size:13px;color:var(--text-secondary);">Войдите в аккаунт для облачной синхронизации оценок, любимых тайтлов и публичного профиля.</p>
+          </div>
+
+          <button class="btn-primary" style="width:100%;height:44px;margin-bottom:14px;" onclick="signInGoogle()">
+            Войти через Google
+          </button>
+
+          <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text-muted);font-size:12px;">
+            <span style="flex:1;height:1px;background:var(--border);"></span>
+            <span>или по почте и паролю</span>
+            <span style="flex:1;height:1px;background:var(--border);"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Электронная почта</label>
+            <input id="authEmail" class="form-input" type="email" placeholder="name@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input id="authPass" class="form-input" type="password" placeholder="Минимум 6 символов" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;">
+            <button class="btn-primary" onclick="signInOrRegisterEmail(false)">Войти</button>
+            <button class="btn-secondary" onclick="signInOrRegisterEmail(true)">Создать аккаунт</button>
+          </div>
         </section>
       `;
     }
@@ -3408,6 +3815,20 @@
               <input id="profNickInput" class="form-input" type="text" maxlength="32" value="${escapeHtml(state.profile.nickname || '')}" placeholder="Введите никнейм..." />
             </div>
             <div class="form-group">
+              <label class="form-label">О себе (статус)</label>
+              <input id="profBioInput" class="form-input" type="text" maxlength="120" value="${escapeHtml(state.profile.bio || '')}" placeholder="Люблю научную фантастику, Нолана и сериалы HBO..." />
+            </div>
+            <div class="ios-toggle-row">
+              <div>
+                <div style="font-size:13px;font-weight:700;">Показывать мой профиль другим пользователям</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Ваш никнейм, аватар, оценки и любимые списки (без email) будут видны в разделе «Пользователи»</div>
+              </div>
+              <label class="ios-switch">
+                <input id="profPublicToggle" type="checkbox" ${state.profile.isPublic !== false ? 'checked' : ''} onchange="state.profile.isPublic=this.checked; saveProfileChanges();" />
+                <span class="ios-slider"></span>
+              </label>
+            </div>
+            <div class="form-group">
               <label class="form-label">Загрузить фото аватара с устройства</label>
               <input type="file" accept="image/*" class="form-input" onchange="handleAvatarUpload(event)" />
             </div>
@@ -3452,11 +3873,12 @@
                       : 'Синхронизация...'}
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button class="btn-secondary" style="width:100%;" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой публичный профиль</button>
                   <button class="btn-primary" style="width:100%;" onclick="pushCloudData(); showToast('Синхронизация запущена');">${icon('sync', 'sf-icon-sm')} Синхронизировать сейчас</button>
                   <button class="btn-danger" style="width:100%;justify-content:center;" onclick="signOutCloud()">Выйти из аккаунта</button>
                 </div>
               ` : `
-                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Войдите в аккаунт, чтобы ваши оценки, профиль и избранное автоматически синхронизировались между ПК и телефоном.</div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Войдите в аккаунт, чтобы синхронизировать оценки и открыть публичный профиль.</div>
                 <button class="btn-primary" style="width:100%;" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>
               `}
             </div>
@@ -3468,48 +3890,285 @@
       `;
     }
 
-    function renderLoginPage() {
-      if (state.user) {
-        setTimeout(() => navigate('#/profile'), 0);
-        return '';
+    function renderUsersView() {
+      if (state.usersError && /permission/i.test(state.usersError)) {
+        return `
+          <div class="bento-header">
+            <div>
+              <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи Kinoshki</h1>
+              <div style="font-size:13px;color:var(--text-secondary);">Сообщество киноманов, их оценки и любимые фильмы</div>
+            </div>
+          </div>
+          ${renderFirestoreRulesNotice()}
+        `;
       }
+
+      const q = state.usersSearchQuery.trim().toLowerCase();
+      let list = [...state.publicUsers];
+      if (q) {
+        list = list.filter(u => {
+          const hay = [
+            u.nickname || '',
+            u.bio || '',
+            ...(u.favTitles || []).map(f => f.title || ''),
+            ...(u.favPeople || []).map(p => p.name || '')
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (state.usersSort === 'recent') list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      else if (state.usersSort === 'rated') list.sort((a, b) => (b.stats?.ratedCount || 0) - (a.stats?.ratedCount || 0));
+      else if (state.usersSort === 'avg') list.sort((a, b) => (b.stats?.avgScore || 0) - (a.stats?.avgScore || 0));
+      else if (state.usersSort === 'alpha') list.sort((a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru'));
+
+      return `
+        <div class="bento-header">
+          <div>
+            <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи</h1>
+            <div style="font-size:13px;color:var(--text-secondary);">Открывайте профили других участников, сравнивайте оценки и находите совпадения вкусов</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой профиль</button>` : ''}
+            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', 'sf-icon-sm')} Обновить</button>
+          </div>
+        </div>
+
+        <div class="search-box" style="margin-bottom:18px;">
+          <span class="search-icon">${icon('search')}</span>
+          <input
+            class="search-input"
+            type="text"
+            placeholder="Поиск по никнейму, статусу, любимым фильмам или актёрам..."
+            value="${escapeHtml(state.usersSearchQuery)}"
+            oninput="state.usersSearchQuery = this.value; renderApp();"
+          />
+          ${state.usersSearchQuery ? `<button type="button" class="search-clear" onclick="state.usersSearchQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
+        </div>
+
+        <div class="filter-bar">
+          <div class="chips-scroll">
+            <button class="filter-chip ${state.usersSort === 'recent' ? 'active' : ''}" onclick="state.usersSort='recent'; renderApp();">Недавно активные</button>
+            <button class="filter-chip ${state.usersSort === 'rated' ? 'active' : ''}" onclick="state.usersSort='rated'; renderApp();">Больше оценок</button>
+            <button class="filter-chip ${state.usersSort === 'avg' ? 'active' : ''}" onclick="state.usersSort='avg'; renderApp();">Выше средний балл</button>
+            <button class="filter-chip ${state.usersSort === 'alpha' ? 'active' : ''}" onclick="state.usersSort='alpha'; renderApp();">По алфавиту</button>
+          </div>
+          <span class="count-pill">Участников: ${list.length}</span>
+        </div>
+
+        ${state.usersLoading ? `
+          <div class="empty-state">
+            <div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--text);">Загрузка списка пользователей...</div>
+          </div>
+        ` : list.length ? `
+          <div class="users-grid">
+            ${list.map(u => {
+              const isMe = state.user && state.user.uid === u.uid;
+              const match = !isMe ? computeTasteMatch(u.ratingsList) : null;
+              const topFavs = (u.favTitles || []).slice(0, 3);
+              return `
+                <article class="user-card" onclick="navigate('#/user/${encodeURIComponent(u.uid)}')">
+                  <div class="user-card-head">
+                    <div class="user-avatar-lg">${renderAvatarHtml(u, 'sf-icon-lg')}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px;">
+                        <span style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.nickname || 'Киноман')}</span>
+                        ${isMe ? '<span class="you-badge">Вы</span>' : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${escapeHtml(u.bio || `Активен: ${formatRelativeDate(u.updatedAt)}`)}
+                      </div>
+                      ${match ? `<div style="margin-top:6px;"><span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Совпадение вкусов: ${match.percent}%</span></div>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="user-stats-mini">
+                    <div class="user-stat-pill"><strong>${u.stats?.ratedCount || 0}</strong><span>Оценок</span></div>
+                    <div class="user-stat-pill"><strong>${u.stats?.avgScore || 0}</strong><span>Средний / 100</span></div>
+                    <div class="user-stat-pill"><strong>${u.stats?.favTitlesCount || 0}</strong><span>Любимых</span></div>
+                  </div>
+
+                  ${topFavs.length ? `
+                    <div class="user-fav-chips">
+                      ${topFavs.map(f => `<span class="user-fav-chip">${escapeHtml(f.title)}</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="empty-state">
+            <div style="margin-bottom:10px;color:var(--accent);">${icon('person2', 'sf-icon-xl')}</div>
+            <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Публичных профилей пока нет</div>
+            <div style="margin-bottom:16px;">Войдите в аккаунт и сохраните профиль, чтобы появиться в списке сообщества.</div>
+            ${!state.user ? `<button class="btn-primary" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>` : `<button class="btn-primary" onclick="pushCloudData(); setTimeout(() => loadPublicUsers(true), 800);">${icon('sync', 'sf-icon-sm')} Опубликовать мой профиль</button>`}
+          </div>
+        `}
+      `;
+    }
+
+    function renderPublicUserProfileView(rawUid) {
+      const uid = decodeURIComponent(rawUid.split('?')[0]);
+      if (state.viewedUserLoading && (!state.viewedUserProfile || state.viewedUserProfile.uid !== uid)) {
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl')}</div><div style="font-size:16px;font-weight:700;color:var(--text);">Загрузка профиля...</div></div>`;
+      }
+      if (state.viewedUserError && /permission/i.test(state.viewedUserError)) {
+        return `<div class="detail-back"><button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button></div>${renderFirestoreRulesNotice()}`;
+      }
+      const u = state.viewedUserProfile;
+      if (!u || u.uid !== uid) {
+        return `<div class="detail-back"><button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button></div><div class="empty-state"><h2>Профиль не найден или скрыт</h2><br/><button class="btn-primary" onclick="navigate('#/users')">Вернуться к пользователям</button></div>`;
+      }
+
+      const isMe = state.user && state.user.uid === u.uid;
+      const match = !isMe ? computeTasteMatch(u.ratingsList) : null;
+      const favTitles = Array.isArray(u.favTitles) ? u.favTitles : [];
+      const favPeople = Array.isArray(u.favPeople) ? u.favPeople : [];
+      if (favPeople.length) setTimeout(() => hydratePersonPortraits(favPeople.map(p => p.name), 4), 60);
+
+      let ratingsList = Array.isArray(u.ratingsList) ? [...u.ratingsList] : [];
+      if (state.viewedUserFilter === 'movie') ratingsList = ratingsList.filter(r => (r.meta?.type || 'movie') === 'movie');
+      if (state.viewedUserFilter === 'series') ratingsList = ratingsList.filter(r => r.meta?.type === 'series');
+      if (state.viewedUserSort === 'score_desc') ratingsList.sort((a, b) => b.score - a.score);
+      else if (state.viewedUserSort === 'score_asc') ratingsList.sort((a, b) => a.score - b.score);
+      else if (state.viewedUserSort === 'recent') ratingsList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      else if (state.viewedUserSort === 'alpha') ratingsList.sort((a, b) => String(a.meta?.title || '').localeCompare(String(b.meta?.title || ''), 'ru'));
 
       return `
         <div class="detail-back">
-          <button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} На главную</button>
+          <button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button>
+          ${isMe ? `<button class="btn-secondary" onclick="navigate('#/profile')">${icon('gear', 'sf-icon-sm')} Редактировать профиль</button>` : ''}
         </div>
 
-        <div style="max-width:460px;margin:24px auto 40px;">
-          <section class="bento-card" style="padding:30px 28px;">
-            <div style="text-align:center;margin-bottom:22px;">
-              <div class="brand-logo" style="margin:0 auto 14px;width:48px;height:48px;border-radius:15px;">${icon('lock', 'sf-icon-lg')}</div>
-              <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.025em;margin-bottom:6px;">Вход в Kinoshki</h1>
-              <p style="font-size:13px;color:var(--text-secondary);">Войдите в аккаунт, чтобы ваши оценки, любимые тайтлы и настройки профиля автоматически синхронизировались между компьютером и телефоном.</p>
+        <section class="user-profile-hero">
+          <div style="width:92px;height:92px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid var(--border-strong);box-shadow:var(--shadow-md);flex-shrink:0;">
+            ${renderAvatarHtml(u, 'sf-icon-xl')}
+          </div>
+          <div style="flex:1;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.025em;">${escapeHtml(u.nickname || 'Киноман')}</h1>
+              ${isMe ? '<span class="you-badge">Это вы</span>' : ''}
+              ${match ? `<span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Совпадение вкусов: ${match.percent}% (общих: ${match.sharedCount})</span>` : ''}
             </div>
+            ${u.bio ? `<p style="font-size:14px;color:var(--text);margin-bottom:6px;">${escapeHtml(u.bio)}</p>` : ''}
+            <div style="font-size:12px;color:var(--text-secondary);">Обновлено: ${formatRelativeDate(u.updatedAt)}</div>
+          </div>
+        </section>
 
-            <button class="btn-primary" style="width:100%;padding:12px 18px;margin-bottom:16px;" onclick="signInGoogle()">Войти через Google</button>
-
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;color:var(--text-muted);font-size:12px;">
-              <span style="flex:1;height:1px;background:var(--border);"></span>
-              <span>или по почте</span>
-              <span style="flex:1;height:1px;background:var(--border);"></span>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Email</label>
-              <input id="authEmail" class="form-input" type="email" placeholder="name@example.com" />
-            </div>
-            <div class="form-group" style="margin-bottom:18px;">
-              <label class="form-label">Пароль</label>
-              <input id="authPass" class="form-input" type="password" placeholder="Минимум 6 символов" />
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button class="btn-secondary" style="width:100%;" onclick="signInOrRegisterEmail(false)">Войти по почте</button>
-              <button class="btn-secondary" style="width:100%;" onclick="signInOrRegisterEmail(true)">Создать аккаунт</button>
-            </div>
-          </section>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Всего оценено</div><div class="stat-value">${u.stats?.ratedCount || ratingsList.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Средний балл</div><div class="stat-value">${u.stats?.avgScore || 0} <span style="font-size:15px;color:var(--text-secondary);font-weight:600;">/ 100</span></div></div>
+          <div class="stat-card"><div class="stat-label">Любимых тайтлов</div><div class="stat-value">${favTitles.length} <span style="font-size:15px;color:var(--text-secondary);font-weight:600;">/ 10</span></div></div>
+          <div class="stat-card"><div class="stat-label">Любимых персон</div><div class="stat-value">${favPeople.length} <span style="font-size:15px;color:var(--text-secondary);font-weight:600;">/ 10</span></div></div>
         </div>
+
+        <section class="bento-card">
+          <div class="bento-header">
+            <h2 class="bento-title">${icon('heartFill')} Любимые тайтлы (${favTitles.length} / 10)</h2>
+          </div>
+          ${favTitles.length ? `
+            <div class="fav-showcase-grid">
+              ${favTitles.map((fav, idx) => {
+                const item = getTitleById(fav.titleId) || { id: fav.titleId, title: fav.title, type: 'movie' };
+                const link = fav.scope === 'overall' ? `#/title/${encodeURIComponent(fav.titleId)}` : `#/title/${encodeURIComponent(fav.titleId)}?scope=${fav.scope}&season=${fav.season || 1}&ep=${fav.episode || 1}`;
+                return `
+                  <div class="fav-rank-card" style="cursor:pointer;" onclick="navigate('${link}')">
+                    <div class="fav-rank-num">#${idx + 1}</div>
+                    <div class="fav-mini-poster">${renderPosterHtml(item)}</div>
+                    <div class="fav-card-main">
+                      <div class="fav-card-title">${escapeHtml(fav.title)}</div>
+                      <div class="fav-card-sub">${escapeHtml(fav.subtitle || '')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div style="font-size:13px;color:var(--text-secondary);">Пользователь пока не добавил любимые тайтлы.</div>`}
+        </section>
+
+        <section class="bento-card">
+          <div class="bento-header">
+            <h2 class="bento-title">${icon('starFill')} Любимые актёры и создатели (${favPeople.length} / 10)</h2>
+          </div>
+          ${favPeople.length ? `
+            <div class="fav-showcase-grid">
+              ${favPeople.map((p, idx) => {
+                const photo = state.personCache[p.name];
+                return `
+                  <div class="fav-rank-card" style="cursor:pointer;" onclick="state.selectedPersonFilter='${escapeHtml(p.name)}'; navigate('#/');">
+                    <div class="fav-rank-num">#${idx + 1}</div>
+                    <div class="person-avatar" style="width:42px;height:42px;font-size:13px;">${photo ? `<img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${getInitials(p.name)}'" />` : getInitials(p.name)}</div>
+                    <div class="fav-card-main">
+                      <div class="fav-card-title">${escapeHtml(p.name)}</div>
+                      <div class="fav-card-sub">${escapeHtml(p.role || 'Персона')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div style="font-size:13px;color:var(--text-secondary);">Пользователь пока не добавил любимых актёров или создателей.</div>`}
+        </section>
+
+        <div class="bento-header" style="margin-top:24px;">
+          <h2 class="bento-title">${icon('film')} Оценки пользователя (${ratingsList.length})</h2>
+        </div>
+
+        <div class="filter-bar">
+          <div class="chips-scroll">
+            <button class="filter-chip ${state.viewedUserFilter === 'all' ? 'active' : ''}" onclick="state.viewedUserFilter='all'; renderApp();">Все</button>
+            <button class="filter-chip ${state.viewedUserFilter === 'movie' ? 'active' : ''}" onclick="state.viewedUserFilter='movie'; renderApp();">Фильмы</button>
+            <button class="filter-chip ${state.viewedUserFilter === 'series' ? 'active' : ''}" onclick="state.viewedUserFilter='series'; renderApp();">Сериалы</button>
+          </div>
+          <div class="chips-scroll">
+            <button class="filter-chip ${state.viewedUserSort === 'score_desc' ? 'active' : ''}" onclick="state.viewedUserSort='score_desc'; renderApp();">100 → 0</button>
+            <button class="filter-chip ${state.viewedUserSort === 'score_asc' ? 'active' : ''}" onclick="state.viewedUserSort='score_asc'; renderApp();">0 → 100</button>
+            <button class="filter-chip ${state.viewedUserSort === 'recent' ? 'active' : ''}" onclick="state.viewedUserSort='recent'; renderApp();">По дате</button>
+            <button class="filter-chip ${state.viewedUserSort === 'alpha' ? 'active' : ''}" onclick="state.viewedUserSort='alpha'; renderApp();">А–Я</button>
+          </div>
+        </div>
+
+        ${ratingsList.length ? `
+          <div class="grid">
+            ${ratingsList.map(r => {
+              const item = getTitleById(r.id) || {
+                id: r.id,
+                kpId: r.meta?.kpId || null,
+                title: r.meta?.title || r.id,
+                originalTitle: r.meta?.originalTitle || '',
+                type: r.meta?.type || 'movie',
+                year: r.meta?.year || '',
+                genres: r.meta?.genres || ['Кино'],
+                posterUrl: r.meta?.posterUrl || '',
+                colors: r.meta?.colors || ['#102542', '#3b82f6', '#14b8a6']
+              };
+              const myRating = !isMe && state.ratings[r.id] && !state.ratings[r.id].deleted && typeof state.ratings[r.id].score === 'number'
+                ? state.ratings[r.id].score
+                : null;
+              return `
+                <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(r.id)}')">
+                  <div class="poster-wrap">
+                    ${renderPosterHtml(item)}
+                    <div class="card-top-badges">
+                      <span class="type-pill">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+                      ${myRating !== null ? `<span class="compare-score-pill">Вы: ${myRating}</span>` : ''}
+                    </div>
+                    <div class="card-bottom-badges">
+                      <span></span>
+                      <span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="card-title">${escapeHtml(item.title)}</div>
+                    <div class="card-meta">${escapeHtml(item.year || '')} • ${escapeHtml((item.genres || []).slice(0, 2).join(', '))}</div>
+                    ${r.note ? `<div class="card-note-box">«${escapeHtml(r.note)}»</div>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        ` : `<div class="empty-state">У пользователя пока нет оценок в этой категории.</div>`}
       `;
     }
 
@@ -3654,6 +4313,10 @@
     function saveProfileChanges() {
       const nick = (document.getElementById('profNickInput')?.value || '').trim();
       if (nick) state.profile.nickname = nick;
+      const bioEl = document.getElementById('profBioInput');
+      if (bioEl) state.profile.bio = bioEl.value.trim();
+      const pubEl = document.getElementById('profPublicToggle');
+      if (pubEl) state.profile.isPublic = pubEl.checked;
       state.profile.updatedAt = Date.now();
       writeLS(STORAGE_KEYS.PROFILE, state.profile);
       scheduleCloudPush();
@@ -3739,6 +4402,17 @@
       else if (route === '#/movies') appEl.innerHTML = renderCatalogView('movie');
       else if (route === '#/series') appEl.innerHTML = renderCatalogView('series');
       else if (route === '#/ratings') appEl.innerHTML = renderRatingsView();
+      else if (route === '#/users') {
+        appEl.innerHTML = renderUsersView();
+        if (!state.publicUsers.length && !state.usersLoading && !state.usersError) loadPublicUsers();
+      }
+      else if (route.startsWith('#/user/')) {
+        const uid = decodeURIComponent(route.slice('#/user/'.length).split('?')[0]);
+        appEl.innerHTML = renderPublicUserProfileView(uid);
+        if ((!state.viewedUserProfile || state.viewedUserProfile.uid !== uid) && !state.viewedUserLoading && !state.viewedUserError) {
+          loadSinglePublicUser(uid);
+        }
+      }
       else if (route === '#/profile') appEl.innerHTML = renderProfilePage();
       else if (route === '#/login' || route === '#/cloud') appEl.innerHTML = renderLoginPage();
       else if (route === '#/add') appEl.innerHTML = renderAddMoviePage();
@@ -3757,6 +4431,9 @@
       state.castFilterQuery = '';
       state.dubFilterQuery = '';
       state.crewFilterQuery = '';
+      state.viewedUserError = '';
+      state.viewedUserFilter = 'all';
+      state.viewedUserSort = 'score_desc';
       renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
