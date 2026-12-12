@@ -387,6 +387,22 @@
     .icon-btn { width: 36px; padding: 0; justify-content: center; }
     .icon-btn:hover, .chip-action:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-1px); }
 
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+    .sync-dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .sync-dot.syncing { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+    .sync-dot.error { background: var(--danger); }
+
+    .code-box {
+      background: rgba(4, 12, 18, 0.85); color: #a5f3fc; padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; overflow-x: auto; white-space: pre-wrap; line-height: 1.5;
+    }
+    .compare-score-pill {
+      padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      background: rgba(7, 19, 26, 0.78); backdrop-filter: blur(10px);
+      color: #93c5fd; border: 1px solid var(--accent-border);
+    }
+
     .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 72px; }
     .hero-section { text-align: center; max-width: 820px; margin: 8px auto 30px; }
     .hero-eyebrow {
@@ -817,6 +833,10 @@
       bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/></svg>',
       bookmarkFill: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V21a1 1 0 0 1-1.53.85L12 19.02l-4.47 2.83A1 1 0 0 1 6 21V4.5z"/></svg>',
       user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.8 3.4-6.5 7.5-6.5s7.5 2.7 7.5 6.5"/></svg>',
+      cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 18.3 8.5 4.5 4.5 0 0 1 17.5 19z"/></svg>',
+      login: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>',
+      alertCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>',
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
       tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="m8.5 2.5 3.5 3.5 3.5-3.5"/></svg>',
       compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg>',
       headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg>'
@@ -932,74 +952,6 @@
       'kp-5304403': { ru: 'Слово пацана. Кровь на асфальте', en: "The Boy's Word: Blood on the Asphalt" }
     };
 
-    const DEMO_USERS = [
-      {
-        uid: 'demo-artem',
-        nickname: 'Артём',
-        bio: 'Люблю научную фантастику, Нолана и сериалы HBO',
-        avatarValue: 'p1',
-        ratingsList: [
-          { id: 'kp-258687', score: 96, note: 'Лучшая научная фантастика десятилетия' },
-          { id: 'kp-447301', score: 92, note: 'Гениальный сюжет и саундтрек' },
-          { id: 'kp-1343318', score: 90, note: 'Очень интригующая атмосфера' },
-          { id: 'kp-409424', score: 86, note: '' }
-        ],
-        favTitles: [
-          { titleId: 'kp-258687', title: 'Интерстеллар', subtitle: 'Фильм • 2014' },
-          { titleId: 'kp-447301', title: 'Начало', subtitle: 'Фильм • 2010' },
-          { titleId: 'kp-1343318', title: 'Разделение', subtitle: 'Сериал • 2022' }
-        ],
-        wishlist: [
-          { titleId: 'kp-1309570', note: 'Посмотреть на выходных в оригинале', addedAt: Date.now() - 86400000 * 1 },
-          { titleId: 'kp-4445150', note: 'Все советуют 2-й сезон', addedAt: Date.now() - 86400000 * 3 },
-          { titleId: 'kp-301', note: 'Пересмотреть в 4K', addedAt: Date.now() - 86400000 * 5 }
-        ]
-      },
-      {
-        uid: 'demo-alina',
-        nickname: 'Алина',
-        bio: 'Мультфильмы Pixar, Миядзаки и уютные драмы',
-        avatarValue: 'p4',
-        ratingsList: [
-          { id: 'kp-370', score: 98, note: 'Волшебство от Хаяо Миядзаки' },
-          { id: 'kp-679486', score: 95, note: 'До слёз в финале' },
-          { id: 'kp-535341', score: 91, note: 'Очень доброе кино' }
-        ],
-        favTitles: [
-          { titleId: 'kp-370', title: 'Унесённые призраками', subtitle: 'Мультфильм • 2001' },
-          { titleId: 'kp-679486', title: 'Тайна Коко', subtitle: 'Мультфильм • 2017' },
-          { titleId: 'kp-430', title: 'Шрэк', subtitle: 'Мультфильм • 2001' }
-        ],
-        wishlist: [
-          { titleId: 'kp-258328', note: 'Вечерний марафон Pixar', addedAt: Date.now() - 86400000 * 2 },
-          { titleId: 'kp-435', note: 'Классика, которую давно откладываю', addedAt: Date.now() - 86400000 * 4 },
-          { titleId: 'kp-915196', note: 'Начать с первого сезона', addedAt: Date.now() - 86400000 * 6 }
-        ]
-      },
-      {
-        uid: 'demo-maxim',
-        nickname: 'Максим',
-        bio: 'Криминальные драмы, Гай Ричи и культовая классика',
-        avatarValue: 'p2',
-        ratingsList: [
-          { id: 'kp-404900', score: 99, note: 'Эталонный сериал' },
-          { id: 'kp-1143242', score: 90, note: 'Фирменный стиль Гая Ричи' },
-          { id: 'kp-111543', score: 94, note: 'Хит Леджер невероятен' },
-          { id: 'kp-41519', score: 88, note: '' }
-        ],
-        favTitles: [
-          { titleId: 'kp-404900', title: 'Во все тяжкие', subtitle: 'Сериал • 2008' },
-          { titleId: 'kp-1143242', title: 'Джентльмены', subtitle: 'Фильм • 2019' },
-          { titleId: 'kp-41519', title: 'Брат', subtitle: 'Фильм • 1997' }
-        ],
-        wishlist: [
-          { titleId: 'kp-1227967', note: 'Посмотреть перед новым сезоном', addedAt: Date.now() - 86400000 * 1 },
-          { titleId: 'kp-1100777', note: 'По рекомендации друзей', addedAt: Date.now() - 86400000 * 2 },
-          { titleId: 'kp-5304403', note: '', addedAt: Date.now() - 86400000 * 7 }
-        ]
-      }
-    ];
-
     const AVATAR_PRESETS = [
       { id: 'p1', iconName: 'film', bg: 'linear-gradient(135deg, #38bdf8, #3b82f6)' },
       { id: 'p2', iconName: 'clapper', bg: 'linear-gradient(135deg, #10b981, #0ea5e9)' },
@@ -1012,8 +964,19 @@
     ];
 
     /* =========================================================================
-       2. STATE & STORAGE
+       2. STATE, FIREBASE CONFIG & STORAGE
        ========================================================================= */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyABhblllSHBXt7K4q9h0uXqdQmv36RTmcc",
+      authDomain: "kinoshki.firebaseapp.com",
+      databaseURL: "https://kinoshki-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "kinoshki",
+      storageBucket: "kinoshki.firebasestorage.app",
+      messagingSenderId: "918096799411",
+      appId: "1:918096799411:web:b438e0e717878500f7f2c6",
+      measurementId: "G-7RVTJNFJ8T"
+    };
+
     const STORAGE_KEYS = {
       RATINGS: 'kinoshki_ratings_v4',
       CUSTOM_TITLES: 'kinoshki_custom_titles_v4',
@@ -1023,6 +986,7 @@
       PROFILE: 'kinoshki_profile_v4',
       THEME: 'kinoshki_theme_v4',
       ACCENT: 'kinoshki_accent_v4',
+      FB_CONFIG: 'kinoshki_fb_config_v4',
       POSTER_CACHE: 'kinoshki_poster_cache_v6',
       GENRE_CACHE: 'kinoshki_genre_cache_v5',
       WIKI_META_CACHE: 'kinoshki_wiki_meta_v5',
@@ -1052,20 +1016,6 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    function loadInitialWishlist() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.WISHLIST);
-        if (raw !== null) return JSON.parse(raw);
-      } catch (e) {}
-      const defaults = [
-        { titleId: 'kp-1309570', note: 'Посмотреть на выходных', addedAt: Date.now() - 3600000 * 2 },
-        { titleId: 'kp-4445150', note: 'Отличные отзывы на 2-й сезон', addedAt: Date.now() - 3600000 * 12 },
-        { titleId: 'kp-679486', note: 'Семейный вечерний просмотр', addedAt: Date.now() - 3600000 * 24 }
-      ];
-      writeLS(STORAGE_KEYS.WISHLIST, defaults);
-      return defaults;
-    }
-
     const state = {
       route: window.location.hash || '#/',
       searchQuery: '',
@@ -1082,9 +1032,17 @@
       wishlistSort: 'recent',
       wishlistSearchQuery: '',
       wishlistSearchResults: [],
+      publicUsers: [],
+      usersLoading: false,
+      usersError: '',
       usersSearchQuery: '',
+      usersSort: 'recent',
+      viewedUserProfile: null,
+      viewedUserLoading: false,
+      viewedUserError: '',
       viewedUserWishlistFilter: 'all',
       viewedUserFilter: 'all',
+      viewedUserSort: 'score_desc',
       detailScope: 'overall',
       selectedSeason: 1,
       selectedEpisode: 1,
@@ -1100,11 +1058,17 @@
       customTitles: readLS(STORAGE_KEYS.CUSTOM_TITLES, {}),
       favTitles: readLS(STORAGE_KEYS.FAV_TITLES, []),
       favPeople: readLS(STORAGE_KEYS.FAV_PEOPLE, []),
-      wishlist: loadInitialWishlist(),
-      profile: readLS(STORAGE_KEYS.PROFILE, { nickname: 'Киноман', bio: 'Собираю лучшие фильмы, сериалы и мультфильмы', isPublic: true, avatarValue: 'p1' }),
+      wishlist: readLS(STORAGE_KEYS.WISHLIST, []),
+      profile: readLS(STORAGE_KEYS.PROFILE, { nickname: 'Киноман', bio: '', isPublic: true, avatarType: 'preset', avatarValue: 'p1', updatedAt: 0 }),
       theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark',
       accentTheme: localStorage.getItem(STORAGE_KEYS.ACCENT) || 'blue',
       accentPickerOpen: false,
+      fbConfig: readLS(STORAGE_KEYS.FB_CONFIG, null) || DEFAULT_FIREBASE_CONFIG,
+      user: null,
+      fbReady: false,
+      syncStatus: 'local',
+      syncError: '',
+      cloudUpdatedAt: 0,
       posterCache: readLS(STORAGE_KEYS.POSTER_CACHE, {}),
       genreCache: readLS(STORAGE_KEYS.GENRE_CACHE, {}),
       wikiMetaCache: readLS(STORAGE_KEYS.WIKI_META_CACHE, {}),
@@ -1120,6 +1084,21 @@
       customRelations: readLS(STORAGE_KEYS.CUSTOM_RELATIONS, {}),
       addPreview: { title: '', originalTitle: '', type: 'movie', year: 2025, genres: 'Драма, Фантастика', posterUrl: '', isEnglish: true, seasonsCount: 1, episodesPerSeason: 8 }
     };
+
+    function copyTextSafe(text, successMsg = 'Скопировано') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) { showToast('Не удалось скопировать'); }
+    }
 
     /* =========================================================================
        3. HELPERS & MEDIA CLASSIFICATION
@@ -2426,13 +2405,16 @@
         showToast(`С${state.selectedSeason}·Э${state.selectedEpisode}: ${numericScore}/100`);
       }
       writeLS(STORAGE_KEYS.RATINGS, state.ratings);
+      scheduleCloudPush();
       renderApp();
     }
 
     function deleteTitleRating(titleId) {
       if (!state.ratings[titleId]) return;
       state.ratings[titleId].deleted = true;
+      state.ratings[titleId].updatedAt = Date.now();
       writeLS(STORAGE_KEYS.RATINGS, state.ratings);
+      scheduleCloudPush();
       showToast('Оценка удалена');
       renderApp();
     }
@@ -2448,6 +2430,7 @@
         showToast(`Добавлено в любимые (${state.favTitles.length}/10)`);
       }
       writeLS(STORAGE_KEYS.FAV_TITLES, state.favTitles);
+      scheduleCloudPush();
       renderApp();
     }
 
@@ -2460,37 +2443,54 @@
         showToast(`${name} добавлен в любимые`);
       }
       writeLS(STORAGE_KEYS.FAV_PEOPLE, state.favPeople);
+      scheduleCloudPush();
       renderApp();
     }
 
+    function getWishId(w) { return w ? (w.id || w.titleId || '') : ''; }
+
     function isInWishlist(titleId) {
-      return state.wishlist.some(w => w.titleId === titleId);
+      return state.wishlist.some(w => getWishId(w) === titleId);
     }
 
-    function toggleWishlist(titleId, note = '') {
+    function toggleWishlist(titleId, note = '', fallbackMeta = null) {
       const item = getTitleById(titleId);
-      if (!item) return;
-      if (!BUILTIN_CATALOG.some(b => b.id === item.id) && !state.customTitles[item.id]) {
+      if (!item && !fallbackMeta) return;
+      if (item && !BUILTIN_CATALOG.some(b => b.id === item.id) && !state.customTitles[item.id]) {
         state.customTitles[item.id] = item;
         writeLS(STORAGE_KEYS.CUSTOM_TITLES, state.customTitles);
       }
-      const idx = state.wishlist.findIndex(w => w.titleId === titleId);
+      const idx = state.wishlist.findIndex(w => getWishId(w) === titleId);
       if (idx >= 0) {
+        const t = state.wishlist[idx]?.title || item?.title || titleId;
         state.wishlist.splice(idx, 1);
-        showToast(`«${item.title}» удалён из списка желаемого`);
+        showToast(`«${t}» удалён из списка желаемого`);
       } else {
-        state.wishlist.unshift({ titleId, note: note || '', addedAt: Date.now() });
-        showToast(`«${item.title}» добавлен в список желаемого`);
+        const m = fallbackMeta || {};
+        state.wishlist.unshift({
+          id: titleId,
+          titleId,
+          title: item?.title || m.title || titleId,
+          type: item?.type || m.type || 'movie',
+          year: item?.year || m.year || '',
+          genres: item ? getGenresForTitle(item).slice(0, 3) : (m.genres || ['Кино']),
+          posterUrl: state.customPosters[titleId] || item?.posterUrl || state.posterCache[titleId] || m.posterUrl || '',
+          note: note || '',
+          addedAt: Date.now()
+        });
+        showToast(`«${item?.title || m.title || titleId}» добавлен в список желаемого`);
       }
       writeLS(STORAGE_KEYS.WISHLIST, state.wishlist);
+      scheduleCloudPush();
       renderApp();
     }
 
     function updateWishlistNote(titleId, newNote) {
-      const entry = state.wishlist.find(w => w.titleId === titleId);
+      const entry = state.wishlist.find(w => getWishId(w) === titleId);
       if (!entry) return;
       entry.note = String(newNote || '').trim();
       writeLS(STORAGE_KEYS.WISHLIST, state.wishlist);
+      scheduleCloudPush();
     }
 
     function onWishlistSearchInput(val) {
@@ -2510,14 +2510,24 @@
       if (box) box.innerHTML = renderWishlistSearchResultsHtml();
     }
 
-    function renderAvatarBadgeHtml(avatarValue, sizeClass = 'sf-icon-sm') {
-      const preset = AVATAR_PRESETS.find(x => x.id === avatarValue) || AVATAR_PRESETS[0];
+    function renderAvatarBadgeHtml(profileOrVal, sizeClass = 'sf-icon-sm') {
+      if (profileOrVal && typeof profileOrVal === 'object') {
+        if (profileOrVal.avatarType === 'custom' && profileOrVal.avatarValue) {
+          return `<img src="${escapeHtml(profileOrVal.avatarValue)}" referrerpolicy="no-referrer" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+        }
+        const preset = AVATAR_PRESETS.find(x => x.id === profileOrVal.avatarValue) || AVATAR_PRESETS[0];
+        return `<span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${preset.bg};color:#fff;">${icon(preset.iconName, sizeClass)}</span>`;
+      }
+      const preset = AVATAR_PRESETS.find(x => x.id === profileOrVal) || AVATAR_PRESETS[0];
       return `<span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${preset.bg};color:#fff;">${icon(preset.iconName, sizeClass)}</span>`;
     }
 
     function selectPresetAvatar(presetId) {
+      state.profile.avatarType = 'preset';
       state.profile.avatarValue = presetId;
+      state.profile.updatedAt = Date.now();
       writeLS(STORAGE_KEYS.PROFILE, state.profile);
+      scheduleCloudPush();
       updateHeaderUI();
       renderApp();
     }
@@ -2529,30 +2539,331 @@
       if (bioEl) state.profile.bio = bioEl.value.trim();
       const pubEl = document.getElementById('profPublicToggle');
       if (pubEl) state.profile.isPublic = pubEl.checked;
+      state.profile.updatedAt = Date.now();
       writeLS(STORAGE_KEYS.PROFILE, state.profile);
+      scheduleCloudPush();
       updateHeaderUI();
       showToast('Настройки профиля сохранены');
       renderApp();
     }
 
-    function buildCurrentUserPublicProfile() {
-      const myRated = getActiveRatedTitles();
-      return {
-        uid: 'me',
-        isMe: true,
-        nickname: state.profile.nickname || 'Киноман',
-        bio: state.profile.bio || '',
-        avatarValue: state.profile.avatarValue || 'p1',
-        isPublic: state.profile.isPublic !== false,
-        ratingsList: myRated.map(x => ({ id: x.id, score: x.rating.score, note: x.rating.note || '' })),
-        favTitles: state.favTitles,
-        wishlist: state.wishlist
-      };
+    function saveCustomPosterUrl(titleId) {
+      const url = (document.getElementById('customPosterUrlInput')?.value || '').trim();
+      if (url) {
+        state.customPosters[titleId] = url;
+        showToast('Обложка обновлена');
+      } else {
+        delete state.customPosters[titleId];
+        showToast('Обложка сброшена к стандартной');
+      }
+      state.showPosterEditor = false;
+      writeLS(STORAGE_KEYS.CUSTOM_POSTERS, state.customPosters);
+      scheduleCloudPush();
+      renderApp();
     }
 
-    function getAllCommunityUsers() {
-      const me = buildCurrentUserPublicProfile();
-      return [me, ...DEMO_USERS];
+    function toggleWishlistFromPublicUser(rawUid, titleId) {
+      const u = state.viewedUserProfile && state.viewedUserProfile.uid === rawUid ? state.viewedUserProfile : null;
+      const fromUser = u && Array.isArray(u.wishlist) ? u.wishlist.find(w => getWishId(w) === titleId) : null;
+      toggleWishlist(titleId, '', fromUser || null);
+    }
+
+    /* =========================================================================
+       7B. FIREBASE CLOUD SYNC (REAL AUTH + FIRESTORE PUBLIC PROFILES)
+       ========================================================================= */
+    let fbAuth = null, fbDb = null, unsubFirestore = null, pushTimer = null, publicProfileSyncedForUid = null;
+
+    async function initFirebase() {
+      if (!state.fbConfig || !state.fbConfig.apiKey || !state.fbConfig.projectId) {
+        state.syncStatus = 'local';
+        updateHeaderUI();
+        return;
+      }
+      try {
+        const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+        const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+        const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const app = appMod.getApps().length ? appMod.getApps()[0] : appMod.initializeApp(state.fbConfig);
+        fbAuth = authMod.getAuth(app);
+        fbDb = fsMod.getFirestore(app);
+        window._fbModules = { authMod, fsMod };
+        state.fbReady = true;
+
+        if (state.route === '#/users' && !state.publicUsers.length && !state.usersLoading) {
+          loadPublicUsers(true);
+        } else if (state.route.startsWith('#/user/')) {
+          const initUid = decodeURIComponent(state.route.slice('#/user/'.length).split('?')[0]);
+          if (initUid) loadSinglePublicUser(initUid);
+        }
+
+        authMod.onAuthStateChanged(fbAuth, (user) => {
+          state.user = user || null;
+          if (user) {
+            if ((!state.profile.nickname || state.profile.nickname === 'Киноман') && user.displayName) {
+              state.profile.nickname = user.displayName;
+              writeLS(STORAGE_KEYS.PROFILE, state.profile);
+            }
+            subscribeUserCloudDoc(user.uid);
+            if (state.route === '#/login' || state.route === '#/cloud') {
+              navigate('#/profile');
+              return;
+            }
+          } else {
+            if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+            publicProfileSyncedForUid = null;
+            state.syncStatus = 'local';
+          }
+          updateHeaderUI();
+          if (state.route === '#/login' || state.route === '#/profile' || state.route === '#/users' || state.route.startsWith('#/user/')) {
+            renderApp();
+          }
+        });
+      } catch (e) {
+        state.syncStatus = 'error';
+        state.syncError = e.message || 'Ошибка загрузки Firebase SDK';
+        updateHeaderUI();
+      }
+    }
+
+    function subscribeUserCloudDoc(uid) {
+      if (!fbDb || !window._fbModules) return;
+      const { doc, onSnapshot } = window._fbModules.fsMod;
+      if (unsubFirestore) unsubFirestore();
+      state.syncStatus = 'syncing';
+      updateHeaderUI();
+      unsubFirestore = onSnapshot(doc(fbDb, 'kinobaza_users', uid), (snap) => {
+        if (!snap.exists()) { pushCloudData(); return; }
+        mergeCloudPayload(snap.data() || {});
+        state.syncStatus = 'online';
+        state.syncError = '';
+        if (publicProfileSyncedForUid !== uid) {
+          publicProfileSyncedForUid = uid;
+          scheduleCloudPush();
+        }
+        updateHeaderUI();
+        renderApp();
+      }, (err) => {
+        state.syncStatus = 'error';
+        state.syncError = err.code || err.message;
+        updateHeaderUI();
+      });
+    }
+
+    function mergeCloudPayload(data) {
+      if (data.ratings && typeof data.ratings === 'object') {
+        Object.entries(data.ratings).forEach(([id, cItem]) => {
+          const lItem = state.ratings[id];
+          if (!lItem || (cItem.updatedAt || 0) > (lItem.updatedAt || 0)) state.ratings[id] = cItem;
+        });
+        writeLS(STORAGE_KEYS.RATINGS, state.ratings);
+      }
+      if (data.customTitles && typeof data.customTitles === 'object') { state.customTitles = { ...state.customTitles, ...data.customTitles }; writeLS(STORAGE_KEYS.CUSTOM_TITLES, state.customTitles); }
+      if (Array.isArray(data.favTitles) && (!state.favTitles.length || (data.updatedAt || 0) > state.cloudUpdatedAt)) { state.favTitles = data.favTitles.slice(0, 10); writeLS(STORAGE_KEYS.FAV_TITLES, state.favTitles); }
+      if (Array.isArray(data.favPeople) && (!state.favPeople.length || (data.updatedAt || 0) > state.cloudUpdatedAt)) { state.favPeople = data.favPeople.slice(0, 10); writeLS(STORAGE_KEYS.FAV_PEOPLE, state.favPeople); }
+      if (Array.isArray(data.wishlist) && (!state.wishlist.length || (data.updatedAt || 0) > state.cloudUpdatedAt)) { state.wishlist = data.wishlist.slice(0, 200); writeLS(STORAGE_KEYS.WISHLIST, state.wishlist); }
+      if (data.profile && (data.profile.updatedAt || 0) > (state.profile.updatedAt || 0)) { state.profile = { ...state.profile, ...data.profile }; writeLS(STORAGE_KEYS.PROFILE, state.profile); }
+      if (data.updatedAt) state.cloudUpdatedAt = data.updatedAt;
+    }
+
+    function scheduleCloudPush() {
+      if (!state.user || !fbDb) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushCloudData, 600);
+    }
+
+    function buildPublicProfilePayload(now = Date.now()) {
+      if (!state.user) return null;
+      const activeRated = getActiveRatedTitles();
+      const avgScore = activeRated.length ? Math.round(activeRated.reduce((acc, x) => acc + x.rating.score, 0) / activeRated.length) : 0;
+      const ratingsList = activeRated.map(({ id, rating, item }) => ({
+        id, score: rating.score, note: rating.note || '', updatedAt: rating.updatedAt || now,
+        meta: { title: item.title || id, year: item.year || '', type: item.type || 'movie', kpId: item.kpId || null, genres: getGenresForTitle(item).slice(0, 3), posterUrl: state.customPosters[id] || item.posterUrl || state.posterCache[id] || '' }
+      }));
+      return JSON.parse(JSON.stringify({
+        uid: state.user.uid,
+        nickname: state.profile.nickname || 'Киноман',
+        bio: state.profile.bio || '',
+        avatarType: state.profile.avatarType || 'preset',
+        avatarValue: state.profile.avatarValue || 'p1',
+        isPublic: state.profile.isPublic !== false,
+        stats: { ratedCount: activeRated.length, avgScore, favTitlesCount: state.favTitles.length, favPeopleCount: state.favPeople.length, wishlistCount: state.wishlist.length },
+        favTitles: state.favTitles.slice(0, 10),
+        favPeople: state.favPeople.slice(0, 10),
+        wishlist: state.wishlist.slice(0, 100).map(w => {
+          const wid = getWishId(w);
+          const resolved = getTitleById(wid);
+          return { id: wid, titleId: wid, title: resolved?.title || w.title || wid, type: resolved?.type || w.type || 'movie', year: resolved?.year || w.year || '', genres: resolved ? getGenresForTitle(resolved).slice(0, 3) : (w.genres || ['Кино']), posterUrl: state.customPosters[wid] || resolved?.posterUrl || state.posterCache[wid] || w.posterUrl || '', note: w.note || '', addedAt: w.addedAt || now };
+        }),
+        ratingsList,
+        updatedAt: now
+      }));
+    }
+
+    async function pushCloudData() {
+      if (!state.user || !fbDb || !window._fbModules) return;
+      try {
+        state.syncStatus = 'syncing';
+        updateHeaderUI();
+        const { doc, setDoc } = window._fbModules.fsMod;
+        const now = Date.now();
+        await setDoc(doc(fbDb, 'kinobaza_users', state.user.uid), JSON.parse(JSON.stringify({
+          ratings: state.ratings, customTitles: state.customTitles, favTitles: state.favTitles.slice(0, 10),
+          favPeople: state.favPeople.slice(0, 10), wishlist: state.wishlist.slice(0, 200),
+          customPosters: state.customPosters, customSeasons: state.customSeasons, customDubs: state.customDubs,
+          customCast: state.customCast, customRelations: state.customRelations, profile: state.profile, updatedAt: now
+        })), { merge: true });
+
+        try {
+          const publicPayload = buildPublicProfilePayload(now);
+          if (publicPayload) {
+            await setDoc(doc(fbDb, 'kinoshki_public_profiles', state.user.uid), publicPayload, { merge: true });
+            if (publicPayload.isPublic !== false) {
+              const idx = state.publicUsers.findIndex(u => u.uid === state.user.uid);
+              if (idx >= 0) state.publicUsers[idx] = publicPayload;
+              else state.publicUsers.unshift(publicPayload);
+            } else {
+              state.publicUsers = state.publicUsers.filter(u => u.uid !== state.user.uid);
+            }
+          }
+        } catch (pubErr) {
+          if (/permission/i.test(pubErr.code || pubErr.message || '')) state.usersError = 'permission-denied';
+        }
+        state.cloudUpdatedAt = now;
+        state.syncStatus = 'online';
+        state.syncError = '';
+        updateHeaderUI();
+      } catch (err) {
+        state.syncStatus = 'error';
+        state.syncError = err.code || err.message;
+        updateHeaderUI();
+      }
+    }
+
+    async function loadPublicUsers(force = false, attempt = 0) {
+      if (state.usersLoading) return;
+      if (!force && state.publicUsers.length && !state.usersError) return;
+      if (!fbDb || !window._fbModules) {
+        if (attempt < 10) setTimeout(() => { if (state.route === '#/users') loadPublicUsers(true, attempt + 1); }, 500);
+        return;
+      }
+      state.usersLoading = true;
+      state.usersError = '';
+      renderApp();
+      try {
+        const { collection, getDocs } = window._fbModules.fsMod;
+        const snap = await getDocs(collection(fbDb, 'kinoshki_public_profiles'));
+        const list = [];
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          if (d && d.isPublic !== false) list.push({ uid: docSnap.id, ...d });
+        });
+        state.publicUsers = list;
+      } catch (err) {
+        state.usersError = err.code || err.message || 'permission-denied';
+      } finally {
+        state.usersLoading = false;
+        if (state.route === '#/users') renderApp();
+      }
+    }
+
+    async function loadSinglePublicUser(uid, attempt = 0, skipInitialRender = false) {
+      if (!uid) return;
+      const isMe = Boolean(state.user && state.user.uid === uid);
+      if (isMe) {
+        state.viewedUserProfile = buildPublicProfilePayload();
+        state.viewedUserLoading = false;
+        state.viewedUserError = '';
+      } else {
+        const cached = state.publicUsers.find(u => u.uid === uid);
+        if (cached) state.viewedUserProfile = cached;
+        state.viewedUserLoading = !cached;
+        state.viewedUserError = '';
+      }
+      if (!skipInitialRender && state.route.startsWith('#/user/')) renderApp();
+
+      if (!fbDb || !window._fbModules) {
+        if (attempt < 10) setTimeout(() => { if (state.route.startsWith('#/user/')) loadSinglePublicUser(uid, attempt + 1, false); }, 500);
+        else if (!isMe) { state.viewedUserLoading = false; state.viewedUserError = 'not-found'; if (state.route.startsWith('#/user/')) renderApp(); }
+        return;
+      }
+      try {
+        const { doc, getDoc } = window._fbModules.fsMod;
+        const snap = await getDoc(doc(fbDb, 'kinoshki_public_profiles', uid));
+        if (!snap.exists()) {
+          if (isMe) { state.viewedUserProfile = buildPublicProfilePayload(); pushCloudData(); }
+          else { state.viewedUserProfile = null; state.viewedUserError = 'not-found'; }
+        } else if (snap.data()?.isPublic === false && !isMe) {
+          state.viewedUserProfile = null; state.viewedUserError = 'not-found';
+        } else {
+          state.viewedUserProfile = isMe ? (buildPublicProfilePayload() || { uid: snap.id, ...snap.data() }) : { uid: snap.id, ...snap.data() };
+        }
+      } catch (err) {
+        if (!isMe) state.viewedUserError = err.code || err.message || 'permission-denied';
+      } finally {
+        state.viewedUserLoading = false;
+        if (state.route.startsWith('#/user/')) renderApp();
+      }
+    }
+
+    async function signInGoogle() {
+      if (!fbAuth || !window._fbModules) { showToast('Облако инициализируется, попробуйте через секунду'); return; }
+      const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = window._fbModules.authMod;
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(fbAuth, provider);
+        showToast('Вход через Google выполнен');
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || /mobile|android|iphone/i.test(navigator.userAgent)) await signInWithRedirect(fbAuth, provider);
+        else showToast('Ошибка входа: ' + (e.message || e.code));
+      }
+    }
+
+    async function signInOrRegisterEmail(isRegister) {
+      if (!fbAuth || !window._fbModules) { showToast('Облако инициализируется...'); return; }
+      const email = (document.getElementById('authEmail')?.value || '').trim();
+      const pass = (document.getElementById('authPass')?.value || '').trim();
+      if (!email || pass.length < 6) { showToast('Введите email и пароль (минимум 6 символов)'); return; }
+      const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = window._fbModules.authMod;
+      try {
+        if (isRegister) { await createUserWithEmailAndPassword(fbAuth, email, pass); showToast('Аккаунт создан'); }
+        else { await signInWithEmailAndPassword(fbAuth, email, pass); showToast('Вход выполнен'); }
+      } catch (e) { showToast('Ошибка: ' + (e.message || e.code)); }
+    }
+
+    async function signOutCloud() {
+      if (!fbAuth || !window._fbModules) return;
+      await window._fbModules.authMod.signOut(fbAuth);
+      showToast('Вы вышли из аккаунта');
+      navigate('#/');
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return 'Недавно';
+      const m = Math.floor((Date.now() - ts) / 60000);
+      if (m < 2) return 'Только что';
+      if (m < 60) return `${m} мин. назад`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h} ч. назад`;
+      const d = Math.floor(h / 24);
+      return d < 30 ? `${d} дн. назад` : new Date(ts).toLocaleDateString('ru-RU');
+    }
+
+    function renderFirestoreRulesNotice() {
+      const rules = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /kinobaza_users/{userId} {\n      allow read, write: if request.auth != null && request.auth.uid == userId;\n    }\n    match /kinoshki_public_profiles/{userId} {\n      allow read: if true;\n      allow write: if request.auth != null && request.auth.uid == userId;\n    }\n  }\n}`;
+      return `
+        <section class="bento-card" style="max-width:720px;margin:0 auto;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--warning);">
+            ${icon('alertCircle', 'sf-icon-lg')}
+            <h2 style="font-size:19px;font-weight:800;color:var(--text);">Нужно открыть доступ к публичным профилям в Firestore</h2>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">База данных вернула <code>permission-denied</code> для <code>kinoshki_public_profiles</code>. Опубликуйте эти правила в Firebase Console → Firestore → Rules:</p>
+          <pre class="code-box" id="publicRulesCode">${escapeHtml(rules)}</pre>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn-primary" onclick="copyTextSafe(document.getElementById('publicRulesCode').textContent, 'Правила Firestore скопированы')">${icon('copy', 'sf-icon-sm')} Скопировать правила</button>
+            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', 'sf-icon-sm')} Проверить снова</button>
+          </div>
+        </section>
+      `;
     }
 
     function computeTasteMatch(otherRatingsList) {
@@ -2685,12 +2996,29 @@
       });
       const slot = document.getElementById('accountActionSlot');
       if (slot) {
-        slot.innerHTML = `
-          <button class="profile-chip" onclick="navigate('#/profile')" title="Настройки профиля">
-            <span class="avatar-mini">${renderAvatarBadgeHtml(state.profile.avatarValue, 'sf-icon-sm')}</span>
-            <span>${escapeHtml(state.profile.nickname || 'Профиль')}</span>
-          </button>
-        `;
+        if (state.user) {
+          const dotClass = state.syncStatus === 'online' ? 'online' : state.syncStatus === 'syncing' ? 'syncing' : state.syncStatus === 'error' ? 'error' : '';
+          slot.innerHTML = `
+            <button class="profile-chip" onclick="navigate('#/profile')" title="Настройки профиля">
+              <span class="avatar-mini">${renderAvatarBadgeHtml(state.profile, 'sf-icon-sm')}</span>
+              <span>${escapeHtml(state.profile.nickname || 'Профиль')}</span>
+              <span class="sync-dot ${dotClass}"></span>
+            </button>
+          `;
+        } else {
+          slot.innerHTML = `
+            <button class="btn-primary" style="height:36px;padding:0 15px;font-size:13px;" onclick="navigate('#/login')">
+              ${icon('login', 'sf-icon-sm')} Вход
+            </button>
+          `;
+        }
+      }
+      const fs = document.getElementById('footerStatus');
+      if (fs) {
+        if (state.syncStatus === 'online') fs.textContent = `Облако подключено • ${state.user?.email || ''}`;
+        else if (state.syncStatus === 'syncing') fs.textContent = 'Синхронизация с облаком...';
+        else if (state.syncStatus === 'error') fs.textContent = `Ошибка облака: ${state.syncError}`;
+        else fs.textContent = 'Локальное хранилище готово';
       }
     }
 
@@ -3144,14 +3472,18 @@
           </div>
         </div>
 
-        ${list.length ? `<div class="grid">${list.map(x => renderMovieCard(x.item)).join('')}</div>` : `<div class="empty-state"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Нет оценённых тайтлов в этой категории</div><button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button></div>`}
+        ${list.length
+          ? `<div class="grid">${list.map(x => renderMovieCard(x.item)).join('')}</div>`
+          : `<div class="empty-state"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">${rated.length ? 'В этой категории пока нет оценённых тайтлов' : 'Вы ещё не поставили ни одной оценки'}</div>${rated.length ? `<button class="btn-secondary" onclick="state.ratingsFilter='all'; renderApp();">Показать все оценки</button>` : `<button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button>`}</div>`}
       `;
     }
 
     function renderWishlistSearchResultsHtml() {
-      const results = state.wishlistSearchResults;
+      const results = state.wishlistSearchResults || [];
       if (!state.wishlistSearchQuery.trim()) return '';
-      if (!results.length) return `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Совпадений в каталоге не найдено.</div>`;
+      if (!results.length) {
+        return `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Ничего не найдено в каталоге.</div>`;
+      }
       return `
         <div class="picker-results-box">
           ${results.map(item => {
@@ -3163,8 +3495,8 @@
                   <div class="fav-card-title" style="font-size:13px;">${escapeHtml(item.title)}</div>
                   <div class="fav-card-sub" style="font-size:11px;">${escapeHtml(item.year || '')} • ${getItemMediaLabel(item)}</div>
                 </div>
-                <button type="button" class="${added ? 'btn-secondary' : 'btn-primary'}" style="padding:5px 9px;font-size:11px;" onclick="toggleWishlist('${escapeHtml(item.id)}')">
-                  ${added ? 'В желаемом' : `${icon('bookmark', 'sf-icon-sm')} Добавить`}
+                <button type="button" class="${added ? 'btn-secondary' : 'btn-primary'}" style="padding:6px 10px;font-size:11.5px;" onclick="toggleWishlist('${escapeHtml(item.id)}')">
+                  ${added ? 'В желаемом' : 'Добавить'}
                 </button>
               </div>
             `;
@@ -3174,39 +3506,50 @@
     }
 
     function renderWishlistView() {
-      const entries = state.wishlist.map(w => ({
-        ...w,
-        item: getTitleById(w.titleId) || { id: w.titleId, title: w.titleId, type: 'movie', genres: ['Кино'] }
-      }));
-      const moviesCount = entries.filter(e => matchesMediaFilter(e.item, 'movie')).length;
-      const seriesCount = entries.filter(e => matchesMediaFilter(e.item, 'series')).length;
-      const cartoonsCount = entries.filter(e => matchesMediaFilter(e.item, 'cartoon')).length;
+      const allWish = state.wishlist.map(w => {
+        const wid = getWishId(w);
+        const item = getTitleById(wid) || {
+          id: wid, title: w.title || wid, type: w.type || 'movie', year: w.year || '',
+          genres: w.genres || ['Кино'], posterUrl: w.posterUrl || ''
+        };
+        return { wish: w, wid, item };
+      });
 
-      let list = entries.filter(e => matchesMediaFilter(e.item, state.wishlistFilter));
-      if (state.wishlistSort === 'recent') list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-      else if (state.wishlistSort === 'year') list.sort((a, b) => (Number(b.item.year) || 0) - (Number(a.item.year) || 0));
+      const moviesCount = allWish.filter(x => matchesMediaFilter(x.item, 'movie')).length;
+      const seriesCount = allWish.filter(x => matchesMediaFilter(x.item, 'series')).length;
+      const cartoonsCount = allWish.filter(x => matchesMediaFilter(x.item, 'cartoon')).length;
+
+      let list = allWish.filter(x => matchesMediaFilter(x.item, state.wishlistFilter));
+      if (state.wishlistSort === 'recent') list.sort((a, b) => (b.wish.addedAt || 0) - (a.wish.addedAt || 0));
+      else if (state.wishlistSort === 'year_desc') list.sort((a, b) => (Number(b.item.year) || 0) - (Number(a.item.year) || 0));
       else if (state.wishlistSort === 'alpha') list.sort((a, b) => a.item.title.localeCompare(b.item.title, 'ru'));
 
       return `
         <div class="bento-header">
           <div>
-            <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Список желаемого</h1>
-            <div style="font-size:13px;color:var(--text-secondary);">Фильмы, сериалы и мультфильмы, которые вы планируете посмотреть — виден другим пользователям в вашем профиле</div>
+            <h1 style="font-size:30px;font-weight:800;">Список желаемого</h1>
+            <div style="font-size:13px;color:var(--text-secondary);">Фильмы, сериалы и мультфильмы, которые вы планируете посмотреть — виден другим в вашем публичном профиле</div>
           </div>
-          <button class="btn-secondary" onclick="navigate('#/user/me')">${icon('user', 'sf-icon-sm')} Как видят другие</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Как видят другие</button>` : ''}
+            <button class="btn-secondary" onclick="navigate('#/')">${icon('film', 'sf-icon-sm')} В каталог</button>
+          </div>
         </div>
 
         <div class="stats-row">
-          <div class="stat-card"><div class="stat-label">Всего в желаемом</div><div class="stat-value">${entries.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Всего в желаемом</div><div class="stat-value">${allWish.length}</div></div>
           <div class="stat-card"><div class="stat-label">Фильмы</div><div class="stat-value">${moviesCount}</div></div>
           <div class="stat-card"><div class="stat-label">Сериалы</div><div class="stat-value">${seriesCount}</div></div>
           <div class="stat-card"><div class="stat-label">Мультфильмы</div><div class="stat-value">${cartoonsCount}</div></div>
         </div>
 
-        <section class="bento-card" style="padding:18px 20px;">
-          <div class="fav-spotlight-bar" style="margin-bottom:${state.wishlistSearchQuery.trim() ? '12px' : '0'};">
+        <section class="bento-card">
+          <div class="bento-header" style="margin-bottom:12px;">
+            <h2 class="bento-title">${icon('bookmarkFill')} Быстро добавить в желаемое</h2>
+          </div>
+          <div class="fav-spotlight-bar">
             <span style="color:var(--text-secondary);display:inline-flex;">${icon('search', 'sf-icon-sm')}</span>
-            <input class="fav-spotlight-input" type="text" placeholder="Быстрый поиск фильма, сериала или мультфильма для добавления в желаемое..." value="${escapeHtml(state.wishlistSearchQuery)}" oninput="onWishlistSearchInput(this.value)" />
+            <input id="wishlistSearchInput" class="fav-spotlight-input" type="text" placeholder="Найдите фильм, сериал или мультфильм..." value="${escapeHtml(state.wishlistSearchQuery)}" oninput="onWishlistSearchInput(this.value)" />
             ${state.wishlistSearchQuery ? `<button type="button" class="mini-ctrl-btn" onclick="state.wishlistSearchQuery=''; state.wishlistSearchResults=[]; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
           </div>
           <div id="wishlistSearchResults">${renderWishlistSearchResultsHtml()}</div>
@@ -3214,139 +3557,253 @@
 
         <div class="filter-bar">
           <div class="chips-scroll">
-            <button class="filter-chip ${state.wishlistFilter === 'all' ? 'active' : ''}" onclick="state.wishlistFilter='all'; renderApp();">Все (${entries.length})</button>
+            <button class="filter-chip ${state.wishlistFilter === 'all' ? 'active' : ''}" onclick="state.wishlistFilter='all'; renderApp();">Все (${allWish.length})</button>
             <button class="filter-chip ${state.wishlistFilter === 'movie' ? 'active' : ''}" onclick="state.wishlistFilter='movie'; renderApp();">Фильмы</button>
             <button class="filter-chip ${state.wishlistFilter === 'series' ? 'active' : ''}" onclick="state.wishlistFilter='series'; renderApp();">Сериалы</button>
             <button class="filter-chip ${state.wishlistFilter === 'cartoon' ? 'active' : ''}" onclick="state.wishlistFilter='cartoon'; renderApp();">Мультфильмы</button>
           </div>
           <div class="chips-scroll">
             <button class="filter-chip ${state.wishlistSort === 'recent' ? 'active' : ''}" onclick="state.wishlistSort='recent'; renderApp();">Недавние</button>
-            <button class="filter-chip ${state.wishlistSort === 'year' ? 'active' : ''}" onclick="state.wishlistSort='year'; renderApp();">По году</button>
+            <button class="filter-chip ${state.wishlistSort === 'year_desc' ? 'active' : ''}" onclick="state.wishlistSort='year_desc'; renderApp();">По году</button>
             <button class="filter-chip ${state.wishlistSort === 'alpha' ? 'active' : ''}" onclick="state.wishlistSort='alpha'; renderApp();">А–Я</button>
           </div>
         </div>
 
         ${list.length ? `
           <div class="grid">
-            ${list.map(({ titleId, note, item }) => `
-              <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">
-                <div class="poster-wrap">
-                  ${renderPosterHtml(item)}
-                  <div class="card-top-badges">
-                    <span class="type-pill">${getItemMediaLabel(item)}</span>
+            ${list.map(({ wish, wid, item }) => {
+              const r = state.ratings[item.id];
+              const hasScore = r && !r.deleted && typeof r.score === 'number';
+              return `
+                <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">
+                  <div class="poster-wrap">
+                    ${renderPosterHtml(item)}
+                    <div class="card-top-badges">
+                      <span class="type-pill">${getItemMediaLabel(item)}</span>
+                      ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>` : ''}
+                    </div>
+                    <div class="card-bottom-badges">
+                      <span></span>
+                      <button class="wish-bookmark-btn active" title="Убрать из желаемого" onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(wid)}')">
+                        ${icon('bookmarkFill', 'sf-icon-sm')}
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div class="card-body">
-                  <div class="card-title">${escapeHtml(item.title)}</div>
-                  <div class="card-meta" data-genres-meta="${escapeHtml(item.id)}" data-year="${escapeHtml(item.year || '')}">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
-                  <input class="wishlist-note-input" type="text" placeholder="Заметка, напр. посмотреть на выходных..." value="${escapeHtml(note || '')}" onclick="event.stopPropagation();" oninput="updateWishlistNote('${escapeHtml(titleId)}', this.value)" />
-                  <div class="wishlist-card-actions" onclick="event.stopPropagation();">
-                    <button class="btn-primary" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">${icon('starFill', 'sf-icon-sm')} Оценить</button>
-                    <button class="btn-danger" style="flex:0 0 auto;padding:6px 10px;" title="Убрать из желаемого" onclick="toggleWishlist('${escapeHtml(titleId)}')">${icon('close', 'sf-icon-sm')}</button>
+                  <div class="card-body">
+                    <div class="card-title">${escapeHtml(item.title)}</div>
+                    <div class="card-meta" data-genres-meta="${escapeHtml(item.id)}" data-year="${escapeHtml(item.year || '')}">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
+                    <input class="wishlist-note-input" type="text" maxlength="140" placeholder="Заметка..." value="${escapeHtml(wish.note || '')}" onclick="event.stopPropagation()" onchange="updateWishlistNote('${escapeHtml(wid)}', this.value); showToast('Заметка сохранена');" />
+                    <div class="wishlist-card-actions" onclick="event.stopPropagation()">
+                      <button class="btn-secondary" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">Оценить</button>
+                      <button class="btn-danger" onclick="toggleWishlist('${escapeHtml(wid)}')">Удалить</button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            `).join('')}
+                </article>
+              `;
+            }).join('')}
           </div>
-        ` : `<div class="empty-state"><div style="margin-bottom:10px;color:var(--teal);">${icon('bookmark', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;">Список желаемого пуст</div><button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button></div>`}
+        ` : `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('bookmark', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;">${allWish.length ? 'В этой категории пока пусто' : 'Список желаемого пока пуст'}</div>${allWish.length ? `<button class="btn-secondary" onclick="state.wishlistFilter='all'; renderApp();">Показать весь список</button>` : `<button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button>`}</div>`}
       `;
     }
 
-    function renderUsersView() {
-      const q = normalizeRuLoose(state.usersSearchQuery);
-      const users = getAllCommunityUsers().filter(u => {
-        if (!q) return true;
-        const hay = [
-          u.nickname, u.bio,
-          ...(u.favTitles || []).map(f => f.title),
-          ...(u.wishlist || []).map(w => (getTitleById(w.titleId)?.title || '') + ' ' + (w.note || ''))
-        ].join(' ');
-        return normalizeRuLoose(hay).includes(q);
-      });
+    function renderLoginPage() {
+      if (state.user) { setTimeout(() => navigate('#/profile'), 10); return ''; }
+      return `
+        <div class="detail-back"><button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} На главную</button></div>
+        <section class="bento-card" style="max-width:460px;margin:28px auto 0;">
+          <div style="text-align:center;margin-bottom:22px;">
+            <div class="brand-logo" style="width:52px;height:52px;border-radius:16px;margin:0 auto 12px;">${icon('playFill', 'sf-icon-lg')}</div>
+            <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">Вход в Kinoshki</h1>
+            <p style="font-size:13px;color:var(--text-secondary);">Войдите в аккаунт для облачной синхронизации оценок, списка желаемого и публичного профиля.</p>
+          </div>
+          <button class="btn-primary" style="width:100%;height:44px;margin-bottom:14px;" onclick="signInGoogle()">Войти через Google</button>
+          <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text-muted);font-size:12px;"><span style="flex:1;height:1px;background:var(--border);"></span><span>или по почте и паролю</span><span style="flex:1;height:1px;background:var(--border);"></span></div>
+          <div class="form-group"><label class="form-label">Электронная почта</label><input id="authEmail" class="form-input" type="email" placeholder="name@example.com" /></div>
+          <div class="form-group"><label class="form-label">Пароль</label><input id="authPass" class="form-input" type="password" placeholder="Минимум 6 символов" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;">
+            <button class="btn-primary" onclick="signInOrRegisterEmail(false)">Войти</button>
+            <button class="btn-secondary" onclick="signInOrRegisterEmail(true)">Создать аккаунт</button>
+          </div>
+        </section>
+      `;
+    }
 
+    function getFilteredSortedUsers() {
+      const q = normalizeRuLoose(state.usersSearchQuery);
+      let list = [...state.publicUsers];
+      if (q) {
+        list = list.filter(u => {
+          const hay = [
+            u.nickname || '', u.bio || '',
+            ...(u.favTitles || []).map(f => f.title || ''),
+            ...(u.favPeople || []).map(p => p.name || ''),
+            ...(u.wishlist || []).map(w => (w.title || getTitleById(getWishId(w))?.title || '') + ' ' + (w.note || ''))
+          ].join(' ');
+          return normalizeRuLoose(hay).includes(q);
+        });
+      }
+      if (state.usersSort === 'recent') list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      else if (state.usersSort === 'rated') list.sort((a, b) => (b.stats?.ratedCount || 0) - (a.stats?.ratedCount || 0));
+      else if (state.usersSort === 'avg') list.sort((a, b) => (b.stats?.avgScore || 0) - (a.stats?.avgScore || 0));
+      else if (state.usersSort === 'alpha') list.sort((a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru'));
+      return list;
+    }
+
+    function renderUsersListHtml(list) {
+      if (state.usersLoading) {
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:16px;font-weight:700;color:var(--text);">Загрузка списка пользователей...</div></div>`;
+      }
+      if (list.length) {
+        return `
+          <div class="users-grid">
+            ${list.map(u => {
+              const isMe = Boolean(state.user && state.user.uid === u.uid);
+              const match = !isMe ? computeTasteMatch(u.ratingsList) : null;
+              const wishArr = Array.isArray(u.wishlist) ? u.wishlist : [];
+              const sharedWish = !isMe ? wishArr.filter(w => isInWishlist(getWishId(w))).length : 0;
+              const wishPreview = wishArr.slice(0, 2).map(w => w.title || getTitleById(getWishId(w))?.title).filter(Boolean);
+              return `
+                <article class="user-card" onclick="navigate('#/user/${encodeURIComponent(u.uid)}')">
+                  <div class="user-card-head">
+                    <div class="user-avatar-lg" style="overflow:hidden;">${renderAvatarBadgeHtml(u, 'sf-icon-lg')}</div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                        <span style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.nickname || 'Киноман')}</span>
+                        ${isMe ? '<span class="you-badge">Вы</span>' : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.bio || `Активен: ${formatRelativeDate(u.updatedAt)}`)}</div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                        ${match ? `<span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Вкусы: ${match.percent}%</span>` : ''}
+                        ${sharedWish ? `<span class="taste-badge">${icon('bookmarkFill', 'sf-icon-sm')} Общих в желаемом: ${sharedWish}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="user-stats-mini">
+                    <div class="user-stat-pill"><strong>${u.stats?.ratedCount || (u.ratingsList || []).length}</strong><span>Оценок</span></div>
+                    <div class="user-stat-pill"><strong>${u.stats?.avgScore || 0}</strong><span>Балл</span></div>
+                    <div class="user-stat-pill"><strong>${u.stats?.favTitlesCount ?? (u.favTitles || []).length}</strong><span>Любимых</span></div>
+                    <div class="user-stat-pill"><strong>${u.stats?.wishlistCount ?? wishArr.length}</strong><span>Желаемое</span></div>
+                  </div>
+                  ${wishPreview.length ? `<div class="user-fav-chips"><span style="font-size:11px;color:var(--teal);font-weight:700;">Желаемое:</span>${wishPreview.map(t => `<span class="user-fav-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+      if (state.usersSearchQuery.trim() && state.publicUsers.length) {
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Никого не найдено</div><div style="margin-bottom:16px;">По запросу «${escapeHtml(state.usersSearchQuery.trim())}» пользователей нет.</div><button class="btn-secondary" onclick="clearUsersSearch()">${icon('close', 'sf-icon-sm')} Сбросить поиск</button></div>`;
+      }
+      return `
+        <div class="empty-state">
+          <div style="margin-bottom:10px;color:var(--accent);">${icon('person2', 'sf-icon-xl')}</div>
+          <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Публичных профилей пока нет</div>
+          <div style="margin-bottom:16px;">Войдите в аккаунт и сохраните профиль, чтобы появиться в списке сообщества.</div>
+          ${!state.user ? `<button class="btn-primary" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>` : `<button class="btn-primary" onclick="pushCloudData(); setTimeout(() => loadPublicUsers(true), 800);">${icon('sync', 'sf-icon-sm')} Опубликовать мой профиль</button>`}
+        </div>
+      `;
+    }
+
+    function onUsersSearchInput(val) {
+      state.usersSearchQuery = val;
+      const list = getFilteredSortedUsers();
+      const container = document.getElementById('usersListContainer');
+      if (container) container.innerHTML = renderUsersListHtml(list);
+      const pill = document.getElementById('usersCountPill');
+      if (pill) pill.textContent = `Участников: ${list.length}`;
+      const clearBtn = document.getElementById('usersSearchClearBtn');
+      if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
+    }
+
+    function clearUsersSearch() {
+      const input = document.getElementById('usersSearchInput');
+      if (input) { input.value = ''; input.focus(); }
+      onUsersSearchInput('');
+    }
+
+    function renderUsersView() {
+      if (state.usersError && /permission/i.test(state.usersError)) {
+        return `<div class="bento-header"><div><h1 style="font-size:30px;font-weight:800;">Пользователи</h1></div></div>${renderFirestoreRulesNotice()}`;
+      }
+      const list = getFilteredSortedUsers();
       return `
         <div class="bento-header">
           <div>
             <h1 style="font-size:30px;font-weight:800;">Пользователи</h1>
-            <div style="font-size:13px;color:var(--text-secondary);">Открывайте профили других участников, смотрите их оценки и списки желаемого</div>
+            <div style="font-size:13px;color:var(--text-secondary);">Открывайте профили других участников, сравнивайте оценки и списки желаемого</div>
           </div>
-          <button class="btn-secondary" onclick="navigate('#/user/me')">${icon('user', 'sf-icon-sm')} Мой профиль</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой профиль</button>` : ''}
+            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', state.usersLoading ? 'sf-icon-sm spin-icon' : 'sf-icon-sm')} Обновить</button>
+          </div>
         </div>
 
-        <div class="search-box" style="margin-bottom:20px;">
+        <div class="search-box" style="margin-bottom:18px;">
           <span class="search-icon">${icon('search')}</span>
-          <input class="search-input" type="text" placeholder="Поиск по никнейму, любимым фильмам или списку желаемого..." value="${escapeHtml(state.usersSearchQuery)}" oninput="state.usersSearchQuery=this.value; renderApp();" />
-          ${state.usersSearchQuery ? `<button type="button" class="search-clear" onclick="state.usersSearchQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
+          <input id="usersSearchInput" class="search-input" type="text" placeholder="Поиск по никнейму, статусу, любимым фильмам или списку желаемого..." value="${escapeHtml(state.usersSearchQuery)}" oninput="onUsersSearchInput(this.value)" />
+          <button id="usersSearchClearBtn" type="button" class="search-clear" style="display:${state.usersSearchQuery ? 'inline-flex' : 'none'};" onclick="clearUsersSearch()">${icon('close', 'sf-icon-sm')}</button>
         </div>
 
-        <div class="users-grid">
-          ${users.map(u => {
-            const ratedCount = (u.ratingsList || []).length;
-            const avg = ratedCount ? Math.round(u.ratingsList.reduce((a, b) => a + b.score, 0) / ratedCount) : 0;
-            const wishCount = (u.wishlist || []).length;
-            const match = !u.isMe ? computeTasteMatch(u.ratingsList) : null;
-            const sharedWish = !u.isMe ? (u.wishlist || []).filter(w => isInWishlist(w.titleId)).length : 0;
-            const wishPreview = (u.wishlist || []).slice(0, 2).map(w => getTitleById(w.titleId)?.title).filter(Boolean);
-            return `
-              <article class="user-card" onclick="navigate('#/user/${encodeURIComponent(u.uid)}')">
-                <div class="user-card-head">
-                  <div class="user-avatar-lg" style="overflow:hidden;">${renderAvatarBadgeHtml(u.avatarValue, 'sf-icon-lg')}</div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                      <span style="font-size:16px;font-weight:800;">${escapeHtml(u.nickname)}</span>
-                      ${u.isMe ? '<span class="you-badge">Вы</span>' : ''}
-                    </div>
-                    <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.bio || 'Участник Kinoshki')}</div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-                      ${match ? `<span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Вкусы: ${match.percent}%</span>` : ''}
-                      ${sharedWish ? `<span class="taste-badge">${icon('bookmarkFill', 'sf-icon-sm')} Общих в желаемом: ${sharedWish}</span>` : ''}
-                    </div>
-                  </div>
-                </div>
-                <div class="user-stats-mini">
-                  <div class="user-stat-pill"><strong>${ratedCount}</strong><span>Оценок</span></div>
-                  <div class="user-stat-pill"><strong>${avg}</strong><span>Балл</span></div>
-                  <div class="user-stat-pill"><strong>${(u.favTitles || []).length}</strong><span>Любимых</span></div>
-                  <div class="user-stat-pill"><strong>${wishCount}</strong><span>Желаемое</span></div>
-                </div>
-                ${wishPreview.length ? `<div class="user-fav-chips"><span style="font-size:11px;color:var(--teal);font-weight:700;">Хочет посмотреть:</span>${wishPreview.map(t => `<span class="user-fav-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-              </article>
-            `;
-          }).join('')}
+        <div class="filter-bar">
+          <div class="chips-scroll">
+            <button class="filter-chip ${state.usersSort === 'recent' ? 'active' : ''}" onclick="state.usersSort='recent'; renderApp();">Недавно активные</button>
+            <button class="filter-chip ${state.usersSort === 'rated' ? 'active' : ''}" onclick="state.usersSort='rated'; renderApp();">Больше оценок</button>
+            <button class="filter-chip ${state.usersSort === 'avg' ? 'active' : ''}" onclick="state.usersSort='avg'; renderApp();">Выше средний балл</button>
+            <button class="filter-chip ${state.usersSort === 'alpha' ? 'active' : ''}" onclick="state.usersSort='alpha'; renderApp();">По алфавиту</button>
+          </div>
+          <span class="count-pill" id="usersCountPill">Участников: ${list.length}</span>
         </div>
+
+        <div id="usersListContainer">${renderUsersListHtml(list)}</div>
       `;
     }
 
     function renderPublicUserProfileView(rawUid) {
       const uid = decodeURIComponent(rawUid.split('?')[0]);
-      const u = getAllCommunityUsers().find(x => x.uid === uid);
-      if (!u) return `<div class="detail-back"><button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button></div><div class="empty-state"><h2>Пользователь не найден</h2></div>`;
+      if (state.viewedUserLoading && (!state.viewedUserProfile || state.viewedUserProfile.uid !== uid)) {
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:16px;font-weight:700;color:var(--text);">Загрузка профиля...</div></div>`;
+      }
+      if (state.viewedUserError && /permission/i.test(state.viewedUserError)) {
+        return `<div class="detail-back"><button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button></div>${renderFirestoreRulesNotice()}`;
+      }
+      const u = state.viewedUserProfile;
+      if (!u || u.uid !== uid) {
+        return `<div class="detail-back"><button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button></div><div class="empty-state"><h2>Профиль не найден или скрыт</h2><br/><button class="btn-primary" onclick="navigate('#/users')">Вернуться к пользователям</button></div>`;
+      }
 
-      const ratedCount = (u.ratingsList || []).length;
-      const avg = ratedCount ? Math.round(u.ratingsList.reduce((a, b) => a + b.score, 0) / ratedCount) : 0;
-      const match = !u.isMe ? computeTasteMatch(u.ratingsList) : null;
-      const sharedWish = !u.isMe ? (u.wishlist || []).filter(w => isInWishlist(w.titleId)).length : 0;
+      const isMe = Boolean(state.user && state.user.uid === u.uid);
+      const ratedCount = u.stats?.ratedCount ?? (u.ratingsList || []).length;
+      const avg = u.stats?.avgScore ?? 0;
+      const match = !isMe ? computeTasteMatch(u.ratingsList) : null;
+      const wishArr = Array.isArray(u.wishlist) ? u.wishlist : [];
+      const sharedWish = !isMe ? wishArr.filter(w => isInWishlist(getWishId(w))).length : 0;
 
-      const wishEntries = (u.wishlist || []).map(w => ({ ...w, item: getTitleById(w.titleId) || { id: w.titleId, title: w.titleId, type: 'movie', genres: ['Кино'] } }));
+      const wishEntries = wishArr.map(w => {
+        const wid = getWishId(w);
+        return { ...w, titleId: wid, item: getTitleById(wid) || { id: wid, title: w.title || wid, type: w.type || 'movie', year: w.year || '', genres: w.genres || ['Кино'], posterUrl: w.posterUrl || '' } };
+      });
       const filteredWish = wishEntries.filter(w => matchesMediaFilter(w.item, state.viewedUserWishlistFilter));
-      const ratedEntries = (u.ratingsList || []).map(r => ({ ...r, item: getTitleById(r.id) || { id: r.id, title: r.id, type: 'movie', genres: ['Кино'] } })).filter(r => matchesMediaFilter(r.item, state.viewedUserFilter));
+      const ratedEntries = (u.ratingsList || []).map(r => ({
+        ...r, item: getTitleById(r.id) || { id: r.id, title: r.meta?.title || r.id, type: r.meta?.type || 'movie', year: r.meta?.year || '', genres: r.meta?.genres || ['Кино'], posterUrl: r.meta?.posterUrl || '' }
+      })).filter(r => matchesMediaFilter(r.item, state.viewedUserFilter));
 
       return `
         <div class="detail-back">
           <button class="btn-secondary" onclick="navigate('#/users')">${icon('arrowLeft', 'sf-icon-sm')} Все пользователи</button>
-          ${u.isMe ? `<button class="btn-secondary" onclick="navigate('#/profile')">${icon('gear', 'sf-icon-sm')} Настройки профиля</button>` : ''}
+          ${isMe ? `<button class="btn-secondary" onclick="navigate('#/profile')">${icon('gear', 'sf-icon-sm')} Настройки профиля</button>` : ''}
         </div>
 
         <section class="user-profile-hero">
-          <div class="user-avatar-lg" style="width:84px;height:84px;overflow:hidden;border:2px solid var(--border-strong);">${renderAvatarBadgeHtml(u.avatarValue, 'sf-icon-xl')}</div>
+          <div class="user-avatar-lg" style="width:84px;height:84px;overflow:hidden;border:2px solid var(--border-strong);">${renderAvatarBadgeHtml(u, 'sf-icon-xl')}</div>
           <div style="flex:1;min-width:220px;">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-              <h1 style="font-size:28px;font-weight:800;">${escapeHtml(u.nickname)}</h1>
-              ${u.isMe ? '<span class="you-badge">Это вы</span>' : ''}
+              <h1 style="font-size:28px;font-weight:800;">${escapeHtml(u.nickname || 'Киноман')}</h1>
+              ${isMe ? '<span class="you-badge">Это вы</span>' : ''}
               ${match ? `<span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Совпадение вкусов: ${match.percent}%</span>` : ''}
               ${sharedWish ? `<span class="taste-badge">${icon('bookmarkFill', 'sf-icon-sm')} Общих в желаемом: ${sharedWish}</span>` : ''}
             </div>
             ${u.bio ? `<p style="font-size:14px;color:var(--text-secondary);">${escapeHtml(u.bio)}</p>` : ''}
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Обновлено: ${formatRelativeDate(u.updatedAt)}</div>
           </div>
         </section>
 
@@ -3378,7 +3835,7 @@
                       <div class="card-top-badges"><span class="type-pill">${getItemMediaLabel(item)}</span></div>
                       <div class="card-bottom-badges">
                         <span></span>
-                        <button class="wish-bookmark-btn ${inMine ? 'active' : ''}" title="${inMine ? 'Уже в вашем списке желаемого' : 'Скопировать в свой список желаемого'}" onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(titleId)}')">
+                        <button class="wish-bookmark-btn ${inMine ? 'active' : ''}" title="${inMine ? 'Уже в вашем списке желаемого' : 'Скопировать в свой список желаемого'}" onclick="event.stopPropagation(); toggleWishlistFromPublicUser('${escapeHtml(u.uid)}', '${escapeHtml(titleId)}')">
                           ${inMine ? icon('bookmarkFill', 'sf-icon-sm') : icon('bookmark', 'sf-icon-sm')}
                         </button>
                       </div>
@@ -3407,20 +3864,23 @@
           </div>
           ${ratedEntries.length ? `
             <div class="grid">
-              ${ratedEntries.map(({ score, note, item }) => `
-                <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">
-                  <div class="poster-wrap">
-                    ${renderPosterHtml(item)}
-                    <div class="card-top-badges"><span class="type-pill">${getItemMediaLabel(item)}</span></div>
-                    <div class="card-bottom-badges"><span></span><span class="user-score-badge ${getScoreBadgeClass(score)}">${score}</span></div>
-                  </div>
-                  <div class="card-body">
-                    <div class="card-title">${escapeHtml(item.title)}</div>
-                    <div class="card-meta">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
-                    ${note ? `<div class="card-note-box">«${escapeHtml(note)}»</div>` : ''}
-                  </div>
-                </article>
-              `).join('')}
+              ${ratedEntries.map(({ score, note, item }) => {
+                const myScore = !isMe && state.ratings[item.id] && !state.ratings[item.id].deleted ? state.ratings[item.id].score : null;
+                return `
+                  <article class="movie-card" onclick="navigate('#/title/${encodeURIComponent(item.id)}')">
+                    <div class="poster-wrap">
+                      ${renderPosterHtml(item)}
+                      <div class="card-top-badges"><span class="type-pill">${getItemMediaLabel(item)}</span>${myScore !== null ? `<span class="compare-score-pill">Вы: ${myScore}</span>` : ''}</div>
+                      <div class="card-bottom-badges"><span></span><span class="user-score-badge ${getScoreBadgeClass(score)}">${score}</span></div>
+                    </div>
+                    <div class="card-body">
+                      <div class="card-title">${escapeHtml(item.title)}</div>
+                      <div class="card-meta">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
+                      ${note ? `<div class="card-note-box">«${escapeHtml(note)}»</div>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           ` : `<div style="font-size:13px;color:var(--text-secondary);">Оценок в этой категории пока нет.</div>`}
         </section>
@@ -3431,44 +3891,48 @@
       return `
         <div class="detail-back">
           <button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} На главную</button>
-          <button class="btn-secondary" onclick="navigate('#/user/me')">${icon('user', 'sf-icon-sm')} Мой публичный профиль</button>
+          ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой публичный профиль</button>` : ''}
         </div>
         <h1 style="font-size:30px;font-weight:800;margin-bottom:20px;">Настройки профиля</h1>
         <div class="page-grid">
           <section class="bento-card">
-            <div class="form-group">
-              <label class="form-label">Ваш никнейм</label>
-              <input id="profNickInput" class="form-input" type="text" maxlength="32" value="${escapeHtml(state.profile.nickname || '')}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">О себе (статус)</label>
-              <input id="profBioInput" class="form-input" type="text" maxlength="120" value="${escapeHtml(state.profile.bio || '')}" />
-            </div>
+            <div class="form-group"><label class="form-label">Ваш никнейм</label><input id="profNickInput" class="form-input" type="text" maxlength="32" value="${escapeHtml(state.profile.nickname || '')}" /></div>
+            <div class="form-group"><label class="form-label">О себе (статус)</label><input id="profBioInput" class="form-input" type="text" maxlength="120" value="${escapeHtml(state.profile.bio || '')}" /></div>
             <div class="ios-toggle-row">
               <div>
                 <div style="font-size:13px;font-weight:700;">Показывать мой профиль и список желаемого другим пользователям</div>
-                <div style="font-size:12px;color:var(--text-secondary);">Другие участники смогут видеть ваши оценки, любимые фильмы и список желаемого</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Ваш никнейм, аватар, оценки и список желаемого (без email) будут видны в разделе «Пользователи»</div>
               </div>
-              <label class="ios-switch">
-                <input id="profPublicToggle" type="checkbox" ${state.profile.isPublic !== false ? 'checked' : ''} onchange="saveProfileChanges()" />
-                <span class="ios-slider"></span>
-              </label>
+              <label class="ios-switch"><input id="profPublicToggle" type="checkbox" ${state.profile.isPublic !== false ? 'checked' : ''} onchange="saveProfileChanges()" /><span class="ios-slider"></span></label>
             </div>
             <div class="form-group">
               <label class="form-label">Аватар профиля</label>
-              <div class="preset-avatars">
-                ${AVATAR_PRESETS.map(p => `<button type="button" class="preset-avatar-btn ${state.profile.avatarValue === p.id ? 'active' : ''}" style="background:${p.bg};" onclick="selectPresetAvatar('${p.id}')">${icon(p.iconName)}</button>`).join('')}
-              </div>
+              <div class="preset-avatars">${AVATAR_PRESETS.map(p => `<button type="button" class="preset-avatar-btn ${state.profile.avatarValue === p.id ? 'active' : ''}" style="background:${p.bg};" onclick="selectPresetAvatar('${p.id}')">${icon(p.iconName)}</button>`).join('')}</div>
             </div>
             <button class="btn-primary" onclick="saveProfileChanges()">Сохранить профиль</button>
           </section>
-          <aside class="bento-card" style="text-align:center;">
-            <div class="user-avatar-lg" style="width:88px;height:88px;margin:0 auto 14px;overflow:hidden;border:2px solid var(--border-strong);">${renderAvatarBadgeHtml(state.profile.avatarValue, 'sf-icon-xl')}</div>
-            <div style="font-size:20px;font-weight:800;margin-bottom:6px;">${escapeHtml(state.profile.nickname || 'Киноман')}</div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">${escapeHtml(state.profile.bio || '')}</div>
-            <div style="display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--text-secondary);">
-              <span>Оценок: <strong>${getActiveRatedTitles().length}</strong></span>
-              <span>Желаемое: <strong>${state.wishlist.length}</strong></span>
+          <aside style="display:flex;flex-direction:column;gap:20px;">
+            <div class="bento-card" style="text-align:center;margin-bottom:0;">
+              <div class="user-avatar-lg" style="width:88px;height:88px;margin:0 auto 14px;overflow:hidden;border:2px solid var(--border-strong);">${renderAvatarBadgeHtml(state.profile, 'sf-icon-xl')}</div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:6px;">${escapeHtml(state.profile.nickname || 'Киноман')}</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">${state.user ? escapeHtml(state.user.email || 'Аккаунт подключён') : 'Локальный профиль'}</div>
+              <div style="display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--text-secondary);">
+                <span>Оценок: <strong>${getActiveRatedTitles().length}</strong></span>
+                <span>Желаемое: <strong>${state.wishlist.length}</strong></span>
+              </div>
+            </div>
+            <div class="bento-card" style="margin-bottom:0;">
+              <h2 class="bento-title" style="font-size:16px;margin-bottom:12px;">${icon('cloud', 'sf-icon-sm')} Аккаунт и облачная синхронизация</h2>
+              ${state.user ? `
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;">${state.syncStatus === 'online' ? 'Синхронизировано с облаком' : state.syncStatus === 'error' ? `Ошибка: ${escapeHtml(state.syncError)}` : 'Синхронизация...'}</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <button class="btn-primary" style="width:100%;" onclick="pushCloudData(); showToast('Синхронизация запущена');">${icon('sync', 'sf-icon-sm')} Синхронизировать сейчас</button>
+                  <button class="btn-danger" style="width:100%;justify-content:center;" onclick="signOutCloud()">Выйти из аккаунта</button>
+                </div>
+              ` : `
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Войдите в аккаунт для синхронизации и публикации профиля.</div>
+                <button class="btn-primary" style="width:100%;" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>
+              `}
             </div>
           </aside>
         </div>
@@ -3531,7 +3995,18 @@
     /* =========================================================================
        10. ROUTER & BOOTSTRAP
        ========================================================================= */
+    const PRESERVE_FOCUS_IDS = new Set([
+      'usersSearchInput', 'mainSearchInput', 'wishlistSearchInput',
+      'favTitleSearchInput', 'quickFavPersonName', 'castFilterInput', 'dubFilterInput'
+    ]);
+
     function renderApp() {
+      const activeEl = document.activeElement;
+      let focusSnap = null;
+      if (activeEl && activeEl.id && PRESERVE_FOCUS_IDS.has(activeEl.id)) {
+        focusSnap = { id: activeEl.id, start: activeEl.selectionStart, end: activeEl.selectionEnd };
+      }
+
       state.route = window.location.hash || '#/';
       updateHeaderUI();
       const appEl = document.getElementById('app');
@@ -3542,13 +4017,31 @@
       else if (r === '#/movies') { appEl.innerHTML = renderCatalogView('movie'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
       else if (r === '#/series') { appEl.innerHTML = renderCatalogView('series'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
       else if (r === '#/cartoons') { appEl.innerHTML = renderCatalogView('cartoon'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
-      else if (r === '#/wishlist') { appEl.innerHTML = renderWishlistView(); setTimeout(() => hydrateWikiMetadataForItems(state.wishlist.map(w => getTitleById(w.titleId)).filter(Boolean)), 80); }
+      else if (r === '#/wishlist') { appEl.innerHTML = renderWishlistView(); setTimeout(() => hydrateWikiMetadataForItems(state.wishlist.map(w => getTitleById(getWishId(w))).filter(Boolean)), 80); }
       else if (r === '#/ratings') { appEl.innerHTML = renderRatingsView(); setTimeout(() => hydrateWikiMetadataForItems(getActiveRatedTitles().map(x => x.item)), 80); }
-      else if (r === '#/users') appEl.innerHTML = renderUsersView();
-      else if (r.startsWith('#/user/')) appEl.innerHTML = renderPublicUserProfileView(r.slice('#/user/'.length));
+      else if (r === '#/users') {
+        appEl.innerHTML = renderUsersView();
+        if (!state.publicUsers.length && !state.usersLoading && !state.usersError) loadPublicUsers();
+      }
+      else if (r.startsWith('#/user/')) {
+        const uid = decodeURIComponent(r.slice('#/user/'.length).split('?')[0]);
+        if ((!state.viewedUserProfile || state.viewedUserProfile.uid !== uid) && !state.viewedUserLoading && !state.viewedUserError) {
+          loadSinglePublicUser(uid, 0, true);
+        }
+        appEl.innerHTML = renderPublicUserProfileView(uid);
+      }
       else if (r === '#/profile') appEl.innerHTML = renderProfilePage();
+      else if (r === '#/login' || r === '#/cloud') appEl.innerHTML = renderLoginPage();
       else if (r === '#/add') appEl.innerHTML = renderAddMoviePage();
       else { appEl.innerHTML = renderCatalogView('all'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+
+      if (focusSnap) {
+        const restored = document.getElementById(focusSnap.id);
+        if (restored) {
+          restored.focus();
+          try { if (typeof focusSnap.start === 'number') restored.setSelectionRange(focusSnap.start, focusSnap.end); } catch (e) {}
+        }
+      }
     }
 
     window.addEventListener('hashchange', () => {
@@ -3556,12 +4049,16 @@
       state.showSeasonEditor = false;
       state.showPosterEditor = false;
       state.showRelationEditor = false;
+      state.viewedUserProfile = null;
+      state.viewedUserLoading = false;
+      state.viewedUserError = '';
       renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     applyTheme();
     renderApp();
+    initFirebase();
     setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 120);
   </script>
 </body>
