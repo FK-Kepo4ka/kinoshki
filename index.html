@@ -424,6 +424,33 @@
       color: var(--text-tertiary);
     }
 
+    .query-chips {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .query-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 132, 255, 0.14);
+      border: 1px solid rgba(10, 132, 255, 0.34);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .query-chip:hover {
+      background: rgba(10, 132, 255, 0.24);
+    }
+
     /* =====================================================================
        SECTION HEADERS & MOVIE GRID
        ===================================================================== */
@@ -1842,7 +1869,8 @@ service cloud.firestore {
       KP_KEY: 'kb100_kp_api_key_v3',
       FB_CONFIG: 'kb100_firebase_config_v3',
       THEME: 'kb100_theme_v3',
-      PEOPLE_CACHE: 'kinobaza_imdb_people_v1'
+      PEOPLE_CACHE: 'kinobaza_imdb_people_v1',
+      TRANSLATE_CACHE: 'kinobaza_ru_translate_v1'
     };
 
     const readLS = (k, fbVal) => {
@@ -1858,6 +1886,9 @@ service cloud.firestore {
       view: 'list',
       selectedId: null,
       searchQuery: '',
+      parsedSearch: { cleanQuery: '', targetYear: null, typeFilter: null, translatedEn: '' },
+      ignoreYearFilter: false,
+      ignoreTypeFilter: false,
       searchResults: [],
       isSearching: false,
       myFilter: 'all',
@@ -1867,6 +1898,7 @@ service cloud.firestore {
       kpApiKey: readLS(KEYS.KP_KEY, ''),
       theme: readLS(KEYS.THEME, 'dark'),
       peopleCache: readLS(KEYS.PEOPLE_CACHE, {}),
+      translateCache: readLS(KEYS.TRANSLATE_CACHE, {}),
       // Cloud & Diagnostics
       fbReady: false,
       fbConfigured: false,
@@ -1883,7 +1915,7 @@ service cloud.firestore {
     let fb = { app: null, auth: null, db: null, modAuth: null, modFs: null, unsubSnapshot: null };
 
     // =========================================================================
-    // 4. UTILITIES, KINOPOISK POSTER FALLBACK & IMDb PERSON PHOTO LOADER
+    // 4. UTILITIES, KINOPOISK POSTER FALLBACK & IMDb v3 SUGGESTION LOADER
     // =========================================================================
     function esc(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1995,36 +2027,45 @@ service cloud.firestore {
       `;
     }
 
-    // CORS-free IMDb JSONP helper (used for BOTH people portraits and movie search)
-    function imdbJsonpRequest(rawQuery) {
+    // Universal IMDb v3 Suggestion helper (supports any starting symbol, Russian translit/EN, no 1st-letter bugs)
+    async function imdbV3Request(rawQuery) {
+      const q = String(rawQuery || '').trim();
+      if (!q) return [];
+      const encoded = encodeURIComponent(q.toLowerCase());
+      const url = `https://v3.sg.media-imdb.com/suggestion/x/${encoded}.json`;
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5500);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.d)) return data.d;
+        }
+      } catch {}
+
+      // Fallback via JSONP if CORS is restricted by browser/extension
       return new Promise((resolve) => {
-        const norm = String(rawQuery || '')
-          .toLowerCase()
-          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-z0-9]+/g, '_')
-          .replace(/^_+|_+$/g, '')
-          .slice(0, 20);
+        const norm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20);
         if (!norm) return resolve([]);
-        const firstChar = /^[a-z0-9]/.test(norm[0]) ? norm[0] : 'a';
+        const firstChar = /^[a-z0-9]/.test(norm[0]) ? norm[0] : 'x';
         const cbKey = 'imdb$' + norm;
         const script = document.createElement('script');
         let settled = false;
-
         const done = (val) => {
           if (settled) return;
           settled = true;
-          clearTimeout(timer);
+          clearTimeout(t);
           script.remove();
           resolve(val);
         };
-
-        const timer = setTimeout(() => done([]), 5500);
+        const t = setTimeout(() => done([]), 5500);
         const prevCb = window[cbKey];
         window[cbKey] = (data) => {
           if (prevCb) { try { prevCb(data); } catch {} }
           done(data && Array.isArray(data.d) ? data.d : []);
         };
-
         script.src = `https://sg.media-imdb.com/suggests/${firstChar}/${norm}.json`;
         script.onerror = () => done([]);
         document.head.appendChild(script);
@@ -2038,7 +2079,7 @@ service cloud.firestore {
         return state.peopleCache[key];
       }
 
-      const list = await imdbJsonpRequest(enName);
+      const list = await imdbV3Request(enName);
       const match = list.find((x) => x.id && x.id.startsWith('nm') && x.i && x.i[0]) ||
                     list.find((x) => x.id && x.id.startsWith('nm'));
 
@@ -2066,41 +2107,349 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 5. SEARCH: ONLY KINOPOISK & IMDb
+    // 5. SMART SEARCH PARSER, RU<->EN DICTIONARY + TRANSLATOR & IMDb RANKER
     // =========================================================================
-    async function imdbMovieSearch(query) {
-      const list = await imdbJsonpRequest(query);
-      const items = list
-        .filter((x) => x.id && x.id.startsWith('tt') && x.l)
-        .slice(0, 10)
-        .map((x) => {
-          const isSeries = /tv/i.test(x.q || '');
-          const actors = (x.s || '').split(',').map((s) => s.trim()).filter(Boolean);
-          const imdbPoster = x.i && x.i[0] ? x.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg') : '';
-          return {
-            id: 'imdb-' + x.id,
-            imdbId: x.id,
-            kpId: 0,
-            title: x.l,
-            originalTitle: x.l,
-            type: isSeries ? 'series' : 'movie',
-            year: x.y || 2024,
-            kpRating: 0,
-            imdbRating: 0,
-            imdbPoster,
-            posterUrl: '',
-            genres: [isSeries ? 'Сериал IMDb' : 'Фильм IMDb'],
-            country: 'IMDb',
-            duration: '—',
-            plot: `Найдено в базе IMDb (${x.id}). В главных ролях: ${x.s || 'уточняется'}.`,
-            cast: actors.map((a) => ({ name: a, enName: a, role: 'В ролях' })),
-            crew: [{ role: 'Источник', name: 'База IMDb', enName: '' }]
-          };
-        });
+    const RU_EN_DICTIONARY = {
+      'босс молокосос': 'the boss baby',
+      'босс-молокосос': 'the boss baby',
+      'босс молокосос 2': 'the boss baby family business',
+      'дом': 'home',
+      'история игрушек': 'toy story',
+      'история игрушек 2': 'toy story 2',
+      'история игрушек 3': 'toy story 3',
+      'история игрушек 4': 'toy story 4',
+      'головоломка': 'inside out',
+      'головоломка 2': 'inside out 2',
+      'зверополис': 'zootopia',
+      'холодное сердце': 'frozen',
+      'холодное сердце 2': 'frozen ii',
+      'шрек': 'shrek',
+      'шрек 2': 'shrek 2',
+      'кот в сапогах': 'puss in boots',
+      'как приручить дракона': 'how to train your dragon',
+      'тайна коко': 'coco',
+      'душа': 'soul',
+      'монстры на каникулах': 'hotel transylvania',
+      'гадкий я': 'despicable me',
+      'миньоны': 'minions',
+      'тачки': 'cars',
+      'вверх': 'up',
+      'валл и': 'wall-e',
+      'валл-и': 'wall-e',
+      'рапунцель': 'tangled',
+      'моана': 'moana',
+      'энканто': 'encanto',
+      'суперсемейка': 'the incredibles',
+      'король лев': 'the lion king',
+      'унесенные призраками': 'spirited away',
+      'унесённые призраками': 'spirited away',
+      'мой сосед тоторо': 'my neighbor totoro',
+      'ходячий замок': 'howl\'s moving castle',
+      'мальчик и птица': 'the boy and the heron',
+      'твоё имя': 'your name',
+      'твое имя': 'your name',
+      'клинок рассекающий демонов': 'demon slayer',
+      'атака титанов': 'attack on titan',
+      'магическая битва': 'jujutsu kaisen',
+      'тетрадь смерти': 'death note',
+      'наруто': 'naruto',
+      'ван пис': 'one piece',
+      'человек бензопила': 'chainsaw man',
+      'слово пацана': 'the boy\'s word',
+      'очень странные дела': 'stranger things',
+      'во все тяжкие': 'breaking bad',
+      'лучше звоните солу': 'better call saul',
+      'игра престолов': 'game of thrones',
+      'дом дракона': 'house of the dragon',
+      'аркейн': 'arcane',
+      'одни из нас': 'the last of us',
+      'пацаны': 'the boys',
+      'ведьмак': 'the witcher',
+      'шерлок': 'sherlock',
+      'чернобыль': 'chernobyl',
+      'клан сопрано': 'the sopranos',
+      'настоящий детектив': 'true detective',
+      'острые козырьки': 'peaky blinders',
+      'бумажный дом': 'money heist',
+      'игра в кальмара': 'squid game',
+      'уэнсдей': 'wednesday',
+      'уэнздей': 'wednesday',
+      'черное зеркало': 'black mirror',
+      'чёрное зеркало': 'black mirror',
+      'рик и морти': 'rick and morty',
+      'гравити фолз': 'gravity falls',
+      'аватар легенда об аанге': 'avatar the last airbender',
+      'интерстеллар': 'interstellar',
+      'начало': 'inception',
+      'темный рыцарь': 'the dark knight',
+      'тёмный рыцарь': 'the dark knight',
+      'оппенгеймер': 'oppenheimer',
+      'дюна': 'dune',
+      'дюна 2': 'dune part two',
+      'матрица': 'the matrix',
+      'бойцовский клуб': 'fight club',
+      'побег из шоушенка': 'the shawshank redemption',
+      'зеленая миля': 'the green mile',
+      'зелёная миля': 'the green mile',
+      'форрест гамп': 'forrest gump',
+      'криминальное чтиво': 'pulp fiction',
+      'властелин колец': 'the lord of the rings',
+      'гарри поттер': 'harry potter',
+      'звездные войны': 'star wars',
+      'звёздные войны': 'star wars',
+      'мстители': 'the avengers',
+      'человек паук': 'spider-man',
+      'человек-паук': 'spider-man',
+      'джокер': 'joker',
+      'паразиты': 'parasite',
+      'волк с уолл стрит': 'the wolf of wall street',
+      'волк с уолл-стрит': 'the wolf of wall street',
+      'остров проклятых': 'shutter island',
+      'престиж': 'the prestige',
+      'довод': 'tenet',
+      'бегущий по лезвию': 'blade runner',
+      'бегущий по лезвию 2049': 'blade runner 2049',
+      'чужой': 'alien',
+      'терминатор': 'the terminator',
+      'назад в будущее': 'back to the future',
+      'пираты карибского моря': 'pirates of the caribbean',
+      'гладиатор': 'gladiator',
+      'титаник': 'titanic',
+      'аватар': 'avatar',
+      'один дома': 'home alone',
+      'леон': 'leon the professional',
+      '1+1': 'the intouchables',
+      'джентльмены': 'the gentlemen',
+      'большой куш': 'snatch',
+      'карты деньги два ствола': 'lock stock and two smoking barrels',
+      'бесславные ублюдки': 'inglourious basterds',
+      'джанго освобожденный': 'django unchained',
+      'омерзительная восьмерка': 'the hateful eight',
+      'однажды в голливуде': 'once upon a time in hollywood',
+      'барби': 'barbie',
+      'субстанция': 'the substance',
+      'анора': 'anora',
+      'три богатыря': 'three heroes',
+      'смешарики': 'kikoriki',
+      'маша и медведь': 'masha and the bear',
+      'фиксики': 'the fixies',
+      'кунг фу панда': 'kung fu panda',
+      'кунг-фу панда': 'kung fu panda',
+      'мадагаскар': 'madagascar',
+      'ледниковый период': 'ice age',
+      'корпорация монстров': 'monsters inc',
+      'в поисках немо': 'finding nemo',
+      'рататуй': 'ratatouille',
+      'храбрая сердцем': 'brave',
+      'лука': 'luca',
+      'я краснею': 'turning red',
+      'элементарно': 'elemental',
+      'зверопой': 'sing',
+      'тайная жизнь домашних животных': 'the secret life of pets',
+      'гран туризмо': 'gran turismo',
+      'дедпул': 'deadpool',
+      'дэдпул': 'deadpool',
+      'дэдпул и росомаха': 'deadpool & wolverine',
+      'стражи галактики': 'guardians of the galaxy',
+      'железный человек': 'iron man',
+      'бэтмен': 'the batman',
+      'супермен': 'superman',
+      'веном': 'venom'
+    };
 
-      // If user provided Kinopoisk API key, auto-enrich Russian poster by imdbId
+    function parseSearchQuery(raw) {
+      let text = String(raw || '').trim();
+      let targetYear = null;
+      let typeFilter = null;
+
+      // Extract 4-digit year (1900-2030)
+      const yearMatch = text.match(/(?:^|\s|\()(19\d{2}|20[0-2]\d|2030)(?:\)|$|\s)/);
+      if (yearMatch) {
+        targetYear = Number(yearMatch[1]);
+        text = text.replace(yearMatch[0], ' ');
+      }
+
+      // Detect type hint words
+      if (/(?:^|\s)(сериал|series|tv\s*show|дорама)(?:\s|$)/i.test(text)) {
+        typeFilter = 'series';
+      } else if (/(?:^|\s)(фильм|мультик|мультфильм|аниме|movie|film|cartoon)(?:\s|$)/i.test(text)) {
+        typeFilter = 'movie';
+      }
+
+      // Strip helper noise words
+      text = text
+        .replace(/(?:^|\s)(мультик|мультфильм|мульт|фильм|сериал|аниме|дорама|cartoon|movie|film|series|tv\s*show)(?=\s|$)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return {
+        cleanQuery: text || String(raw || '').trim(),
+        targetYear: state.ignoreYearFilter ? null : targetYear,
+        rawYear: targetYear,
+        typeFilter: state.ignoreTypeFilter ? null : typeFilter,
+        rawTypeFilter: typeFilter
+      };
+    }
+
+    const hasCyrillic = (str) => /[а-яё]/i.test(str || '');
+
+    async function translateText(text, sl, tl) {
+      const q = String(text || '').trim();
+      if (!q) return '';
+      const cacheKey = `${sl}_${tl}_${q.toLowerCase()}`;
+      if (state.translateCache[cacheKey]) return state.translateCache[cacheKey];
+
+      // 1. Dictionary lookup for RU -> EN
+      if (sl === 'ru' && tl === 'en') {
+        const dictKey = q.toLowerCase().replace(/ё/g, 'е').replace(/[«»"']/g, '').trim();
+        if (RU_EN_DICTIONARY[dictKey]) {
+          state.translateCache[cacheKey] = RU_EN_DICTIONARY[dictKey];
+          writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
+          return RU_EN_DICTIONARY[dictKey];
+        }
+      }
+
+      // 2. Free Google Translate endpoint
+      try {
+        const res = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const translated = Array.isArray(data?.[0]) ? data[0].map((part) => part?.[0] || '').join('').trim() : '';
+          if (translated && translated.toLowerCase() !== q.toLowerCase()) {
+            state.translateCache[cacheKey] = translated;
+            writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
+            return translated;
+          }
+        }
+      } catch {}
+
+      // 3. Backup MyMemory Translator
+      try {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sl}|${tl}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const translated = data?.responseData?.translatedText?.trim();
+          if (translated && !/MYMEMORY WARNING/i.test(translated)) {
+            state.translateCache[cacheKey] = translated;
+            writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
+            return translated;
+          }
+        }
+      } catch {}
+
+      return q;
+    }
+
+    function normalizeTitleForMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/^(the|a|an)\s+/i, '')
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function scoreImdbCandidate(rawItem, baseQuery, targetYear, typeFilter) {
+      let score = 0;
+      const titleNorm = normalizeTitleForMatch(rawItem.l);
+      const queryNorm = normalizeTitleForMatch(baseQuery);
+      const itemYear = Number(rawItem.y) || 0;
+      const qid = String(rawItem.qid || rawItem.q || '').toLowerCase();
+
+      // 1. Year relevance (crucial for "home 2015" / "дом 2015")
+      if (targetYear) {
+        if (itemYear === targetYear) score += 200;
+        else if (itemYear && Math.abs(itemYear - targetYear) === 1) score += 50;
+        else if (itemYear) score -= 45;
+      }
+
+      // 2. Title match (ignoring leading articles "The", "A", "An")
+      if (queryNorm && titleNorm === queryNorm) score += 120;
+      else if (queryNorm && titleNorm.startsWith(queryNorm)) score += 60;
+      else if (queryNorm && titleNorm.includes(queryNorm)) score += 30;
+
+      // 3. Title type boost / demote video games & individual TV episodes
+      const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(qid);
+      const isFeature = /feature|tvmovie|movie|short|video/i.test(qid) && !/videogame|vg/i.test(qid);
+      const isGameOrEpisode = /videogame|^vg$|tvepisode|tv episode/i.test(qid);
+
+      if (isGameOrEpisode) score -= 80;
+      else if (isFeature || isSeries) score += 45;
+
+      if (typeFilter === 'series' && isSeries) score += 35;
+      if (typeFilter === 'movie' && isFeature) score += 35;
+
+      // 4. IMDb popularity tie-breaker (lower rank number = more popular)
+      const rank = Number(rawItem.rank) || 50000;
+      score += Math.max(0, 25 - Math.log10(Math.max(1, rank)) * 5);
+
+      return score;
+    }
+
+    async function imdbMovieSearch(cleanQuery, targetYear, typeFilter) {
+      const base = String(cleanQuery || '').trim();
+      if (!base) return [];
+
+      const withoutArticle = base.replace(/^(the|a|an)\s+/i, '').trim();
+      const queries = new Set([base]);
+      if (withoutArticle && withoutArticle.toLowerCase() !== base.toLowerCase()) {
+        queries.add(withoutArticle);
+      }
+      if (targetYear) {
+        queries.add(`${base} ${targetYear}`);
+        if (withoutArticle && withoutArticle.toLowerCase() !== base.toLowerCase()) {
+          queries.add(`${withoutArticle} ${targetYear}`);
+        }
+      }
+
+      const batches = await Promise.all(Array.from(queries).map((q) => imdbV3Request(q)));
+      const dedup = new Map();
+
+      batches.flat().forEach((x) => {
+        if (!x || !x.id || !x.id.startsWith('tt') || !x.l) return;
+        const relevance = scoreImdbCandidate(x, base, targetYear, typeFilter);
+        const prev = dedup.get(x.id);
+        if (!prev || relevance > prev.relevance) {
+          dedup.set(x.id, { raw: x, relevance });
+        }
+      });
+
+      const sorted = Array.from(dedup.values())
+        .sort((a, b) => b.relevance - a.relevance)
+        .slice(0, 12);
+
+      const items = sorted.map(({ raw: x }) => {
+        const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(String(x.qid || x.q || ''));
+        const actors = (x.s || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const imdbPoster = x.i && x.i[0] ? x.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg') : '';
+        return {
+          id: 'imdb-' + x.id,
+          imdbId: x.id,
+          kpId: 0,
+          title: x.l,
+          originalTitle: x.l,
+          type: isSeries ? 'series' : 'movie',
+          year: Number(x.y) || 2024,
+          kpRating: 0,
+          imdbRating: 0,
+          imdbPoster,
+          posterUrl: '',
+          genres: [isSeries ? 'Сериал IMDb' : 'Фильм IMDb'],
+          country: 'IMDb',
+          duration: '—',
+          plot: `Найдено в базе IMDb (${x.id}). В главных ролях: ${x.s || 'уточняется'}.`,
+          cast: actors.map((a) => ({ name: a, enName: a, role: 'В ролях' })),
+          crew: [{ role: 'Источник', name: 'База IMDb', enName: '' }]
+        };
+      });
+
+      // Enrich Russian title & Kinopoisk poster if user added Kinopoisk API key
       if (state.kpApiKey && items.length) {
-        await Promise.all(items.slice(0, 4).map(async (item) => {
+        await Promise.all(items.slice(0, 5).map(async (item) => {
           try {
             const res = await fetch(
               `https://kinopoiskapiunofficial.tech/api/v2.2/films?imdbId=${encodeURIComponent(item.imdbId)}`,
@@ -2119,11 +2468,12 @@ service cloud.firestore {
           } catch {}
         }));
       }
+
       return items;
     }
 
-    async function kinopoiskSearch(query) {
-      if (!state.kpApiKey) return [];
+    async function kinopoiskSearch(query, targetYear, typeFilter) {
+      if (!state.kpApiKey || !query) return [];
       try {
         const res = await fetch(
           `https://kinopoiskapiunofficial.tech/api/v2.1/films/search-by-keyword?keyword=${encodeURIComponent(query)}&page=1`,
@@ -2131,7 +2481,7 @@ service cloud.firestore {
         );
         if (!res.ok) return [];
         const data = await res.json();
-        return (data.films || []).slice(0, 10).map((f) => ({
+        let list = (data.films || []).map((f) => ({
           id: 'kp-' + f.filmId,
           kpId: f.filmId,
           imdbId: '',
@@ -2150,6 +2500,14 @@ service cloud.firestore {
           crew: [],
           needsKpStaff: true
         }));
+
+        if (targetYear) {
+          list.sort((a, b) => (a.year === targetYear ? -1 : 0) - (b.year === targetYear ? -1 : 0));
+        }
+        if (typeFilter) {
+          list = list.filter((m) => m.type === typeFilter);
+        }
+        return list.slice(0, 10);
       } catch {
         return [];
       }
@@ -2189,22 +2547,67 @@ service cloud.firestore {
       } catch {}
     }
 
-    async function runSearch(query) {
+    async function runSearch(query, keepFilterOverrides = false) {
       const q = query.trim();
+      if (!keepFilterOverrides) {
+        state.ignoreYearFilter = false;
+        state.ignoreTypeFilter = false;
+      }
       state.searchQuery = q;
+
       if (!q) {
+        state.parsedSearch = { cleanQuery: '', targetYear: null, typeFilter: null, translatedEn: '' };
         state.searchResults = [];
         state.isSearching = false;
         renderMain();
         return;
       }
+
+      const parsed = parseSearchQuery(q);
+      state.parsedSearch = { ...parsed, translatedEn: '' };
       state.view = 'list';
       state.isSearching = true;
       updateNavActive();
       renderMain();
 
-      const [kpRes, imdbRes] = await Promise.all([kinopoiskSearch(q), imdbMovieSearch(q)]);
-      state.searchResults = [...kpRes, ...imdbRes];
+      const isRu = hasCyrillic(parsed.cleanQuery);
+      let englishQuery = parsed.cleanQuery;
+      if (isRu) {
+        englishQuery = await translateText(parsed.cleanQuery, 'ru', 'en');
+        state.parsedSearch.translatedEn = englishQuery;
+      }
+
+      const [kpRes, imdbRes] = await Promise.all([
+        kinopoiskSearch(parsed.cleanQuery, parsed.targetYear, parsed.typeFilter),
+        imdbMovieSearch(englishQuery, parsed.targetYear, parsed.typeFilter)
+      ]);
+
+      // If Russian query without KP key returned IMDb items, localize top titles & plots to Russian
+      if (isRu && !state.kpApiKey && imdbRes.length) {
+        await Promise.all(imdbRes.slice(0, 6).map(async (item, idx) => {
+          const ruTitle = idx === 0 && parsed.cleanQuery.length > 1
+            ? parsed.cleanQuery.charAt(0).toUpperCase() + parsed.cleanQuery.slice(1)
+            : await translateText(item.originalTitle, 'en', 'ru');
+          if (ruTitle && ruTitle.toLowerCase() !== item.originalTitle.toLowerCase()) {
+            item.title = ruTitle;
+          }
+          const ruPlot = await translateText(item.plot, 'en', 'ru');
+          if (ruPlot) item.plot = ruPlot;
+        }));
+      }
+
+      // Deduplicate between KP and IMDb results
+      const merged = [...kpRes];
+      const seenTitles = new Set(kpRes.map((m) => `${normalizeTitleForMatch(m.originalTitle || m.title)}_${m.year}`));
+      imdbRes.forEach((m) => {
+        const key = `${normalizeTitleForMatch(m.originalTitle || m.title)}_${m.year}`;
+        if (!seenTitles.has(key)) {
+          seenTitles.add(key);
+          merged.push(m);
+        }
+      });
+
+      state.searchResults = merged;
       state.isSearching = false;
       renderMain();
     }
@@ -2525,24 +2928,34 @@ service cloud.firestore {
     }
 
     function renderHero() {
+      const p = state.parsedSearch || {};
+      const hasChips = state.searchQuery.trim() && (p.targetYear || p.typeFilter || (p.translatedEn && hasCyrillic(p.cleanQuery)));
+
       return `
         <section class="hero">
           <div class="hero-eyebrow">
             <span>Обложки Кинопоиска</span> • <span>Фото актёров IMDb</span> • <span>Шкала 0–100</span>
           </div>
           <h1 class="hero-title">Ваша личная энциклопедия кино.</h1>
-          <p class="hero-sub">Находите фильмы на Кинопоиске и IMDb, ставьте оценки от 0 до 100 и синхронизируйте коллекцию между ПК и телефоном.</p>
+          <p class="hero-sub">Находите фильмы на русском и английском (например, «босс-молокосос» или «home 2015»), ставьте оценки 0–100 и синхронизируйте между устройствами.</p>
           <form id="spotlightForm" class="spotlight-form">
             <div class="spotlight-box">
               <svg class="spotlight-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
               </svg>
-              <input id="spotlightInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}" placeholder="Поиск по Кинопоиску и IMDb..." autocomplete="off" />
+              <input id="spotlightInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}" placeholder="Поиск по Кинопоиску и IMDb (RU / EN)..." autocomplete="off" />
               <span class="spotlight-kbd">/</span>
               <button type="button" id="spotlightClear" class="spotlight-clear ${state.searchQuery ? 'visible' : ''}" title="Очистить">✕</button>
               <button type="submit" class="spotlight-submit">Найти</button>
             </div>
           </form>
+          ${hasChips ? `
+            <div class="query-chips">
+              ${p.targetYear ? `<button type="button" class="query-chip" id="resetYearChip">Год: ${p.targetYear} ✕</button>` : ''}
+              ${p.typeFilter ? `<button type="button" class="query-chip" id="resetTypeChip">${p.typeFilter === 'series' ? 'Только сериалы' : 'Только фильмы'} ✕</button>` : ''}
+              ${p.translatedEn && hasCyrillic(p.cleanQuery) ? `<span class="chip">IMDb запрос: ${esc(p.translatedEn)}</span>` : ''}
+            </div>
+          ` : ''}
         </section>
       `;
     }
@@ -2554,16 +2967,32 @@ service cloud.firestore {
         return;
       }
 
-      const q = state.searchQuery.trim().toLowerCase();
+      const rawQ = state.searchQuery.trim();
 
-      if (q) {
-        const localMatches = [...Object.values(state.customFilms), ...BUILTIN_CATALOG].filter((m) =>
-          (m.title || '').toLowerCase().includes(q) ||
-          (m.originalTitle || '').toLowerCase().includes(q) ||
-          (m.genres || []).some((g) => g.toLowerCase().includes(q))
-        );
+      if (rawQ) {
+        const parsed = state.parsedSearch?.cleanQuery ? state.parsedSearch : parseSearchQuery(rawQ);
+        const q = parsed.cleanQuery.toLowerCase();
+        const enQ = (parsed.translatedEn || '').toLowerCase();
+
+        let localMatches = [...Object.values(state.customFilms), ...BUILTIN_CATALOG].filter((m) => {
+          const tRu = (m.title || '').toLowerCase();
+          const tEn = (m.originalTitle || '').toLowerCase();
+          const genres = (m.genres || []).map((g) => g.toLowerCase());
+          const textMatch = (q && (tRu.includes(q) || tEn.includes(q) || genres.some((g) => g.includes(q)))) ||
+                            (enQ && (tEn.includes(enQ) || tRu.includes(enQ)));
+          if (!textMatch) return false;
+          if (parsed.typeFilter && m.type !== parsed.typeFilter) return false;
+          return true;
+        });
+
+        if (parsed.targetYear) {
+          localMatches.sort((a, b) => (a.year === parsed.targetYear ? -1 : 0) - (b.year === parsed.targetYear ? -1 : 0));
+        }
+
         const localIds = new Set(localMatches.map((m) => m.id));
         const remote = state.searchResults.filter((m) => !localIds.has(m.id));
+        const kpSearchTerm = parsed.cleanQuery || rawQ;
+        const imdbSearchTerm = parsed.translatedEn || parsed.cleanQuery || rawQ;
 
         main.innerHTML = `
           ${renderHero()}
@@ -2575,11 +3004,11 @@ service cloud.firestore {
           <div class="section-head">
             <div>
               <h2 class="section-title">Результаты Кинопоиска и IMDb</h2>
-              <p class="section-sub">${state.isSearching ? 'Ищем в базах Кинопоиска и IMDb...' : `Найдено: ${remote.length}`}</p>
+              <p class="section-sub">${state.isSearching ? 'Переводим и ищем в базах Кинопоиска и IMDb...' : `Найдено: ${remote.length}`}</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="pill-btn" target="_blank" rel="noopener" href="https://www.kinopoisk.ru/index.php?kp_query=${encodeURIComponent(state.searchQuery)}">На Кинопоиске ↗</a>
-              <a class="pill-btn" target="_blank" rel="noopener" href="https://www.imdb.com/find/?q=${encodeURIComponent(state.searchQuery)}">На IMDb ↗</a>
+              <a class="pill-btn" target="_blank" rel="noopener" href="https://www.kinopoisk.ru/index.php?kp_query=${encodeURIComponent(kpSearchTerm)}">На Кинопоиске ↗</a>
+              <a class="pill-btn" target="_blank" rel="noopener" href="https://www.imdb.com/find/?q=${encodeURIComponent(imdbSearchTerm)}">На IMDb ↗</a>
             </div>
           </div>
 
@@ -2587,7 +3016,7 @@ service cloud.firestore {
             ? `<div class="bento-card" style="text-align:center;color:var(--text-secondary);">Загрузка результатов...</div>`
             : remote.length
               ? `<div class="grid">${remote.map(renderMovieCard).join('')}</div>`
-              : `<div class="bento-card" style="text-align:center;color:var(--text-secondary);">Ничего не найдено. Вы можете добавить фильм кнопкой <strong>«+ Добавить»</strong>.</div>`
+              : `<div class="bento-card" style="text-align:center;color:var(--text-secondary);">Ничего не найдено. Попробуйте уточнить название или добавьте фильм кнопкой <strong>«+ Добавить»</strong>.</div>`
           }
         `;
         bindListEvents();
@@ -2920,6 +3349,14 @@ service cloud.firestore {
         input.oninput = () => { clear.classList.toggle('visible', input.value.trim().length > 0); };
         clear.onclick = () => { input.value = ''; runSearch(''); };
       }
+      document.getElementById('resetYearChip')?.addEventListener('click', () => {
+        state.ignoreYearFilter = true;
+        runSearch(state.searchQuery, true);
+      });
+      document.getElementById('resetTypeChip')?.addEventListener('click', () => {
+        state.ignoreTypeFilter = true;
+        runSearch(state.searchQuery, true);
+      });
       bindCardClicks();
     }
 
