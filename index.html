@@ -1768,6 +1768,7 @@
         <button class="nav-pill" data-route="#/" onclick="navigate('#/')">Каталог</button>
         <button class="nav-pill" data-route="#/movies" onclick="navigate('#/movies')">Фильмы</button>
         <button class="nav-pill" data-route="#/series" onclick="navigate('#/series')">Сериалы</button>
+        <button class="nav-pill" data-route="#/cartoons" onclick="navigate('#/cartoons')">Мультфильмы</button>
         <button class="nav-pill" data-route="#/ratings" onclick="navigate('#/ratings')">
           Мои оценки <span class="pill-badge" id="navRatingsCount">0</span>
         </button>
@@ -2618,7 +2619,7 @@
       return `
         ${firstSrc ? `<img src="${escapeHtml(firstSrc)}" referrerpolicy="no-referrer" alt="${escapeHtml(item.title)}" data-title-id="${escapeHtml(item.id)}" data-fallbacks="${fallbacksAttr}" data-idx="0" onerror="window.handlePosterError && window.handlePosterError(this)" />` : ''}
         <div class="poster-fallback" style="background:${grad}; ${firstSrc ? 'display:none;' : 'display:flex;'}">
-          <div class="poster-fallback-type">${item.type === 'series' ? 'Сериал' : 'Фильм'}</div>
+          <div class="poster-fallback-type">${getItemMediaLabel(item)}</div>
           <div class="poster-fallback-title">${escapeHtml(item.title)}</div>
           <div class="poster-fallback-year">${escapeHtml(item.year || '')}</div>
         </div>
@@ -2630,6 +2631,51 @@
       if (score >= 60) return 'score-mid';
       if (score >= 40) return 'score-low';
       return 'score-bad';
+    }
+
+    function isTitleRated(item) {
+      if (!item) return false;
+      const hasRatingById = (id) => {
+        if (!id) return false;
+        const r = state.ratings[id];
+        return Boolean(r && !r.deleted && typeof r.score === 'number');
+      };
+      if (hasRatingById(item.id)) return true;
+      if (item.kpId && hasRatingById(`kp-${item.kpId}`)) return true;
+      return false;
+    }
+
+    function isCartoonItem(item) {
+      if (!item) return false;
+      if (item.type === 'cartoon') return true;
+      const genres = Array.isArray(item.genres) ? item.genres : (Array.isArray(item.meta?.genres) ? item.meta.genres : []);
+      return genres.some(g => /мультфильм|мультсериал|анимац|аниме/i.test(String(g || '')));
+    }
+
+    function getItemMediaLabel(item) {
+      if (!item) return 'Фильм';
+      if (item.type === 'series') return isCartoonItem(item) ? 'Мультсериал' : 'Сериал';
+      if (isCartoonItem(item)) return 'Мультфильм';
+      return 'Фильм';
+    }
+
+    function matchesMediaFilter(item, filterType) {
+      if (!filterType || filterType === 'all') return true;
+      if (filterType === 'cartoon') return isCartoonItem(item);
+      if (filterType === 'series') return item && item.type === 'series';
+      if (filterType === 'movie') return item && item.type !== 'series' && !isCartoonItem(item);
+      return true;
+    }
+
+    function getCatalogFilterTypeFromRoute(route = state.route) {
+      if (route === '#/movies') return 'movie';
+      if (route === '#/series') return 'series';
+      if (route === '#/cartoons') return 'cartoon';
+      return 'all';
+    }
+
+    function isCatalogRoute(route = state.route) {
+      return route === '#/' || route === '#/movies' || route === '#/series' || route === '#/cartoons';
     }
 
     function getActiveRatedTitles() {
@@ -2820,7 +2866,7 @@
         kpRating: entry.kpRating || 0,
         country: entry.country || '',
         duration: entry.duration || (entry.type === 'series' ? 'Сериал' : ''),
-        genres: Array.isArray(entry.genres) && entry.genres.length ? entry.genres : [entry.type === 'series' ? 'Сериал' : 'Фильм'],
+        genres: Array.isArray(entry.genres) && entry.genres.length ? entry.genres : [entry.type === 'cartoon' ? 'Мультфильм' : entry.type === 'series' ? 'Сериал' : 'Фильм'],
         isEnglish: Boolean(entry.isEnglish),
         posterUrl: entry.posterUrl || '',
         colors: entry.colors || ['#102542', '#3b82f6', '#14b8a6'],
@@ -2933,7 +2979,7 @@
             title: targetTitle,
             type: targetType,
             year: targetYear,
-            genres: [targetType === 'series' ? 'Сериал' : 'Фильм'],
+            genres: [targetType === 'cartoon' ? 'Мультфильм' : targetType === 'series' ? 'Сериал' : 'Фильм'],
             relationType
           });
 
@@ -3207,10 +3253,7 @@
         writeLS(STORAGE_KEYS.RELATIONS_CACHE, state.relationsCache);
         if (state.route.startsWith('#/title/')) {
           renderApp();
-        } else if (
-          (state.route === '#/' || state.route === '#/movies' || state.route === '#/series') &&
-          state.searchQuery.trim()
-        ) {
+        } else if (isCatalogRoute() && state.searchQuery.trim()) {
           renderCatalogGridOnly();
         }
       }
@@ -3243,9 +3286,10 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <input id="relYearInput" class="form-input" style="max-width:120px;padding:8px 11px;font-size:13px;" type="number" placeholder="Год" />
-                <select id="relMediaTypeSelect" class="form-select" style="max-width:140px;padding:8px 11px;font-size:13px;">
+                <select id="relMediaTypeSelect" class="form-select" style="max-width:155px;padding:8px 11px;font-size:13px;">
                   <option value="movie">Фильм</option>
                   <option value="series">Сериал</option>
+                  <option value="cartoon">Мультфильм</option>
                 </select>
                 <button class="btn-primary" style="padding:8px 14px;font-size:13px;" onclick="addCustomRelationToTitle('${escapeHtml(item.id)}')">Добавить связь</button>
               </div>
@@ -3265,7 +3309,7 @@
                         <span class="relation-pill ${getRelationBadgeClass(rel.relationType)}">${escapeHtml(getRelationLabel(rel.relationType))}</span>
                       </div>
                       <div class="card-bottom-badges">
-                        <span class="type-pill">${rel.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+                        <span class="type-pill">${getItemMediaLabel(rel)}</span>
                         ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(rObj.score)}">${rObj.score}</span>` : ''}
                       </div>
                     </div>
@@ -3702,7 +3746,7 @@
         state.lastSearchedQuery = qKey;
 
         // Автоматически подгружаем сиквелы и приквелы для лучших найденных результатов
-        const filterType = state.route === '#/movies' ? 'movie' : state.route === '#/series' ? 'series' : 'all';
+        const filterType = getCatalogFilterTypeFromRoute();
         const { directMatches } = computeCatalogSearchGroups(filterType);
         const topForRelations = directMatches.slice(0, 2);
         topForRelations.forEach(item => {
@@ -3968,7 +4012,7 @@
         showToast('Удалено из любимых тайтлов');
       } else {
         if (state.favTitles.length >= 10) { showToast('Максимум 10 любимых тайтлов'); return; }
-        let subtitle = item.type === 'series' ? 'Весь сериал' : `Фильм • ${item.year || ''}`;
+        let subtitle = item.type === 'series' ? 'Весь сериал' : `${getItemMediaLabel(item)} • ${item.year || ''}`;
         if (scope === 'season') subtitle = `Сезон ${season}`;
         if (scope === 'episode') {
           const sObj = getSeasonsForTitle(item).find(s => s.num === season);
@@ -4630,7 +4674,7 @@
           <div class="poster-wrap">
             ${renderPosterHtml(item)}
             <div class="card-top-badges">
-              <span class="type-pill">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+              <span class="type-pill">${getItemMediaLabel(item)}</span>
               ${item.isEnglish ? '<span class="dub-pill">RU Дубляж</span>' : ''}
             </div>
             <div class="card-bottom-badges">
@@ -4672,8 +4716,7 @@
       }
 
       const passesBaseFilters = (item) => {
-        if (filterType === 'movie' && item.type !== 'movie') return false;
-        if (filterType === 'series' && item.type !== 'series') return false;
+        if (!matchesMediaFilter(item, filterType)) return false;
         if (state.selectedGenre !== 'Все' && !(item.genres || []).includes(state.selectedGenre)) return false;
         if (state.selectedPersonFilter) {
           const pLow = normalizeRuLoose(state.selectedPersonFilter);
@@ -4688,7 +4731,22 @@
       const allEligible = Array.from(itemMap.values()).filter(passesBaseFilters);
 
       if (!hasQuery) {
-        return { cleanQuery, year, hasQuery: false, directMatches: allEligible, relatedMatches: [], possibleMatches: [], relationsLoading: false };
+        let visibleItems = allEligible;
+        let hiddenRatedCount = 0;
+        if (filterType === 'all') {
+          visibleItems = allEligible.filter(item => !isTitleRated(item));
+          hiddenRatedCount = allEligible.length - visibleItems.length;
+        }
+        return {
+          cleanQuery,
+          year,
+          hasQuery: false,
+          directMatches: visibleItems,
+          hiddenRatedCount,
+          relatedMatches: [],
+          possibleMatches: [],
+          relationsLoading: false
+        };
       }
 
       const directScored = [];
@@ -4728,8 +4786,7 @@
           if (!rel || !rel.id) return;
           if (directIds.has(rel.id)) return;
           if (rel.kpId && directKpIds.has(Number(rel.kpId))) return;
-          if (filterType === 'movie' && rel.type !== 'movie') return;
-          if (filterType === 'series' && rel.type !== 'series') return;
+          if (!matchesMediaFilter(rel, filterType)) return;
           const key = rel.kpId ? `kp-${rel.kpId}` : rel.id;
           if (!relatedMap.has(key)) {
             relatedMap.set(key, { ...rel, relatedToTitle: seed.title });
@@ -4766,13 +4823,13 @@
               <span class="relation-pill ${getRelationBadgeClass(rel.relationType)}">${escapeHtml(getRelationLabel(rel.relationType))}</span>
             </div>
             <div class="card-bottom-badges">
-              <span class="type-pill">${rel.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+              <span class="type-pill">${getItemMediaLabel(rel)}</span>
               ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(rObj.score)}">${rObj.score}</span>` : ''}
             </div>
           </div>
           <div class="related-card-body">
             <div class="related-card-title" title="${escapeHtml(rel.title)}">${escapeHtml(rel.title)}</div>
-            <div class="related-card-meta">${escapeHtml(rel.year ? String(rel.year) : (rel.type === 'series' ? 'Сериал' : 'Фильм'))}${rel.relatedToTitle ? ` • к «${escapeHtml(rel.relatedToTitle)}»` : ''}</div>
+            <div class="related-card-meta">${escapeHtml(rel.year ? String(rel.year) : getItemMediaLabel(rel))}${rel.relatedToTitle ? ` • к «${escapeHtml(rel.relatedToTitle)}»` : ''}</div>
           </div>
         </article>
       `;
@@ -4786,18 +4843,27 @@
 
     function renderCatalogView(filterType = 'all') {
       const allItems = getAllCatalogItems();
+      if (filterType === 'cartoon' && state.selectedGenre === 'Мультфильм') {
+        state.selectedGenre = 'Все';
+      }
       const groups = computeCatalogSearchGroups(filterType);
       const { year } = groups;
 
       const genresSet = new Set(['Все']);
-      allItems.forEach(i => (i.genres || []).forEach(g => genresSet.add(g)));
+      allItems
+        .filter(i => matchesMediaFilter(i, filterType))
+        .forEach(i => (i.genres || []).forEach(g => {
+          if (filterType === 'cartoon' && g === 'Мультфильм') return;
+          genresSet.add(g);
+        }));
+      if (state.selectedGenre && state.selectedGenre !== 'Все') genresSet.add(state.selectedGenre);
       const genresList = Array.from(genresSet).slice(0, 12);
 
       return `
         <section class="hero-section">
           <div class="hero-eyebrow">Персональный рейтинг 0–100 • Сезоны • Актёры дубляжа</div>
           <h1 class="hero-title">Ваша киновселенная на русском</h1>
-          <p class="hero-sub">Находите фильмы и сериалы, оценивайте каждый сезон и серию от 0 до 100 и делитесь профилем с другими участниками.</p>
+          <p class="hero-sub">Находите фильмы, сериалы и мультфильмы, оценивайте каждый сезон и серию от 0 до 100 и делитесь профилем с другими участниками.</p>
           <form class="search-box" onsubmit="event.preventDefault(); searchKinopoiskAndWiki(state.searchQuery);">
             <span class="search-icon">${icon('search')}</span>
             <input
@@ -4876,9 +4942,26 @@
       }
 
       if (!hasQuery) {
-        return directMatches.length
-          ? `<div class="grid">${directMatches.map(renderMovieCard).join('')}</div>`
-          : `<div class="empty-state"><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В этой категории пока пусто</div><button class="btn-secondary" onclick="state.selectedGenre='Все'; state.selectedPersonFilter=null; renderApp();">Сбросить фильтры</button></div>`;
+        if (directMatches.length) {
+          return `<div class="grid">${directMatches.map(renderMovieCard).join('')}</div>`;
+        }
+        const hiddenRatedCount = groups.hiddenRatedCount || 0;
+        const hasFilters = state.selectedGenre !== 'Все' || Boolean(state.selectedPersonFilter);
+        if (hiddenRatedCount > 0) {
+          return `
+            <div class="empty-state">
+              <div style="margin-bottom:10px;color:var(--accent);">${icon('checkCircle', 'sf-icon-xl')}</div>
+              <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">${hasFilters ? 'Все тайтлы в этой подборке уже оценены' : 'Вы уже оценили все фильмы на начальной странице'}</div>
+              <div style="margin-bottom:16px;">Оценённые фильмы и сериалы скрыты с главной — их всегда можно найти в «Моих оценках» или через поиск выше.</div>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                ${hasFilters ? `<button class="btn-secondary" onclick="state.selectedGenre='Все'; state.selectedPersonFilter=null; renderApp();">Сбросить фильтры</button>` : ''}
+                <button class="btn-primary" onclick="navigate('#/ratings')">${icon('starFill', 'sf-icon-sm')} Мои оценки</button>
+                <button class="btn-secondary" onclick="navigate('#/add')">${icon('plus', 'sf-icon-sm')} Добавить фильм</button>
+              </div>
+            </div>
+          `;
+        }
+        return `<div class="empty-state"><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В этой категории пока пусто</div><button class="btn-secondary" onclick="state.selectedGenre='Все'; state.selectedPersonFilter=null; renderApp();">Сбросить фильтры</button></div>`;
       }
 
       const alreadySearchedRemotely = Boolean(qNorm && state.lastSearchedQuery === qNorm);
@@ -4968,7 +5051,7 @@
       const clearBtn = document.getElementById('mainSearchClearBtn');
       if (clearBtn) clearBtn.style.display = state.searchQuery ? 'inline-flex' : 'none';
 
-      const filterType = state.route === '#/movies' ? 'movie' : state.route === '#/series' ? 'series' : 'all';
+      const filterType = getCatalogFilterTypeFromRoute();
       const groups = computeCatalogSearchGroups(filterType);
       container.innerHTML = renderCatalogResultsHtml(groups);
     }
@@ -5168,7 +5251,7 @@
           </div>
           <div class="detail-info-col">
             <div class="detail-badges">
-              <span class="type-pill">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+              <span class="type-pill">${getItemMediaLabel(item)}</span>
               ${item.year ? `<span class="type-pill">${escapeHtml(item.year)}</span>` : ''}
               ${item.country ? `<span class="type-pill">${escapeHtml(item.country)}</span>` : ''}
               ${item.duration ? `<span class="type-pill">${escapeHtml(item.duration)}</span>` : ''}
@@ -5467,7 +5550,7 @@
                   <div class="fav-mini-poster" style="width:38px;height:54px;">${renderPosterHtml(item)}</div>
                   <div style="flex:1;min-width:0;">
                     <div class="fav-card-title" style="font-size:13px;">${escapeHtml(item.title)}</div>
-                    <div class="fav-card-sub" style="font-size:11px;">${escapeHtml(item.year || '')} • ${item.type === 'series' ? 'Сериал' : 'Фильм'}</div>
+                    <div class="fav-card-sub" style="font-size:11px;">${escapeHtml(item.year || '')} • ${getItemMediaLabel(item)}</div>
                   </div>
                   <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
                     <button type="button" class="${addedOverall ? 'btn-secondary' : 'btn-primary'}" style="padding:5px 9px;font-size:11px;" onclick="toggleFavTitle('${escapeHtml(item.id)}', 'overall')">
@@ -5659,9 +5742,7 @@
       const avgScore = rated.length ? Math.round(rated.reduce((acc, r) => acc + r.rating.score, 0) / rated.length) : 0;
       const topFav = state.favTitles[0]?.title || ([...rated].sort((a, b) => b.rating.score - a.rating.score)[0]?.item.title || '—');
 
-      let list = [...rated];
-      if (state.ratingsFilter === 'movie') list = list.filter(x => x.item.type === 'movie');
-      if (state.ratingsFilter === 'series') list = list.filter(x => x.item.type === 'series');
+      let list = rated.filter(x => matchesMediaFilter(x.item, state.ratingsFilter));
       if (state.ratingsSort === 'score_desc') list.sort((a, b) => b.rating.score - a.rating.score);
       else if (state.ratingsSort === 'score_asc') list.sort((a, b) => a.rating.score - b.rating.score);
       else if (state.ratingsSort === 'recent') list.sort((a, b) => (b.rating.updatedAt || 0) - (a.rating.updatedAt || 0));
@@ -5694,6 +5775,7 @@
             <button class="filter-chip ${state.ratingsFilter === 'all' ? 'active' : ''}" onclick="state.ratingsFilter='all'; renderApp();">Все (${rated.length})</button>
             <button class="filter-chip ${state.ratingsFilter === 'movie' ? 'active' : ''}" onclick="state.ratingsFilter='movie'; renderApp();">Фильмы</button>
             <button class="filter-chip ${state.ratingsFilter === 'series' ? 'active' : ''}" onclick="state.ratingsFilter='series'; renderApp();">Сериалы</button>
+            <button class="filter-chip ${state.ratingsFilter === 'cartoon' ? 'active' : ''}" onclick="state.ratingsFilter='cartoon'; renderApp();">Мультфильмы</button>
           </div>
           <div class="chips-scroll">
             <button class="filter-chip ${state.ratingsSort === 'score_desc' ? 'active' : ''}" onclick="state.ratingsSort='score_desc'; renderApp();">100 → 0</button>
@@ -5703,7 +5785,7 @@
           </div>
         </div>
 
-        ${list.length ? `<div class="grid">${list.map(x => renderMovieCard(x.item)).join('')}</div>` : `<div class="empty-state"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Вы ещё не поставили ни одной оценки</div><button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button></div>`}
+        ${list.length ? `<div class="grid">${list.map(x => renderMovieCard(x.item)).join('')}</div>` : `<div class="empty-state"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">${rated.length ? 'В этой категории пока нет оценённых тайтлов' : 'Вы ещё не поставили ни одной оценки'}</div>${rated.length ? `<button class="btn-secondary" onclick="state.ratingsFilter='all'; renderApp();">Показать все оценки</button>` : `<button class="btn-primary" onclick="navigate('#/')">Перейти в каталог</button>`}</div>`}
       `;
     }
 
@@ -5990,8 +6072,12 @@
       if (favPeople.length) setTimeout(() => hydratePersonPortraits(favPeople.map(p => p.name), 4), 60);
 
       let ratingsList = Array.isArray(u.ratingsList) ? [...u.ratingsList] : [];
-      if (state.viewedUserFilter === 'movie') ratingsList = ratingsList.filter(r => (r.meta?.type || 'movie') === 'movie');
-      if (state.viewedUserFilter === 'series') ratingsList = ratingsList.filter(r => r.meta?.type === 'series');
+      if (state.viewedUserFilter !== 'all') {
+        ratingsList = ratingsList.filter(r => {
+          const resolved = getTitleById(r.id) || { type: r.meta?.type || 'movie', genres: r.meta?.genres || [] };
+          return matchesMediaFilter(resolved, state.viewedUserFilter);
+        });
+      }
       if (state.viewedUserSort === 'score_desc') ratingsList.sort((a, b) => b.score - a.score);
       else if (state.viewedUserSort === 'score_asc') ratingsList.sort((a, b) => a.score - b.score);
       else if (state.viewedUserSort === 'recent') ratingsList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -6082,6 +6168,7 @@
             <button class="filter-chip ${state.viewedUserFilter === 'all' ? 'active' : ''}" onclick="state.viewedUserFilter='all'; renderApp();">Все</button>
             <button class="filter-chip ${state.viewedUserFilter === 'movie' ? 'active' : ''}" onclick="state.viewedUserFilter='movie'; renderApp();">Фильмы</button>
             <button class="filter-chip ${state.viewedUserFilter === 'series' ? 'active' : ''}" onclick="state.viewedUserFilter='series'; renderApp();">Сериалы</button>
+            <button class="filter-chip ${state.viewedUserFilter === 'cartoon' ? 'active' : ''}" onclick="state.viewedUserFilter='cartoon'; renderApp();">Мультфильмы</button>
           </div>
           <div class="chips-scroll">
             <button class="filter-chip ${state.viewedUserSort === 'score_desc' ? 'active' : ''}" onclick="state.viewedUserSort='score_desc'; renderApp();">100 → 0</button>
@@ -6113,7 +6200,7 @@
                   <div class="poster-wrap">
                     ${renderPosterHtml(item)}
                     <div class="card-top-badges">
-                      <span class="type-pill">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+                      <span class="type-pill">${getItemMediaLabel(item)}</span>
                       ${myRating !== null ? `<span class="compare-score-pill">Вы: ${myRating}</span>` : ''}
                     </div>
                     <div class="card-bottom-badges">
@@ -6140,7 +6227,7 @@
 
       return `
         <div class="detail-back"><button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} Назад в каталог</button></div>
-        <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;margin-bottom:20px;">Добавить фильм или сериал</h1>
+        <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;margin-bottom:20px;">Добавить фильм, сериал или мультфильм</h1>
 
         <div class="page-grid">
           <section class="bento-card">
@@ -6149,7 +6236,7 @@
               <div class="form-group"><label class="form-label">Оригинальное название</label><input id="addOrigTitle" class="form-input" value="${escapeHtml(p.originalTitle)}" oninput="state.addPreview.originalTitle=this.value; updateAddPreview();" placeholder="Interstellar" /></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label class="form-label">Тип</label><select id="addType" class="form-select" onchange="state.addPreview.type=this.value; renderApp();"><option value="movie" ${p.type === 'movie' ? 'selected' : ''}>Фильм</option><option value="series" ${p.type === 'series' ? 'selected' : ''}>Сериал</option></select></div>
+              <div class="form-group"><label class="form-label">Тип</label><select id="addType" class="form-select" onchange="state.addPreview.type=this.value; renderApp();"><option value="movie" ${p.type === 'movie' ? 'selected' : ''}>Фильм</option><option value="series" ${p.type === 'series' ? 'selected' : ''}>Сериал</option><option value="cartoon" ${p.type === 'cartoon' ? 'selected' : ''}>Мультфильм</option></select></div>
               <div class="form-group"><label class="form-label">Год выпуска</label><input id="addYear" class="form-input" type="number" value="${escapeHtml(p.year)}" oninput="state.addPreview.year=this.value; updateAddPreview();" /></div>
             </div>
             ${p.type === 'series' ? `
@@ -6201,11 +6288,16 @@
       const castRaw = (document.getElementById('addCast')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
       const crewRaw = (document.getElementById('addCrew')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
 
+      const parsedGenres = (document.getElementById('addGenres')?.value || (type === 'cartoon' ? 'Мультфильм' : 'Кино')).split(',').map(s => s.trim()).filter(Boolean);
+      if (type === 'cartoon' && !parsedGenres.some(g => /мультфильм|анимац/i.test(g))) {
+        parsedGenres.unshift('Мультфильм');
+      }
+
       state.customTitles[id] = {
         id, kpId, title, originalTitle: (document.getElementById('addOrigTitle')?.value || '').trim(), type,
         year: Number(document.getElementById('addYear')?.value) || 2025, kpRating: 0, country: '',
         duration: type === 'series' ? `${seasonsCount} сез.` : '',
-        genres: (document.getElementById('addGenres')?.value || 'Кино').split(',').map(s => s.trim()).filter(Boolean),
+        genres: parsedGenres,
         isEnglish: state.addPreview.isEnglish, posterUrl: (document.getElementById('addPoster')?.value || '').trim(),
         colors: ['#102542', '#3b82f6', '#14b8a6'], plot: (document.getElementById('addPlot')?.value || '').trim() || 'Пользовательский тайтл.',
         cast: castRaw.map(name => ({ name, role: 'Актёр' })), dubCast: [], crew: crewRaw.map(name => ({ name, role: 'Создатель' })), defaultSeasons
@@ -6363,6 +6455,7 @@
       if (route.startsWith('#/title/')) appEl.innerHTML = renderDetailView(route.slice('#/title/'.length));
       else if (route === '#/movies') appEl.innerHTML = renderCatalogView('movie');
       else if (route === '#/series') appEl.innerHTML = renderCatalogView('series');
+      else if (route === '#/cartoons') appEl.innerHTML = renderCatalogView('cartoon');
       else if (route === '#/ratings') appEl.innerHTML = renderRatingsView();
       else if (route === '#/users') {
         appEl.innerHTML = renderUsersView();
