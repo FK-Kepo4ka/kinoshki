@@ -2562,7 +2562,7 @@
     /* =========================================================================
        7. FIREBASE CLOUD SYNC (AUTH + FIRESTORE)
        ========================================================================= */
-    let fbAuth = null, fbDb = null, unsubFirestore = null, pushTimer = null;
+    let fbAuth = null, fbDb = null, unsubFirestore = null, pushTimer = null, publicProfileSyncedForUid = null;
 
     function parseHashFbConfig() {
       const match = (window.location.hash || '').match(/fb=([A-Za-z0-9+/=%_-]+)/);
@@ -2596,6 +2596,13 @@
         window._fbModules = { authMod, fsMod };
         state.fbReady = true;
 
+        if (state.route === '#/users' && !state.publicUsers.length && !state.usersLoading) {
+          loadPublicUsers(true);
+        } else if (state.route.startsWith('#/user/')) {
+          const initUid = decodeURIComponent(state.route.slice('#/user/'.length).split('?')[0]);
+          if (initUid) loadSinglePublicUser(initUid);
+        }
+
         authMod.onAuthStateChanged(fbAuth, (user) => {
           state.user = user || null;
           if (user) {
@@ -2608,12 +2615,29 @@
               navigate('#/profile');
               return;
             }
+            if (state.route.startsWith('#/user/')) {
+              const routeUid = decodeURIComponent(state.route.slice('#/user/'.length).split('?')[0]);
+              if (routeUid === user.uid) {
+                state.viewedUserError = '';
+                state.viewedUserLoading = false;
+                state.viewedUserProfile = buildPublicProfilePayload();
+              }
+            }
           } else {
             if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+            publicProfileSyncedForUid = null;
             state.syncStatus = 'local';
           }
           updateHeaderUI();
-          if (state.route === '#/login' || state.route === '#/cloud' || state.route === '#/profile') renderApp();
+          if (
+            state.route === '#/login' ||
+            state.route === '#/cloud' ||
+            state.route === '#/profile' ||
+            state.route === '#/users' ||
+            state.route.startsWith('#/user/')
+          ) {
+            renderApp();
+          }
         });
       } catch (e) {
         state.syncStatus = 'error';
@@ -2633,6 +2657,22 @@
         mergeCloudPayload(snap.data() || {});
         state.syncStatus = 'online';
         state.syncError = '';
+
+        // Обновляем открытый собственный публичный профиль актуальными данными
+        if (state.route.startsWith('#/user/')) {
+          const routeUid = decodeURIComponent(state.route.slice('#/user/'.length).split('?')[0]);
+          if (routeUid === uid) {
+            state.viewedUserProfile = buildPublicProfilePayload();
+            state.viewedUserError = '';
+          }
+        }
+
+        // Гарантируем, что публичный профиль опубликован в kinoshki_public_profiles
+        if (publicProfileSyncedForUid !== uid) {
+          publicProfileSyncedForUid = uid;
+          scheduleCloudPush();
+        }
+
         updateHeaderUI();
         renderApp();
       }, (err) => {
@@ -2669,6 +2709,49 @@
       pushTimer = setTimeout(pushCloudData, 600);
     }
 
+    function buildPublicProfilePayload(now = Date.now()) {
+      if (!state.user) return null;
+      const activeRated = getActiveRatedTitles();
+      const avgScore = activeRated.length
+        ? Math.round(activeRated.reduce((acc, x) => acc + x.rating.score, 0) / activeRated.length)
+        : 0;
+      const ratingsList = activeRated.map(({ id, rating, item }) => ({
+        id,
+        score: rating.score,
+        note: rating.note || '',
+        updatedAt: rating.updatedAt || now,
+        meta: {
+          title: item.title || id,
+          originalTitle: item.originalTitle || '',
+          year: item.year || '',
+          type: item.type || 'movie',
+          kpId: item.kpId || null,
+          genres: (item.genres || []).slice(0, 3),
+          posterUrl: state.customPosters[id] || item.posterUrl || state.posterCache[id] || '',
+          colors: item.colors || ['#102542', '#3b82f6', '#14b8a6']
+        }
+      }));
+
+      return JSON.parse(JSON.stringify({
+        uid: state.user.uid,
+        nickname: state.profile.nickname || 'Киноман',
+        bio: state.profile.bio || '',
+        avatarType: state.profile.avatarType || 'preset',
+        avatarValue: state.profile.avatarValue || 'p1',
+        isPublic: state.profile.isPublic !== false,
+        stats: {
+          ratedCount: activeRated.length,
+          avgScore,
+          favTitlesCount: state.favTitles.length,
+          favPeopleCount: state.favPeople.length
+        },
+        favTitles: state.favTitles.slice(0, 10),
+        favPeople: state.favPeople.slice(0, 10),
+        ratingsList,
+        updatedAt: now
+      }));
+    }
+
     async function pushCloudData() {
       if (!state.user || !fbDb || !window._fbModules) return;
       try {
@@ -2685,46 +2768,25 @@
 
         // Publish public profile card (never includes email)
         try {
-          const activeRated = getActiveRatedTitles();
-          const avgScore = activeRated.length ? Math.round(activeRated.reduce((acc, x) => acc + x.rating.score, 0) / activeRated.length) : 0;
-          const ratingsList = activeRated.map(({ id, rating, item }) => ({
-            id,
-            score: rating.score,
-            note: rating.note || '',
-            updatedAt: rating.updatedAt || now,
-            meta: {
-              title: item.title || id,
-              originalTitle: item.originalTitle || '',
-              year: item.year || '',
-              type: item.type || 'movie',
-              kpId: item.kpId || null,
-              genres: (item.genres || []).slice(0, 3),
-              posterUrl: state.customPosters[id] || item.posterUrl || state.posterCache[id] || '',
-              colors: item.colors || ['#102542', '#3b82f6', '#14b8a6']
+          const publicPayload = buildPublicProfilePayload(now);
+          if (publicPayload) {
+            await setDoc(doc(fbDb, 'kinoshki_public_profiles', state.user.uid), publicPayload, { merge: true });
+            if (publicPayload.isPublic !== false) {
+              const idx = state.publicUsers.findIndex(u => u.uid === state.user.uid);
+              if (idx >= 0) state.publicUsers[idx] = publicPayload;
+              else state.publicUsers.unshift(publicPayload);
+            } else {
+              state.publicUsers = state.publicUsers.filter(u => u.uid !== state.user.uid);
             }
-          }));
-
-          const publicPayload = JSON.parse(JSON.stringify({
-            uid: state.user.uid,
-            nickname: state.profile.nickname || 'Киноман',
-            bio: state.profile.bio || '',
-            avatarType: state.profile.avatarType || 'preset',
-            avatarValue: state.profile.avatarValue || 'p1',
-            isPublic: state.profile.isPublic !== false,
-            stats: {
-              ratedCount: activeRated.length,
-              avgScore,
-              favTitlesCount: state.favTitles.length,
-              favPeopleCount: state.favPeople.length
-            },
-            favTitles: state.favTitles.slice(0, 10),
-            favPeople: state.favPeople.slice(0, 10),
-            ratingsList,
-            updatedAt: now
-          }));
-          await setDoc(doc(fbDb, 'kinoshki_public_profiles', state.user.uid), publicPayload, { merge: true });
+            if (state.viewedUserProfile && state.viewedUserProfile.uid === state.user.uid) {
+              state.viewedUserProfile = publicPayload;
+            }
+          }
         } catch (pubErr) {
-          console.warn('Public profile publish skipped:', pubErr.code || pubErr.message);
+          console.warn('Public profile publish failed:', pubErr.code || pubErr.message);
+          if (/permission/i.test(pubErr.code || pubErr.message || '')) {
+            state.usersError = 'permission-denied';
+          }
         }
 
         state.cloudUpdatedAt = now;
@@ -2738,11 +2800,13 @@
       }
     }
 
-    async function loadPublicUsers(force = false) {
+    async function loadPublicUsers(force = false, attempt = 0) {
       if (state.usersLoading) return;
       if (!force && state.publicUsers.length && !state.usersError) return;
       if (!fbDb || !window._fbModules) {
-        setTimeout(() => { if (fbDb && state.route === '#/users') loadPublicUsers(true); }, 900);
+        if (attempt < 10) {
+          setTimeout(() => { if (state.route === '#/users') loadPublicUsers(true, attempt + 1); }, 500);
+        }
         return;
       }
       state.usersLoading = true;
@@ -2767,28 +2831,60 @@
       }
     }
 
-    async function loadSinglePublicUser(uid) {
+    async function loadSinglePublicUser(uid, attempt = 0, skipInitialRender = false) {
       if (!uid) return;
-      const cached = state.publicUsers.find(u => u.uid === uid);
-      if (cached) state.viewedUserProfile = cached;
+      const isMe = Boolean(state.user && state.user.uid === uid);
+
+      // Для своего профиля сразу подставляем актуальные данные без задержек и ложных ошибок
+      if (isMe) {
+        state.viewedUserProfile = buildPublicProfilePayload();
+        state.viewedUserLoading = false;
+        state.viewedUserError = '';
+      } else {
+        const cached = state.publicUsers.find(u => u.uid === uid);
+        if (cached) state.viewedUserProfile = cached;
+        state.viewedUserLoading = !cached;
+        state.viewedUserError = '';
+      }
+
+      if (!skipInitialRender && state.route.startsWith('#/user/')) renderApp();
+
       if (!fbDb || !window._fbModules) {
-        setTimeout(() => { if (fbDb && state.route.startsWith('#/user/')) loadSinglePublicUser(uid); }, 900);
+        if (attempt < 10) {
+          setTimeout(() => {
+            if (state.route.startsWith('#/user/')) loadSinglePublicUser(uid, attempt + 1, false);
+          }, 500);
+        } else if (!isMe) {
+          state.viewedUserLoading = false;
+          state.viewedUserError = 'not-found';
+          if (state.route.startsWith('#/user/')) renderApp();
+        }
         return;
       }
-      state.viewedUserLoading = !cached;
-      state.viewedUserError = '';
-      renderApp();
+
       try {
         const { doc, getDoc } = window._fbModules.fsMod;
         const snap = await getDoc(doc(fbDb, 'kinoshki_public_profiles', uid));
-        if (!snap.exists() || snap.data()?.isPublic === false) {
+        if (!snap.exists()) {
+          if (isMe) {
+            state.viewedUserProfile = buildPublicProfilePayload();
+            pushCloudData(); // Автоматически создаём публичный профиль в Firestore
+          } else {
+            state.viewedUserProfile = null;
+            state.viewedUserError = 'not-found';
+          }
+        } else if (snap.data()?.isPublic === false && !isMe) {
           state.viewedUserProfile = null;
           state.viewedUserError = 'not-found';
         } else {
-          state.viewedUserProfile = { uid: snap.id, ...snap.data() };
+          state.viewedUserProfile = isMe
+            ? (buildPublicProfilePayload() || { uid: snap.id, ...snap.data() })
+            : { uid: snap.id, ...snap.data() };
         }
       } catch (err) {
-        state.viewedUserError = err.code || err.message || 'permission-denied';
+        if (!isMe) {
+          state.viewedUserError = err.code || err.message || 'permission-denied';
+        }
       } finally {
         state.viewedUserLoading = false;
         if (state.route.startsWith('#/user/')) renderApp();
@@ -4050,6 +4146,7 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
               <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.025em;">${escapeHtml(u.nickname || 'Киноман')}</h1>
               ${isMe ? '<span class="you-badge">Это вы</span>' : ''}
+              ${isMe && u.isPublic === false ? '<span class="count-pill">Скрыт от других</span>' : ''}
               ${match ? `<span class="taste-badge">${icon('sparkles', 'sf-icon-sm')} Совпадение вкусов: ${match.percent}% (общих: ${match.sharedCount})</span>` : ''}
             </div>
             ${u.bio ? `<p style="font-size:14px;color:var(--text);margin-bottom:6px;">${escapeHtml(u.bio)}</p>` : ''}
@@ -4408,10 +4505,10 @@
       }
       else if (route.startsWith('#/user/')) {
         const uid = decodeURIComponent(route.slice('#/user/'.length).split('?')[0]);
-        appEl.innerHTML = renderPublicUserProfileView(uid);
         if ((!state.viewedUserProfile || state.viewedUserProfile.uid !== uid) && !state.viewedUserLoading && !state.viewedUserError) {
-          loadSinglePublicUser(uid);
+          loadSinglePublicUser(uid, 0, true);
         }
+        appEl.innerHTML = renderPublicUserProfileView(uid);
       }
       else if (route === '#/profile') appEl.innerHTML = renderProfilePage();
       else if (route === '#/login' || route === '#/cloud') appEl.innerHTML = renderLoginPage();
@@ -4431,6 +4528,8 @@
       state.castFilterQuery = '';
       state.dubFilterQuery = '';
       state.crewFilterQuery = '';
+      state.viewedUserProfile = null;
+      state.viewedUserLoading = false;
       state.viewedUserError = '';
       state.viewedUserFilter = 'all';
       state.viewedUserSort = 'score_desc';
