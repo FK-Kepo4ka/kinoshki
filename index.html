@@ -2260,7 +2260,9 @@
       ACCENT: 'kinoshki_accent_v4',
       FB_CONFIG: 'kinoshki_fb_config_v4',
       KP_KEY: 'kinoshki_kp_api_key_v4',
-      POSTER_CACHE: 'kinoshki_poster_cache_v4',
+      POSTER_CACHE: 'kinoshki_poster_cache_v5',
+      GENRE_CACHE: 'kinoshki_genre_cache_v5',
+      WIKI_META_CACHE: 'kinoshki_wiki_meta_v5',
       PERSON_CACHE: 'kinoshki_person_cache_v4',
       STAFF_CACHE: 'kinoshki_staff_cache_v4',
       CUSTOM_POSTERS: 'kinoshki_custom_posters_v4',
@@ -2392,6 +2394,8 @@
       fbConfig: readLS(STORAGE_KEYS.FB_CONFIG, null) || DEFAULT_FIREBASE_CONFIG,
       kpApiKey: localStorage.getItem(STORAGE_KEYS.KP_KEY) || '',
       posterCache: readLS(STORAGE_KEYS.POSTER_CACHE, {}),
+      genreCache: readLS(STORAGE_KEYS.GENRE_CACHE, {}),
+      wikiMetaCache: readLS(STORAGE_KEYS.WIKI_META_CACHE, {}),
       personCache: readLS(STORAGE_KEYS.PERSON_CACHE, {}),
       staffCache: readLS(STORAGE_KEYS.STAFF_CACHE, {}),
       customPosters: readLS(STORAGE_KEYS.CUSTOM_POSTERS, {}),
@@ -2533,60 +2537,686 @@
       return mergeUniquePeople([base, extra, cached], 50);
     }
 
+    const BUILTIN_WIKI_MAP = {
+      'kp-535341':  { ru: '1+1 (фильм)', en: 'The Intouchables' },
+      'kp-258687':  { ru: 'Интерстеллар', en: 'Interstellar (film)' },
+      'kp-447301':  { ru: 'Начало (фильм, 2010)', en: 'Inception' },
+      'kp-1143242': { ru: 'Джентльмены (фильм)', en: 'The Gentlemen (2019 film)' },
+      'kp-462682':  { ru: 'Волк с Уолл-стрит (фильм, 2013)', en: 'The Wolf of Wall Street (2013 film)' },
+      'kp-435':     { ru: 'Зелёная миля (фильм)', en: 'The Green Mile (film)' },
+      'kp-326':     { ru: 'Побег из Шоушенка', en: 'The Shawshank Redemption' },
+      'kp-111543':  { ru: 'Тёмный рыцарь', en: 'The Dark Knight' },
+      'kp-258328':  { ru: 'История игрушек: Большой побег', en: 'Toy Story 3' },
+      'kp-841081':  { ru: 'Босс-молокосос', en: 'The Boss Baby' },
+      'kp-762738':  { ru: 'Дом (мультфильм, 2015)', en: 'Home (2015 film)' },
+      'kp-430':     { ru: 'Шрек', en: 'Shrek' },
+      'kp-370':     { ru: 'Унесённые призраками', en: 'Spirited Away' },
+      'kp-679486':  { ru: 'Тайна Коко', en: 'Coco (2017 film)' },
+      'kp-328':     { ru: 'Властелин колец: Братство Кольца', en: 'The Lord of the Rings: The Fellowship of the Ring' },
+      'kp-689':     { ru: 'Гарри Поттер и философский камень (фильм)', en: "Harry Potter and the Philosopher's Stone (film)" },
+      'kp-301':     { ru: 'Матрица (фильм)', en: 'The Matrix' },
+      'kp-41519':   { ru: 'Брат (фильм, 1997)', en: 'Brother (1997 film)' },
+      'kp-409424':  { ru: 'Дюна (фильм, 2021)', en: 'Dune (2021 film)' },
+      'kp-1309570': { ru: 'Оппенгеймер (фильм)', en: 'Oppenheimer (film)' },
+      'kp-4445150': { ru: 'Аркейн', en: 'Arcane (TV series)' },
+      'kp-404900':  { ru: 'Во все тяжкие', en: 'Breaking Bad' },
+      'kp-1227967': { ru: 'Одни из нас (телесериал)', en: 'The Last of Us (TV series)' },
+      'kp-464963':  { ru: 'Игра престолов (телесериал)', en: 'Game of Thrones' },
+      'kp-915196':  { ru: 'Очень странные дела', en: 'Stranger Things' },
+      'kp-1100777': { ru: 'Пацаны (телесериал)', en: 'The Boys (TV series)' },
+      'kp-1343318': { ru: 'Разделение (телесериал)', en: 'Severance (TV series)' },
+      'kp-5304403': { ru: 'Слово пацана. Кровь на асфальте', en: "The Boy's Word: Blood on the Asphalt" }
+    };
+
+    const WIKIDATA_GENRE_MAP = {
+      Q130232: ['Драма'],
+      Q21010853: ['Драма'],
+      Q25372: ['Драма'],
+      Q157443: ['Комедия'],
+      Q170238: ['Комедия'],
+      Q40831: ['Комедия'],
+      Q859369: ['Драма', 'Комедия'],
+      Q471839: ['Фантастика'],
+      Q336059: ['Фантастика'],
+      Q24925: ['Фантастика'],
+      Q2973181: ['Фантастика'],
+      Q1194365: ['Фантастика'],
+      Q157394: ['Фэнтези'],
+      Q132311: ['Фэнтези'],
+      Q188473: ['Боевик'],
+      Q1535153: ['Боевик', 'Фантастика'],
+      Q52162262: ['Боевик', 'Приключения'],
+      Q2484376: ['Триллер'],
+      Q590103: ['Триллер'],
+      Q959790: ['Криминал'],
+      Q19367312: ['Криминал', 'Драма'],
+      Q319221: ['Приключения'],
+      Q200092: ['Ужасы'],
+      Q1054574: ['Мелодрама'],
+      Q191489: ['Мелодрама'],
+      Q860626: ['Мелодрама', 'Комедия'],
+      Q1200678: ['Детектив'],
+      Q185867: ['Детектив'],
+      Q645928: ['Биография'],
+      Q17013749: ['История'],
+      Q369747: ['Военный'],
+      Q1361932: ['Семейный'],
+      Q842256: ['Музыка'],
+      Q93204: ['Документальный'],
+      Q172980: ['Вестерн'],
+      Q1339864: ['Спорт'],
+      Q846544: ['Катастрофа'],
+      Q202866: ['Мультфильм'],
+      Q29168811: ['Мультфильм'],
+      Q581714: ['Мультфильм'],
+      Q1107: ['Аниме'],
+      Q20650540: ['Аниме']
+    };
+
+    const WIKI_GENRE_RULES = [
+      { re: /комедийн[а-яё]*[- ]драм|драмеди|трагикомеди/i, out: ['Драма', 'Комедия'] },
+      { re: /романтическ[а-яё]* комеди|ромком/i, out: ['Мелодрама', 'Комедия'] },
+      { re: /научн[а-яё]*[- ]?фантаст|фантастическ|фантастика|киберпанк|космоопер|антиутопи|постапокалип|стимпанк/i, out: ['Фантастика'] },
+      { re: /фэнтези|сказк|сказочн/i, out: ['Фэнтези'] },
+      { re: /супергеро/i, out: ['Боевик', 'Фантастика'] },
+      { re: /боевик|экшен|экшн|боевых искусств|шпионск/i, out: ['Боевик'] },
+      { re: /триллер|саспенс/i, out: ['Триллер'] },
+      { re: /мелодрам|романтическ|любовн/i, out: ['Мелодрама'] },
+      { re: /комеди|кинокомеди|ситком|сатир|пароди|фарс/i, out: ['Комедия'] },
+      { re: /криминал|гангстер|мафи|преступн|ограблен|полицейск/i, out: ['Криминал'] },
+      { re: /детектив|нуар|мистери|расследован/i, out: ['Детектив'] },
+      { re: /ужас|хоррор|слэшер|зомби|вампир/i, out: ['Ужасы'] },
+      { re: /приключен|роуд-муви|пиратск/i, out: ['Приключения'] },
+      { re: /аниме/i, out: ['Аниме'] },
+      { re: /мультфильм|мультсериал|анимацион|мультипликац/i, out: ['Мультфильм'] },
+      { re: /биограф|байопик/i, out: ['Биография'] },
+      { re: /историческ|пеплум/i, out: ['История'] },
+      { re: /военн|батальн/i, out: ['Военный'] },
+      { re: /семейн|детск/i, out: ['Семейный'] },
+      { re: /музыкальн|мюзикл/i, out: ['Музыка'] },
+      { re: /документальн/i, out: ['Документальный'] },
+      { re: /спортивн|о спорте/i, out: ['Спорт'] },
+      { re: /вестерн/i, out: ['Вестерн'] },
+      { re: /мистич|мистик|сверхъестеств/i, out: ['Мистика'] },
+      { re: /катастроф/i, out: ['Катастрофа'] }
+    ];
+
+    function isValidWikiPosterUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      if (/\.svg(\?|$|\/)/i.test(url)) return false;
+      if (/Flag_of_|Commons-logo|Wiki.*logo|No_image|Question_book|Ambox_|Edit-clear|Crystal_Clear|Disambig|Portal-puzzle|Symbol_question/i.test(url)) return false;
+      return true;
+    }
+
+    function normalizeWikiGenresFromText(rawText, allowFreeFallback = false) {
+      const out = [];
+      const text = String(rawText || '').trim();
+      if (!text) return out;
+      for (const rule of WIKI_GENRE_RULES) {
+        if (rule.re.test(text)) {
+          rule.out.forEach(g => { if (!out.includes(g)) out.push(g); });
+        }
+      }
+      // Отдельно проверяем «драма» без совпадения с «мелодрама» (совместимо со всеми браузерами и Safari)
+      const withoutMelo = text.replace(/мелодрам[а-яё]*/gi, '');
+      if (/драм/i.test(withoutMelo) && !out.includes('Драма')) {
+        out.push('Драма');
+      }
+      if (!out.length && allowFreeFallback) {
+        const clean = text
+          .replace(/\([^)]*\)/g, '')
+          .replace(/фильм-?/gi, '')
+          .replace(/телесериал|сериал|кино|фильмы|фильм/gi, '')
+          .replace(/[^а-яёa-z0-9\s-]/gi, '')
+          .trim();
+        if (clean.length >= 4 && clean.length <= 20 && !/^(и|в|на|по|о|сша|россия|год|года|цветн|звуков|игров|полнометраж|короткометраж)/i.test(clean)) {
+          out.push(clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase());
+        }
+      }
+      return out;
+    }
+
+    function extractGenresFromWikiCategories(categories) {
+      const found = [];
+      (Array.isArray(categories) ? categories : []).forEach(cat => {
+        const title = String(cat?.title || cat || '').replace(/^Категория:/i, '').trim();
+        if (!title) return;
+        // Берём только жанровые категории фильмов/сериалов/мультфильмов, избегая тематических
+        if (/фильмы о |сериалы о |снятые |лауреаты |премия |оскар |по алфавиту|по годам|по странам|на русском|на английском|компании|студии|режиссёра|по мотивам/i.test(title)) return;
+        const looksGenreCat = /(?:фильмы|телесериалы|сериалы|мультфильмы|мультсериалы|кинокомедии|комедии|драмы|мелодрамы|боевики|триллеры|вестерны|аниме|фэнтези|ужасов|фантастик)/i.test(title);
+        if (!looksGenreCat) return;
+        normalizeWikiGenresFromText(title, false).forEach(g => {
+          if (!found.includes(g)) found.push(g);
+        });
+      });
+      return found;
+    }
+
+    function extractGenresFromWikidataEntity(ent) {
+      const found = [];
+      const unknownQids = [];
+      (ent?.claims?.P136 || []).forEach(c => {
+        const qid = c?.mainsnak?.datavalue?.value?.id;
+        if (!qid) return;
+        if (WIKIDATA_GENRE_MAP[qid]) {
+          WIKIDATA_GENRE_MAP[qid].forEach(g => { if (!found.includes(g)) found.push(g); });
+        } else {
+          unknownQids.push(qid);
+        }
+      });
+      return { genres: found, unknownQids };
+    }
+
+    function extractGenresAndPosterFromWikitext(wikitext) {
+      const result = { genres: [], posterFile: '' };
+      if (!wikitext) return result;
+      const cleanedWt = String(wikitext)
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+        .replace(/<ref[^>]*\/>/gi, '');
+
+      // 1. Извлекаем поле «Жанр» / «Жанры» из карточки (infobox)
+      const genreMatch = cleanedWt.match(/\|\s*(?:Жанр|Жанры|жанр|жанры)\s*=\s*([\s\S]*?)(?=
+\s*\||(?:
+\s*\}\})|$)/);
+      if (genreMatch && genreMatch[1]) {
+        const rawBlock = genreMatch[1]
+          .replace(/\{\{(?:список|ubl|plainlist|flatlist|hlist|•|·)\s*\|?/gi, ',')
+          .replace(/\{\{[^{}|]+\|([^{}|]+)\}\}/g, '$1')
+          .replace(/\{\{[^{}]*\}\}/g, '')
+          .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1')
+          .replace(/\[\[([^\]]+)\]\]/g, '$1')
+          .replace(/<br\s*\/?>/gi, ',')
+          .replace(/['*•·;\/]/g, ',')
+          .replace(/
++/g, ',');
+
+        rawBlock.split(',').forEach(part => {
+          const piece = part.trim();
+          if (!piece || piece.length < 3) return;
+          normalizeWikiGenresFromText(piece, true).forEach(g => {
+            if (!result.genres.includes(g)) result.genres.push(g);
+          });
+        });
+      }
+
+      // 2. Извлекаем поле «Изображение» / «Постер» из карточки (infobox)
+      const imgMatch = cleanedWt.match(/\|\s*(?:Изображение|Постер|Обложка|изображение|постер|обложка|image)\s*=\s*([^
+|{}]+)/i);
+      if (imgMatch && imgMatch[1]) {
+        const file = imgMatch[1]
+          .replace(/\[\[(?:Файл|File|Image):([^\]|]+)(?:\|[^\]]*)?\]\]/i, '$1')
+          .replace(/^(?:Файл|File|Image):/i, '')
+          .trim();
+        if (file && /\.(?:jpe?g|png|webp)$/i.test(file)) {
+          result.posterFile = file;
+        }
+      }
+      return result;
+    }
+
+    function mergeCleanGenres(priorityLists, item = null) {
+      const result = [];
+      const add = (g) => {
+        if (!g) return;
+        const clean = String(g).trim();
+        if (!clean || /^(?:Фильм|Сериал|Кино)$/i.test(clean)) return;
+        if (!result.includes(clean)) result.push(clean);
+      };
+
+      const allFlat = priorityLists.flat().filter(Boolean);
+      const hasAnime = allFlat.some(g => /^Аниме$/i.test(g));
+      const hasCartoon = allFlat.some(g => /^Мультфильм$/i.test(g)) || (item && item.type === 'cartoon');
+      if (hasAnime) add('Аниме');
+      if (hasCartoon) add('Мультфильм');
+
+      priorityLists.forEach(list => (list || []).forEach(add));
+      if (!result.length && item) {
+        return [item.type === 'cartoon' ? 'Мультфильм' : item.type === 'series' ? 'Сериал' : 'Фильм'];
+      }
+      return result.slice(0, 5);
+    }
+
+    function getGenresForTitle(item) {
+      if (!item) return [];
+      if (item.id === 'preview') return Array.isArray(item.genres) ? item.genres : [];
+      const cached = state.genreCache[item.id];
+      if (Array.isArray(cached) && cached.length) return cached;
+      if (Array.isArray(item.genres) && item.genres.length) return item.genres;
+      if (Array.isArray(item.meta?.genres) && item.meta.genres.length) return item.meta.genres;
+      return [item.type === 'cartoon' ? 'Мультфильм' : item.type === 'series' ? 'Сериал' : 'Фильм'];
+    }
+
     function getPosterSources(item) {
       const urls = [];
       if (state.customPosters[item.id]) urls.push(state.customPosters[item.id]);
-      if (item.posterUrl) urls.push(item.posterUrl);
       if (state.posterCache[item.id]) urls.push(state.posterCache[item.id]);
-      if (item.kpId) {
+      if (item.posterUrl && isValidWikiPosterUrl(item.posterUrl)) urls.push(item.posterUrl);
+      // Кинопоиск используется только как резерв, если Wikipedia уже проверена и не вернула постер
+      if (state.posterCache[item.id] === '' && item.kpId) {
         urls.push(`https://st.kp.yandex.net/images/film_big/${item.kpId}.jpg`);
         urls.push(`https://kinopoiskapiunofficial.tech/images/posters/kp/${item.kpId}.jpg`);
       }
       return Array.from(new Set(urls.filter(Boolean)));
     }
 
-    const hydratingPosters = new Set();
-    async function hydrateWikiPoster(item) {
-      if (!item || !item.id || hydratingPosters.has(item.id) || state.posterCache[item.id]) return null;
-      hydratingPosters.add(item.id);
+    function applyWikiUpdatesToDom(titleId, posterUrl, genres) {
+      const safeId = (window.CSS && CSS.escape) ? CSS.escape(titleId) : titleId.replace(/"/g, '\"');
+      if (posterUrl && isValidWikiPosterUrl(posterUrl) && !state.customPosters[titleId]) {
+        document.querySelectorAll(`[data-poster-box="${safeId}"]`).forEach(box => {
+          const fallback = box.querySelector('.poster-fallback');
+          let img = box.querySelector('img');
+          if (!img) {
+            img = document.createElement('img');
+            img.referrerPolicy = 'no-referrer';
+            img.alt = box.dataset.posterAlt || '';
+            img.dataset.titleId = titleId;
+            img.dataset.fallbacks = posterUrl;
+            img.dataset.idx = '0';
+            img.onerror = function() { window.handlePosterError && window.handlePosterError(this); };
+            box.insertBefore(img, box.firstChild);
+          }
+          if (img.src !== posterUrl) {
+            img.style.display = 'block';
+            img.src = posterUrl;
+          }
+          if (fallback) fallback.style.display = 'none';
+        });
+      }
+      if (Array.isArray(genres) && genres.length) {
+        const metaText = genres.slice(0, 2).join(', ');
+        document.querySelectorAll(`[data-genres-meta="${safeId}"]`).forEach(el => {
+          const yr = el.dataset.year || '';
+          el.textContent = `${yr ? yr + ' • ' : ''}${metaText}`;
+        });
+        document.querySelectorAll(`[data-detail-genres="${safeId}"]`).forEach(el => {
+          el.innerHTML = genres.map(g => `<span class="filter-chip" onclick="state.selectedGenre='${escapeHtml(g)}'; navigate('#/');">${escapeHtml(g)}</span>`).join('');
+        });
+      }
+    }
+
+    async function fetchWikiImageFileUrl(lang, fileName) {
+      if (!fileName) return '';
       try {
-        const isAnim = (item.genres || []).some(g => /мультфильм|аниме/i.test(g));
-        const queries = [
-          item.wikiPageTitle,
-          isAnim ? `${item.title} (мультфильм)` : '',
-          `${item.title} (${item.type === 'series' ? 'сериал' : 'фильм'})`,
-          item.title,
-          item.originalTitle
-        ].filter(Boolean);
-        for (const q of queries) {
-          const url = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+        const cleanFile = fileName.replace(/^(?:Файл|File|Image):/i, '').trim();
+        const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + cleanFile)}&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) return '';
+        const data = await res.json();
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const info = pages[0]?.imageinfo?.[0];
+        const src = info?.thumburl || info?.url || '';
+        return isValidWikiPosterUrl(src) ? src : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function batchFetchWikiPostersByTitles(lang, titleList) {
+      const map = new Map();
+      const unique = Array.from(new Set((titleList || []).filter(Boolean)));
+      for (let i = 0; i < unique.length; i += 15) {
+        const chunk = unique.slice(i, i + 15);
+        try {
+          const url = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.join('|'))}&redirects=1&prop=pageimages&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&format=json&origin=*`;
           const res = await fetch(url);
           if (!res.ok) continue;
           const data = await res.json();
-          const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-          const hit = pages.find(p => p.thumbnail && p.thumbnail.source);
-          if (hit) {
-            state.posterCache[item.id] = hit.thumbnail.source;
-            writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
-            return hit.thumbnail.source;
+          const normMap = new Map();
+          (data?.query?.normalized || []).forEach(n => normMap.set(n.from, n.to));
+          const redirMap = new Map();
+          (data?.query?.redirects || []).forEach(r => redirMap.set(r.from, r.to));
+          const pagesByTitle = new Map();
+          Object.values(data?.query?.pages || {}).forEach(p => {
+            if (p && p.title && !p.missing && isValidWikiPosterUrl(p.thumbnail?.source)) {
+              pagesByTitle.set(p.title, p.thumbnail.source);
+            }
+          });
+          chunk.forEach(orig => {
+            let cur = normMap.get(orig) || orig;
+            let guard = 0;
+            while (redirMap.has(cur) && guard < 4) { cur = redirMap.get(cur); guard++; }
+            const src = pagesByTitle.get(cur) || pagesByTitle.get(orig);
+            if (src) map.set(orig, src);
+          });
+        } catch (e) {}
+      }
+      return map;
+    }
+
+    const hydratingWikiIds = new Set();
+
+    async function hydrateWikiMetadataForItems(items, { force = false } = {}) {
+      const now = Date.now();
+      const ttl = 14 * 24 * 3600 * 1000;
+      const queue = (items || []).filter(item => {
+        if (!item || !item.id || item.id === 'preview') return false;
+        if (hydratingWikiIds.has(item.id)) return false;
+        if (!force) {
+          const meta = state.wikiMetaCache[item.id];
+          const hasPoster = Boolean(state.posterCache[item.id]);
+          const hasGenres = Array.isArray(state.genreCache[item.id]) && state.genreCache[item.id].length > 0;
+          if (meta && meta.fetchedAt && (now - meta.fetchedAt) < ttl && (hasPoster || meta.posterTried) && hasGenres) {
+            return false;
           }
         }
-        if (item.originalTitle) {
-          const enUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(item.originalTitle)}&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
-          const res = await fetch(enUrl);
-          if (res.ok) {
+        return true;
+      });
+      if (!queue.length) return;
+
+      queue.forEach(item => hydratingWikiIds.add(item.id));
+      let cacheDirty = false;
+
+      try {
+        const directItems = [];
+        const searchItems = [];
+
+        queue.forEach(item => {
+          const known = BUILTIN_WIKI_MAP[item.id];
+          const ruTitle = item.wikiPageTitle || state.wikiMetaCache[item.id]?.ruTitle || known?.ru || '';
+          const enTitle = item.enWikiTitle || state.wikiMetaCache[item.id]?.enTitle || known?.en || '';
+          if (ruTitle) directItems.push({ item, ruTitle, enTitle });
+          else searchItems.push({ item, enTitle });
+        });
+
+        // 1. Пакетная загрузка с ru.wikipedia.org по известным названиям статей (по 10 за запрос)
+        const needEnPoster = [];
+        const qidToEntries = new Map();
+
+        for (let i = 0; i < directItems.length; i += 10) {
+          const chunk = directItems.slice(i, i + 10);
+          const titlesParam = chunk.map(x => x.ruTitle).join('|');
+          try {
+            const url = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(titlesParam)}&redirects=1&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&clshow=!hidden&cllimit=500&format=json&origin=*`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const normMap = new Map();
+            (data?.query?.normalized || []).forEach(n => normMap.set(n.from, n.to));
+            const redirMap = new Map();
+            (data?.query?.redirects || []).forEach(r => redirMap.set(r.from, r.to));
+            const pagesByTitle = new Map();
+            Object.values(data?.query?.pages || {}).forEach(p => {
+              if (p && p.title && !p.missing) pagesByTitle.set(p.title, p);
+            });
+
+            chunk.forEach(entry => {
+              let cur = normMap.get(entry.ruTitle) || entry.ruTitle;
+              let guard = 0;
+              while (redirMap.has(cur) && guard < 4) { cur = redirMap.get(cur); guard++; }
+              const page = pagesByTitle.get(cur) || pagesByTitle.get(entry.ruTitle);
+              if (!page) {
+                searchItems.push({ item: entry.item, enTitle: entry.enTitle });
+                return;
+              }
+              entry.resolvedRuTitle = page.title;
+              const thumb = isValidWikiPosterUrl(page.thumbnail?.source) ? page.thumbnail.source : '';
+              const catGenres = extractGenresFromWikiCategories(page.categories);
+              const qid = page.pageprops?.wikibase_item || entry.item.qid || null;
+
+              entry.posterUrl = thumb;
+              entry.catGenres = catGenres;
+              entry.qid = qid;
+
+              if (qid) {
+                if (!qidToEntries.has(qid)) qidToEntries.set(qid, []);
+                qidToEntries.get(qid).push(entry);
+              }
+              if (!thumb) {
+                needEnPoster.push(entry);
+              }
+            });
+          } catch (e) {}
+        }
+
+        // 2. Дополняем жанры (Wikidata P136) и точные ссылки на en.wikipedia.org одним пакетным запросом
+        const qids = Array.from(qidToEntries.keys());
+        for (let i = 0; i < qids.length; i += 40) {
+          const qChunk = qids.slice(i, i + 40);
+          try {
+            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qChunk.join('|')}&props=claims|sitelinks&format=json&origin=*`);
+            if (!wdRes.ok) continue;
+            const entities = (await wdRes.json()).entities || {};
+            qChunk.forEach(qid => {
+              const ent = entities[qid];
+              if (!ent) return;
+              const wdGenres = extractGenresFromWikidataEntity(ent).genres;
+              const enSitelink = ent?.sitelinks?.enwiki?.title || '';
+              (qidToEntries.get(qid) || []).forEach(entry => {
+                entry.wdGenres = wdGenres;
+                if (enSitelink) entry.enTitle = enSitelink;
+              });
+            });
+          } catch (e) {}
+        }
+
+        // 3. Для фильмов, у которых в ru.wikipedia не оказалось постера — пакетно подгружаем постер из en.wikipedia (pilicense=any)
+        const enTitlesToFetch = needEnPoster.map(e => e.enTitle).filter(Boolean);
+        if (enTitlesToFetch.length) {
+          const enPosters = await batchFetchWikiPostersByTitles('en', enTitlesToFetch);
+          needEnPoster.forEach(entry => {
+            if (!entry.posterUrl && entry.enTitle && enPosters.has(entry.enTitle)) {
+              entry.posterUrl = enPosters.get(entry.enTitle);
+            }
+          });
+        }
+
+        // Сохраняем результаты пакетной загрузки и обновляем DOM
+        directItems.forEach(entry => {
+          if (!entry.resolvedRuTitle && !entry.posterUrl && !(entry.catGenres && entry.catGenres.length)) return;
+          const item = entry.item;
+          const finalGenres = mergeCleanGenres([
+            entry.catGenres || [],
+            entry.wdGenres || [],
+            Array.isArray(item.genres) ? item.genres : []
+          ], item);
+
+          if (entry.posterUrl) {
+            state.posterCache[item.id] = entry.posterUrl;
+            cacheDirty = true;
+          } else if (state.posterCache[item.id] === undefined) {
+            state.posterCache[item.id] = '';
+            cacheDirty = true;
+          }
+
+          if (finalGenres.length) {
+            state.genreCache[item.id] = finalGenres;
+            cacheDirty = true;
+          }
+
+          state.wikiMetaCache[item.id] = {
+            ...(state.wikiMetaCache[item.id] || {}),
+            ruTitle: entry.resolvedRuTitle || entry.ruTitle,
+            enTitle: entry.enTitle || '',
+            qid: entry.qid || null,
+            posterTried: true,
+            fetchedAt: now
+          };
+          cacheDirty = true;
+
+          applyWikiUpdatesToDom(item.id, entry.posterUrl || state.posterCache[item.id], finalGenres);
+        });
+
+        // 4. Элементы без известного названия статьи (напр. добавленные вручную) — загружаем индивидуально
+        for (const sEntry of searchItems.slice(0, 6)) {
+          await hydrateWikiMetadataForItem(sEntry.item, { force, deep: false, skipLock: true });
+        }
+      } catch (e) {
+        console.warn('Wiki batch hydration warning:', e);
+      } finally {
+        queue.forEach(item => hydratingWikiIds.delete(item.id));
+        if (cacheDirty) {
+          writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+          writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
+          writeLS(STORAGE_KEYS.WIKI_META_CACHE, state.wikiMetaCache);
+        }
+      }
+    }
+
+    async function hydrateWikiMetadataForItem(item, { force = false, deep = true, skipLock = false } = {}) {
+      if (!item || !item.id || item.id === 'preview') return null;
+      if (!skipLock && hydratingWikiIds.has(item.id)) return null;
+      const prevMeta = state.wikiMetaCache[item.id] || {};
+      const ttl = 14 * 24 * 3600 * 1000;
+      if (!force && prevMeta.fetchedAt && (Date.now() - prevMeta.fetchedAt) < ttl && (!deep || prevMeta.deepFetched)) {
+        return { posterUrl: state.posterCache[item.id] || '', genres: state.genreCache[item.id] || [] };
+      }
+
+      if (!skipLock) hydratingWikiIds.add(item.id);
+      try {
+        const known = BUILTIN_WIKI_MAP[item.id];
+        let ruTitle = item.wikiPageTitle || prevMeta.ruTitle || known?.ru || '';
+        let enTitle = item.enWikiTitle || prevMeta.enTitle || known?.en || '';
+        let qid = item.qid || prevMeta.qid || null;
+        let posterUrl = (!force && isValidWikiPosterUrl(state.posterCache[item.id])) ? state.posterCache[item.id] : '';
+        let catGenres = [];
+        let infoboxGenres = [];
+        let wdGenres = [];
+
+        // 1. Если нет точного названия статьи в ru.wikipedia — ищем
+        if (!ruTitle) {
+          const isAnim = isCartoonItem(item);
+          const queries = [
+            isAnim ? `${item.title} ${item.year || ''} мультфильм` : '',
+            `${item.title} ${item.year || ''} ${item.type === 'series' ? 'сериал' : 'фильм'}`.trim(),
+            item.title,
+            item.originalTitle
+          ].filter(Boolean);
+
+          for (const q of queries) {
+            const url = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=4&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&clshow=!hidden&cllimit=500&format=json&origin=*`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
             const data = await res.json();
             const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-            const hit = pages.find(p => p.thumbnail && p.thumbnail.source);
+            pages.sort((a, b) => (a.index || 999) - (b.index || 999));
+            const hit = pages.find(p => p && !p.missing && !/\((?:значения|франшиза|медиафраншиза|игра|саундтрек)/i.test(p.title || ''));
             if (hit) {
-              state.posterCache[item.id] = hit.thumbnail.source;
-              writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
-              return hit.thumbnail.source;
+              ruTitle = hit.title;
+              if (isValidWikiPosterUrl(hit.thumbnail?.source)) posterUrl = hit.thumbnail.source;
+              catGenres = extractGenresFromWikiCategories(hit.categories);
+              qid = hit.pageprops?.wikibase_item || qid;
+              break;
+            }
+          }
+        } else {
+          // Получаем pageimages (pilicense=any) + категории + wikibase_item для точной статьи
+          const url = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(ruTitle)}&redirects=1&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&clshow=!hidden&cllimit=500&format=json&origin=*`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const page = Object.values(data?.query?.pages || {}).find(p => p && !p.missing);
+            if (page) {
+              ruTitle = page.title;
+              if (!posterUrl && isValidWikiPosterUrl(page.thumbnail?.source)) posterUrl = page.thumbnail.source;
+              catGenres = extractGenresFromWikiCategories(page.categories);
+              qid = page.pageprops?.wikibase_item || qid;
             }
           }
         }
-      } catch (e) {} finally { hydratingPosters.delete(item.id); }
-      return null;
+
+        // 2. Глубокий разбор карточки (infobox) ru.wikipedia: точные жанры из поля «Жанр» и файл постера
+        if (deep && ruTitle) {
+          try {
+            const parseRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(ruTitle)}&section=0&prop=wikitext&format=json&origin=*`);
+            if (parseRes.ok) {
+              const pData = await parseRes.json();
+              const wt = pData?.parse?.wikitext?.['*'] || '';
+              const parsed = extractGenresAndPosterFromWikitext(wt);
+              infoboxGenres = parsed.genres;
+              if (!posterUrl && parsed.posterFile) {
+                posterUrl = await fetchWikiImageFileUrl('ru', parsed.posterFile);
+              }
+            }
+          } catch (e) {}
+        }
+
+        // 3. Wikidata: жанры P136 + точная ссылка на en.wikipedia.org
+        if (qid) {
+          try {
+            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}&props=claims|sitelinks&format=json&origin=*`);
+            if (wdRes.ok) {
+              const ent = (await wdRes.json())?.entities?.[qid];
+              if (ent) {
+                const extracted = extractGenresFromWikidataEntity(ent);
+                wdGenres = extracted.genres;
+                if (ent?.sitelinks?.enwiki?.title) enTitle = ent.sitelinks.enwiki.title;
+              }
+            }
+          } catch (e) {}
+        }
+
+        // 4. Если постер не нашёлся в ru.wikipedia — берём из en.wikipedia (pilicense=any)
+        if (!posterUrl) {
+          const enQueryTarget = enTitle || item.originalTitle || '';
+          if (enTitle) {
+            const enMap = await batchFetchWikiPostersByTitles('en', [enTitle]);
+            if (enMap.has(enTitle)) posterUrl = enMap.get(enTitle);
+          }
+          if (!posterUrl && enQueryTarget) {
+            try {
+              const enRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(enQueryTarget + (item.type === 'series' ? ' TV series' : ' film'))}&gsrlimit=3&prop=pageimages&pilicense=any&piprop=thumbnail&pithumbsize=500&format=json&origin=*`);
+              if (enRes.ok) {
+                const enData = await enRes.json();
+                const pages = enData?.query?.pages ? Object.values(enData.query.pages) : [];
+                pages.sort((a, b) => (a.index || 999) - (b.index || 999));
+                const hit = pages.find(p => isValidWikiPosterUrl(p.thumbnail?.source));
+                if (hit) {
+                  posterUrl = hit.thumbnail.source;
+                  if (!enTitle) enTitle = hit.title;
+                }
+              }
+            } catch (e) {}
+          }
+        }
+
+        const finalGenres = mergeCleanGenres([
+          infoboxGenres,
+          catGenres,
+          wdGenres,
+          Array.isArray(item.genres) ? item.genres : []
+        ], item);
+
+        state.posterCache[item.id] = posterUrl || '';
+        if (finalGenres.length) state.genreCache[item.id] = finalGenres;
+        state.wikiMetaCache[item.id] = {
+          ruTitle,
+          enTitle,
+          qid,
+          posterTried: true,
+          deepFetched: Boolean(deep || prevMeta.deepFetched),
+          fetchedAt: Date.now()
+        };
+
+        writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+        writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
+        writeLS(STORAGE_KEYS.WIKI_META_CACHE, state.wikiMetaCache);
+
+        applyWikiUpdatesToDom(item.id, posterUrl, finalGenres);
+        return { posterUrl, genres: finalGenres };
+      } catch (e) {
+        return null;
+      } finally {
+        if (!skipLock) hydratingWikiIds.delete(item.id);
+      }
+    }
+
+    async function refreshItemFromWikipedia(titleId) {
+      const item = getTitleById(titleId);
+      if (!item) return;
+      showToast('Обновляем обложку и жанры с Wikipedia...');
+      const res = await hydrateWikiMetadataForItem(item, { force: true, deep: true });
+      if (res && (res.posterUrl || (res.genres && res.genres.length))) {
+        showToast(`Загружено с Wikipedia${res.genres?.length ? ': ' + res.genres.slice(0, 3).join(', ') : ''}`);
+      } else {
+        showToast('Не удалось найти данные на Wikipedia для этого тайтла');
+      }
+      renderApp();
+    }
+
+    async function hydrateWikiPoster(item) {
+      const res = await hydrateWikiMetadataForItem(item, { force: false, deep: false });
+      return res?.posterUrl || null;
     }
 
     async function handlePosterError(imgEl) {
@@ -2602,7 +3232,7 @@
       if (item && !imgEl.dataset.wikiTried) {
         imgEl.dataset.wikiTried = '1';
         const wikiSrc = await hydrateWikiPoster(item);
-        if (wikiSrc) { imgEl.src = wikiSrc; return; }
+        if (wikiSrc && wikiSrc !== imgEl.src) { imgEl.src = wikiSrc; return; }
       }
       imgEl.style.display = 'none';
       const fallback = imgEl.nextElementSibling;
@@ -2617,11 +3247,13 @@
       const firstSrc = srcs[0] || '';
       const fallbacksAttr = escapeHtml(srcs.join('||'));
       return `
-        ${firstSrc ? `<img src="${escapeHtml(firstSrc)}" referrerpolicy="no-referrer" alt="${escapeHtml(item.title)}" data-title-id="${escapeHtml(item.id)}" data-fallbacks="${fallbacksAttr}" data-idx="0" onerror="window.handlePosterError && window.handlePosterError(this)" />` : ''}
-        <div class="poster-fallback" style="background:${grad}; ${firstSrc ? 'display:none;' : 'display:flex;'}">
-          <div class="poster-fallback-type">${getItemMediaLabel(item)}</div>
-          <div class="poster-fallback-title">${escapeHtml(item.title)}</div>
-          <div class="poster-fallback-year">${escapeHtml(item.year || '')}</div>
+        <div data-poster-box="${escapeHtml(item.id)}" data-poster-alt="${escapeHtml(item.title)}" style="width:100%;height:100%;position:relative;">
+          ${firstSrc ? `<img src="${escapeHtml(firstSrc)}" referrerpolicy="no-referrer" alt="${escapeHtml(item.title)}" data-title-id="${escapeHtml(item.id)}" data-fallbacks="${fallbacksAttr}" data-idx="0" onerror="window.handlePosterError && window.handlePosterError(this)" />` : ''}
+          <div class="poster-fallback" style="background:${grad}; ${firstSrc ? 'display:none;' : 'display:flex;'}">
+            <div class="poster-fallback-type">${getItemMediaLabel(item)}</div>
+            <div class="poster-fallback-title">${escapeHtml(item.title)}</div>
+            <div class="poster-fallback-year">${escapeHtml(item.year || '')}</div>
+          </div>
         </div>
       `;
     }
@@ -2648,7 +3280,7 @@
     function isCartoonItem(item) {
       if (!item) return false;
       if (item.type === 'cartoon') return true;
-      const genres = Array.isArray(item.genres) ? item.genres : (Array.isArray(item.meta?.genres) ? item.meta.genres : []);
+      const genres = getGenresForTitle(item);
       return genres.some(g => /мультфильм|мультсериал|анимац|аниме/i.test(String(g || '')));
     }
 
@@ -2691,7 +3323,7 @@
       return {
         kpId: item.kpId || null, title: item.title, originalTitle: item.originalTitle || '', type: item.type || 'movie',
         year: item.year || '', kpRating: item.kpRating || 0, country: item.country || '', duration: item.duration || '',
-        genres: item.genres || [], isEnglish: Boolean(item.isEnglish), colors: item.colors || ['#102542', '#3b82f6', '#14b8a6'],
+        genres: getGenresForTitle(item), isEnglish: Boolean(item.isEnglish), colors: item.colors || ['#102542', '#3b82f6', '#14b8a6'],
         plot: item.plot || '', cast: item.cast || [], dubCast: getDubCastForTitle(item), crew: item.crew || []
       };
     }
@@ -3196,15 +3828,17 @@
                 const isSeries = p31Ids.some(id => WIKIDATA_SERIES_P31.has(id)) || /\((?:сериал|мультсериал|телесериал)/i.test(ruWikiTitle);
                 const isCartoon = p31Ids.some(id => WIKIDATA_ANIM_P31.has(id)) || /мультфильм|мультсериал/i.test(ruWikiTitle);
                 const isAnime = p31Ids.some(id => WIKIDATA_ANIME_P31.has(id)) || /аниме/i.test(ruWikiTitle);
-                const genres = [];
-                if (isAnime) genres.push('Аниме');
-                if (isCartoon) genres.push('Мультфильм');
-                if (!genres.length) genres.push(isSeries ? 'Сериал' : 'Фильм');
+                const enWikiTitle = ent?.sitelinks?.enwiki?.title || '';
+                const wdGenres = extractGenresFromWikidataEntity(ent).genres;
+                const baseGenres = [];
+                if (isAnime) baseGenres.push('Аниме');
+                if (isCartoon) baseGenres.push('Мультфильм');
+                const genres = mergeCleanGenres([baseGenres, wdGenres], { type: isSeries ? 'series' : isCartoon ? 'cartoon' : 'movie' });
 
                 const id = kpId ? `kp-${kpId}` : `wd-${qid}`;
                 if (id === item.id || discovered.some(d => d.id === id)) continue;
 
-                candidates.push(normalizeRelatedEntry({
+                const normEntry = normalizeRelatedEntry({
                   id,
                   kpId,
                   qid,
@@ -3216,14 +3850,19 @@
                   genres,
                   isEnglish: Boolean(item.isEnglish || (enLabel && enLabel !== titleClean)),
                   relationType: finalRel
-                }));
+                });
+                if (normEntry) {
+                  normEntry.enWikiTitle = enWikiTitle;
+                  candidates.push(normEntry);
+                }
               }
 
-              // Enrich discovered items with Russian Wikipedia thumbnails & plot summaries in one batch call
+              // Enrich discovered items with Russian Wikipedia posters (pilicense=any), categories & plot summaries
               const titlesToQuery = candidates.map(c => c.wikiPageTitle).filter(Boolean).slice(0, 16);
-              if (titlesToQuery.length) {
+              for (let i = 0; i < titlesToQuery.length; i += 8) {
+                const chunk = titlesToQuery.slice(i, i + 8);
                 try {
-                  const wUrl = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(titlesToQuery.join('|'))}&prop=pageimages|extracts&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+                  const wUrl = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.join('|'))}&redirects=1&prop=pageimages|extracts|categories&exintro=1&explaintext=1&exsentences=3&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&clshow=!hidden&cllimit=500&format=json&origin=*`;
                   const wRes = await fetch(wUrl);
                   if (wRes.ok) {
                     const wData = await wRes.json();
@@ -3233,13 +3872,31 @@
                     candidates.forEach(c => {
                       const wp = c.wikiPageTitle ? byTitle.get(c.wikiPageTitle.toLowerCase()) : null;
                       if (wp) {
-                        if (wp.thumbnail?.source) c.posterUrl = wp.thumbnail.source;
+                        if (isValidWikiPosterUrl(wp.thumbnail?.source)) c.posterUrl = wp.thumbnail.source;
                         if (wp.extract) c.plot = wp.extract;
+                        const catG = extractGenresFromWikiCategories(wp.categories);
+                        if (catG.length) c.genres = mergeCleanGenres([catG, c.genres], c);
                       }
                     });
                   }
                 } catch (e) {}
               }
+
+              // Fallback posters from en.wikipedia.org (pilicense=any) for related items without ruwiki poster
+              const needEnRel = candidates.filter(c => !c.posterUrl && c.enWikiTitle);
+              if (needEnRel.length) {
+                const enPosters = await batchFetchWikiPostersByTitles('en', needEnRel.map(c => c.enWikiTitle));
+                needEnRel.forEach(c => {
+                  if (enPosters.has(c.enWikiTitle)) c.posterUrl = enPosters.get(c.enWikiTitle);
+                });
+              }
+
+              candidates.forEach(c => {
+                if (c.posterUrl) state.posterCache[c.id] = c.posterUrl;
+                if (c.genres && c.genres.length) state.genreCache[c.id] = c.genres;
+              });
+              writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+              writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
 
               candidates.slice(0, 16).forEach(c => discovered.push(c));
             }
@@ -3408,7 +4065,7 @@
       const titleCompact = normalizeRuCompact(`${item.title || ''} ${item.originalTitle || ''}`);
       const hayRaw = [
         item.title, item.originalTitle, String(item.year || ''),
-        ...(item.genres || []),
+        ...getGenresForTitle(item),
         ...getCastForTitle(item).map(c => c.name),
         ...getDubCastForTitle(item).map(d => d.name),
         ...getCrewForTitle(item).map(c => c.name)
@@ -3557,7 +4214,7 @@
           hyphenQuery = `${hyphenBase} ${year || ''} (мультфильм OR фильм OR сериал OR мультсериал OR аниме)`.trim();
         }
         const buildWikiUrl = (q, limit) =>
-          `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${limit}&prop=pageimages|extracts|pageprops&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+          `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${limit}&prop=pageimages|extracts|pageprops|categories&exintro=1&explaintext=1&exsentences=3&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&clshow=!hidden&cllimit=500&format=json&origin=*`;
 
         const fetchPromises = [
           fetch(buildWikiUrl(directQuery, 14)).catch(() => null),
@@ -3610,7 +4267,7 @@
         let wdEntities = {};
         if (qids.length) {
           try {
-            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join('|')}&props=claims|labels&languages=ru|en&format=json&origin=*`);
+            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join('|')}&props=claims|labels|sitelinks&languages=ru|en&format=json&origin=*`);
             if (wdRes.ok) wdEntities = (await wdRes.json()).entities || {};
           } catch (e) {}
         }
@@ -3665,17 +4322,22 @@
           const isEn = /американск|британск|США|Великобритани|Pixar|Disney|DreamWorks|Warner Bros|Universal|Netflix|HBO/i.test(extract);
           const id = kpId ? `kp-${kpId}` : `wiki-${p.pageid}`;
 
-          const genres = [];
-          if (isAnime) genres.push('Аниме');
-          if (isCartoon) genres.push('Мультфильм');
-          if (!genres.length) genres.push(isSeries ? 'Сериал' : 'Фильм');
+          const catGenres = extractGenresFromWikiCategories(p.categories);
+          const wdGenres = ent ? extractGenresFromWikidataEntity(ent).genres : [];
+          const introGenres = normalizeWikiGenresFromText(firstSentence, false);
+          const baseFlags = [];
+          if (isAnime) baseFlags.push('Аниме');
+          if (isCartoon) baseFlags.push('Мультфильм');
+          const genres = mergeCleanGenres([baseFlags, catGenres, wdGenres, introGenres], { type: isSeries ? 'series' : isCartoon ? 'cartoon' : 'movie' });
+          const enWikiTitle = ent?.sitelinks?.enwiki?.title || '';
+          const posterUrl = isValidWikiPosterUrl(p.thumbnail?.source) ? p.thumbnail.source : '';
 
           if (!results.some(r => r.id === id) && !wikiCandidates.some(r => r.id === id)) {
             wikiCandidates.push({
-              id, kpId, qid: p.pageprops?.wikibase_item || null, title: titleClean, originalTitle: origLabel, wikiPageTitle: rawTitle,
+              id, kpId, qid: p.pageprops?.wikibase_item || null, title: titleClean, originalTitle: origLabel, wikiPageTitle: rawTitle, enWikiTitle,
               type: isSeries ? 'series' : 'movie',
               year: extractedYear, kpRating: 0, country: isEn ? 'США / Великобритания' : '', duration: isSeries ? 'Сериал' : '',
-              genres, isEnglish: isEn, posterUrl: p.thumbnail?.source || '',
+              genres, isEnglish: isEn, posterUrl,
               colors: ['#0f2942', '#2563eb', '#10b981'], plot: extract || 'Найдено в русской энциклопедии кино.', cast: [], dubCast: [], crew: []
             });
           }
@@ -3702,7 +4364,22 @@
           return (Number(a.year) || 9999) - (Number(b.year) || 9999);
         });
 
-        wikiCandidates.slice(0, 20).forEach(item => results.push(item));
+        const topWikiCandidates = wikiCandidates.slice(0, 20);
+        // Для результатов без постера на ru.wikipedia — добираем постер с en.wikipedia (pilicense=any) одним запросом
+        const missingPosterItems = topWikiCandidates.filter(c => !c.posterUrl && c.enWikiTitle);
+        if (missingPosterItems.length) {
+          const enPosterMap = await batchFetchWikiPostersByTitles('en', missingPosterItems.map(c => c.enWikiTitle));
+          missingPosterItems.forEach(c => {
+            if (enPosterMap.has(c.enWikiTitle)) c.posterUrl = enPosterMap.get(c.enWikiTitle);
+          });
+        }
+        topWikiCandidates.forEach(item => {
+          if (item.posterUrl) state.posterCache[item.id] = item.posterUrl;
+          if (item.genres && item.genres.length) state.genreCache[item.id] = item.genres;
+          results.push(item);
+        });
+        writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+        writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
       } catch (e) { console.warn('Search error:', e); }
       return results;
     }
@@ -4239,7 +4916,7 @@
           year: item.year || '',
           type: item.type || 'movie',
           kpId: item.kpId || null,
-          genres: (item.genres || []).slice(0, 3),
+          genres: getGenresForTitle(item).slice(0, 3),
           posterUrl: state.customPosters[id] || item.posterUrl || state.posterCache[id] || '',
           colors: item.colors || ['#102542', '#3b82f6', '#14b8a6']
         }
@@ -4689,7 +5366,7 @@
           </div>
           <div class="card-body">
             <div class="card-title">${escapeHtml(item.title)}</div>
-            <div class="card-meta">${escapeHtml(item.year || '')} • ${escapeHtml((item.genres || []).slice(0, 2).join(', '))}</div>
+            <div class="card-meta" data-genres-meta="${escapeHtml(item.id)}" data-year="${escapeHtml(item.year || '')}">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
           </div>
         </article>
       `;
@@ -4717,7 +5394,7 @@
 
       const passesBaseFilters = (item) => {
         if (!matchesMediaFilter(item, filterType)) return false;
-        if (state.selectedGenre !== 'Все' && !(item.genres || []).includes(state.selectedGenre)) return false;
+        if (state.selectedGenre !== 'Все' && !getGenresForTitle(item).includes(state.selectedGenre)) return false;
         if (state.selectedPersonFilter) {
           const pLow = normalizeRuLoose(state.selectedPersonFilter);
           const inCast = getCastForTitle(item).some(c => normalizeRuLoose(c.name).includes(pLow));
@@ -4852,7 +5529,7 @@
       const genresSet = new Set(['Все']);
       allItems
         .filter(i => matchesMediaFilter(i, filterType))
-        .forEach(i => (i.genres || []).forEach(g => {
+        .forEach(i => getGenresForTitle(i).forEach(g => {
           if (filterType === 'cartoon' && g === 'Мультфильм') return;
           genresSet.add(g);
         }));
@@ -5216,6 +5893,9 @@
       if (!state.staffCache[item.id] && !hydratingStaffIds.has(item.id)) {
         setTimeout(() => hydrateExtendedStaff(item), 80);
       }
+      if (!state.wikiMetaCache[item.id]?.deepFetched && !hydratingWikiIds.has(item.id)) {
+        setTimeout(() => hydrateWikiMetadataForItem(item, { force: false, deep: true }), 40);
+      }
       if (!state.relationsCache[item.id] && !hydratingRelationsIds.has(item.id)) {
         setTimeout(() => hydrateRelatedTitles(item), 120);
       }
@@ -5231,6 +5911,7 @@
         <div class="detail-back">
           <button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} Назад в каталог</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="refreshItemFromWikipedia('${escapeHtml(item.id)}')">${icon('sync', 'sf-icon-sm')} Обновить с Wikipedia</button>
             <button class="btn-secondary" onclick="state.showPosterEditor=!state.showPosterEditor; renderApp();">${icon('photo', 'sf-icon-sm')} Изменить обложку</button>
           </div>
         </div>
@@ -5264,8 +5945,8 @@
               ${item.originalTitle && item.originalTitle !== item.title ? `<div class="detail-orig">${escapeHtml(item.originalTitle)}</div>` : ''}
             </div>
 
-            <div class="chips-scroll">
-              ${(item.genres || []).map(g => `<span class="filter-chip" onclick="state.selectedGenre='${escapeHtml(g)}'; navigate('#/');">${escapeHtml(g)}</span>`).join('')}
+            <div class="chips-scroll" data-detail-genres="${escapeHtml(item.id)}">
+              ${getGenresForTitle(item).map(g => `<span class="filter-chip" onclick="state.selectedGenre='${escapeHtml(g)}'; navigate('#/');">${escapeHtml(g)}</span>`).join('')}
             </div>
 
             <div class="detail-plot">${escapeHtml(item.plot || 'Описание отсутствует.')}</div>
@@ -6210,7 +6891,7 @@
                   </div>
                   <div class="card-body">
                     <div class="card-title">${escapeHtml(item.title)}</div>
-                    <div class="card-meta">${escapeHtml(item.year || '')} • ${escapeHtml((item.genres || []).slice(0, 2).join(', '))}</div>
+                    <div class="card-meta" data-genres-meta="${escapeHtml(item.id)}" data-year="${escapeHtml(item.year || '')}">${escapeHtml(item.year || '')} • ${escapeHtml(getGenresForTitle(item).slice(0, 2).join(', '))}</div>
                     ${r.note ? `<div class="card-note-box">«${escapeHtml(r.note)}»</div>` : ''}
                   </div>
                 </article>
@@ -6453,10 +7134,10 @@
 
       const route = state.route;
       if (route.startsWith('#/title/')) appEl.innerHTML = renderDetailView(route.slice('#/title/'.length));
-      else if (route === '#/movies') appEl.innerHTML = renderCatalogView('movie');
-      else if (route === '#/series') appEl.innerHTML = renderCatalogView('series');
-      else if (route === '#/cartoons') appEl.innerHTML = renderCatalogView('cartoon');
-      else if (route === '#/ratings') appEl.innerHTML = renderRatingsView();
+      else if (route === '#/movies') { appEl.innerHTML = renderCatalogView('movie'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+      else if (route === '#/series') { appEl.innerHTML = renderCatalogView('series'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+      else if (route === '#/cartoons') { appEl.innerHTML = renderCatalogView('cartoon'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+      else if (route === '#/ratings') { appEl.innerHTML = renderRatingsView(); setTimeout(() => hydrateWikiMetadataForItems(getActiveRatedTitles().map(x => x.item)), 80); }
       else if (route === '#/users') {
         appEl.innerHTML = renderUsersView();
         if (!state.publicUsers.length && !state.usersLoading && !state.usersError) loadPublicUsers();
@@ -6471,7 +7152,7 @@
       else if (route === '#/profile') appEl.innerHTML = renderProfilePage();
       else if (route === '#/login' || route === '#/cloud') appEl.innerHTML = renderLoginPage();
       else if (route === '#/add') appEl.innerHTML = renderAddMoviePage();
-      else appEl.innerHTML = renderCatalogView('all');
+      else { appEl.innerHTML = renderCatalogView('all'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
     }
 
     window.addEventListener('hashchange', () => {
@@ -6498,6 +7179,7 @@
     applyTheme();
     renderApp();
     initFirebase();
+    setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 120);
   </script>
 </body>
 </html>
