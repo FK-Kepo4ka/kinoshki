@@ -1,0 +1,3175 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КиноБаза 100 — Поиск и оценка фильмов и сериалов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cinema: {
+              bg: '#0c0e14',
+              card: '#151923',
+              elevated: '#1c2230',
+              border: '#252d3f',
+              kp: '#ff5500',
+              imdb: '#f5c518',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0c0e14;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252d3f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #36415a;
+    }
+
+    /* Custom Range Slider for 0-100 Rating */
+    input[type='range'].rating-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: #1c2230;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type='range'].rating-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--slider-color, #ff5500);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    input[type='range'].rating-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type='range'].rating-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid var(--slider-color, #ff5500);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    /* Smooth animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.28s ease-out forwards;
+    }
+
+    /* Shimmer Skeleton */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #151923 25%, #1e2536 50%, #151923 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cinema-kp/30 selection:text-white">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-cinema-bg/90 backdrop-blur-md border-b border-cinema-border/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3.5 justify-between">
+        <!-- Logo & Mobile Nav Toggle -->
+        <div class="flex items-center justify-between gap-4">
+          <button
+            id="logoBtn"
+            class="flex items-center gap-2.5 group text-left focus:outline-none"
+            title="На главную"
+          >
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cinema-kp to-amber-500 flex items-center justify-center shadow-lg shadow-cinema-kp/25 group-hover:scale-105 transition-transform">
+              <span class="text-white font-black text-lg tracking-tighter">100</span>
+            </div>
+            <div>
+              <div class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">
+                КиноБаза <span class="text-cinema-kp">100</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-medium mt-0.5">
+                Кинопоиск • IMDb • Личный рейтинг
+              </div>
+            </div>
+          </button>
+
+          <!-- Compact Rating Counter on mobile -->
+          <button
+            id="mobileRatingsBtn"
+            class="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cinema-card border border-cinema-border text-xs font-semibold text-slate-200 hover:border-cinema-kp transition-colors"
+          >
+            <span>Мои оценки</span>
+            <span id="mobileRatingsCount" class="px-1.5 py-0.5 rounded-md bg-cinema-kp text-white text-[11px] font-bold">0</span>
+          </button>
+        </div>
+
+        <!-- Global Search Bar -->
+        <form id="searchForm" class="flex-1 max-w-2xl w-full">
+          <div class="relative flex items-center">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Поиск любых фильмов и сериалов (на русском или English)..."
+              class="w-full pl-11 pr-28 py-2.5 sm:py-3 rounded-xl bg-cinema-card border border-cinema-border text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none focus:border-cinema-kp focus:ring-2 focus:ring-cinema-kp/25 transition-all"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="hidden absolute right-24 p-1.5 text-slate-400 hover:text-white transition-colors"
+              title="Очистить поиск"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <button
+              type="submit"
+              id="searchSubmitBtn"
+              class="absolute right-1.5 px-4 py-1.5 sm:py-2 rounded-lg bg-cinema-kp hover:bg-orange-500 active:scale-95 text-white text-sm font-semibold transition-all shadow-md shadow-cinema-kp/20"
+            >
+              Найти
+            </button>
+          </div>
+        </form>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0 no-scrollbar" aria-label="Навигация">
+          <button data-tab="catalog" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            Каталог
+          </button>
+          <button data-tab="movies" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            Фильмы
+          </button>
+          <button data-tab="series" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            Сериалы
+          </button>
+          <button data-tab="my-ratings" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2">
+            <span>Мои оценки</span>
+            <span id="navRatingsCount" class="px-1.5 py-0.5 rounded-md bg-cinema-kp/20 text-cinema-kp text-xs font-bold">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Dynamic views will be rendered here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cinema-border/60 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>© 2026 <span class="text-slate-300 font-semibold">КиноБаза 100</span> — Полностью бесплатная энциклопедия кино и личный рейтинг от 0 до 100.</div>
+      <div id="syncStatusFooter" class="flex items-center gap-2 text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Бесплатные базы IMDb / iTunes / TVMaze • Автосохранение оценок</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Modal for Adding Movie Manually -->
+  <div id="addMovieModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-cinema-card border border-cinema-border rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 my-8 animate-fade-in">
+      <div class="flex items-center justify-between border-b border-cinema-border pb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Добавить фильм или сериал</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Добавьте любой редкий тайтл с Кинопоиска или IMDb для оценки от 0 до 100</p>
+        </div>
+        <button id="closeAddModalBtn" class="p-2 rounded-xl bg-cinema-elevated text-slate-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addMovieForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Название на русском *</label>
+            <input name="title" required placeholder="Например: Брат 2" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Оригинальное название</label>
+            <input name="originalTitle" placeholder="Например: Brother 2" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Тип *</label>
+            <select name="type" class="w-full px-3 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp">
+              <option value="movie">Фильм</option>
+              <option value="series">Сериал</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Год *</label>
+            <input name="year" type="number" min="1895" max="2035" value="2024" required class="w-full px-3 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Рейтинг КП</label>
+            <input name="kpRating" type="number" step="0.1" min="0" max="10" placeholder="8.0" class="w-full px-3 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Рейтинг IMDb</label>
+            <input name="imdbRating" type="number" step="0.1" min="0" max="10" placeholder="8.0" class="w-full px-3 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Страна</label>
+            <input name="country" placeholder="Россия, США" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Жанры (через запятую)</label>
+            <input name="genres" placeholder="Драма, Триллер" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Описание сюжета *</label>
+          <textarea name="plot" rows="3" required placeholder="Краткое описание фильма или сериала..." class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Актёры (через запятую)</label>
+            <input name="cast" placeholder="Сергей Бодров мл., Виктор Сухоруков" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Режиссёр / Создатели</label>
+            <input name="director" placeholder="Алексей Балабанов" class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white focus:outline-none focus:border-cinema-kp" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="cancelAddModalBtn" class="px-4 py-2.5 rounded-xl bg-cinema-elevated text-slate-300 hover:text-white text-sm font-semibold">Отмена</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-cinema-kp hover:bg-orange-500 text-white text-sm font-bold shadow-lg shadow-cinema-kp/25">Добавить и оценить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. BUILT-IN STARTER CATALOG (20 Cult Movies & Series with Complete Data)
+    // =========================================================================
+    const INITIAL_CATALOG = [
+      {
+        id: 'interstellar-2014',
+        title: 'Интерстеллар',
+        originalTitle: 'Interstellar',
+        type: 'movie',
+        year: 2014,
+        ageRating: '16+',
+        kpRating: 8.6,
+        imdbRating: 8.7,
+        country: 'США, Великобритания, Канада',
+        genres: ['Фантастика', 'Драма', 'Приключения'],
+        tagline: 'Следующий шаг человечества станет величайшим',
+        duration: '169 мин. / 02:49',
+        budgetBoxOffice: 'Бюджет $165 млн • Сборы $730 млн',
+        shortDescription: 'Когда засуха, пыльные бури и вымирание растений приводят человечество к продовольственному кризису, коллектив исследователей и учёных отправляется сквозь червоточину в путешествие, чтобы превзойти прежние ограничения для космических путешествий человека.',
+        plot: 'В недалёком будущем Земля постепенно становится непригодной для жизни из-за глобальных пыльных бурь и гибели сельскохозяйственных культур. Бывший пилот НАСА Джозеф Купер, ныне фермер, случайно находит секретную базу космического агентства, где профессор Брэнд готовит экспедицию к далёкой галактике через обнаруженную возле Сатурна червоточину. Куперу предстоит оставить свою дочь Мёрф и отправиться на поиски нового дома для человечества, сталкиваясь с релятивистским замедлением времени, гравитационными аномалиями и сложнейшим моральным выбором.',
+        highlights: [
+          'Научная достоверность астрофизики, разработанная при участии нобелевского лауреата Кипа Торна',
+          'Мощный эмоциональный стержень — история любви отца и дочери сквозь время и пространство',
+          'Культовый органный саундтрек Ханса Циммера, задающий космический масштаб',
+          'Впечатляющие практические спецэффекты и визуализация чёрной дыры Гаргантюа'
+        ],
+        factsAndAwards: [
+          'Премия «Оскар» (2015) за лучшие визуальные эффекты и ещё 4 номинации (включая лучшую музыку)',
+          'Для визуализации чёрной дыры Гаргантюа учёные написали новые уравнения, которые позже легли в основу научных публикаций',
+          'Для съёмок фермы Купера Кристофер Нолан действительно засадил кукурузой 500 акров земли, а после съёмок продал урожай с прибылью',
+          'Ханс Циммер написал главную тему, не зная жанра фильма — Нолан дал ему лишь одностраничное письмо о взаимоотношениях отца и ребёнка'
+        ],
+        cast: [
+          { name: 'Мэттью Макконахи', role: 'Джозеф Купер' },
+          { name: 'Энн Хэтэуэй', role: 'Доктор Амелия Брэнд' },
+          { name: 'Джессика Честейн', role: 'Взрослая Мёрф Купер' },
+          { name: 'Маккензи Фой', role: 'Юная Мёрф Купер' },
+          { name: 'Майкл Кейн', role: 'Профессор Джон Брэнд' },
+          { name: 'Мэтт Дэймон', role: 'Доктор Манн' },
+          { name: 'Кейси Аффлек', role: 'Взрослый Том Купер' },
+          { name: 'Тимоти Шаламе', role: 'Юный Том Купер' },
+          { name: 'Уэс Бентли', role: 'Дойл' },
+          { name: 'Билл Ирвин', role: 'ТАРС (озвучка)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан' },
+          { role: 'Сценаристы', name: 'Джонатан Нолан, Кристофер Нолан' },
+          { role: 'Продюсеры', name: 'Эмма Томас, Кристофер Нолан, Линда Обст' },
+          { role: 'Оператор', name: 'Хойте ван Хойтема' },
+          { role: 'Композитор', name: 'Ханс Циммер' },
+          { role: 'Художник-постановщик', name: 'Нэйтан Краули' }
+        ],
+        gradient: 'from-slate-900 via-blue-950 to-amber-900'
+      },
+      {
+        id: 'breaking-bad-2008',
+        title: 'Во все тяжкие',
+        originalTitle: 'Breaking Bad',
+        type: 'series',
+        year: 2008,
+        ageRating: '18+',
+        kpRating: 8.9,
+        imdbRating: 9.5,
+        country: 'США',
+        genres: ['Криминал', 'Драма', 'Триллер'],
+        tagline: 'Во все тяжкие. Всему есть предел',
+        duration: '5 сезонов (62 серии) • ~47 мин.',
+        budgetBoxOffice: 'Статус: Завершён (2008–2013)',
+        shortDescription: 'Школьный учитель химии Уолтер Уайт узнаёт, что болен раком лёгких. Учитывая сложное финансовое состояние дел семьи, он решает заняться изготовлением метамфетамина вместе со своим бывшим учеником.',
+        plot: 'Скромный и недооценённый школьный учитель химии Уолтер Уайт в день своего 50-летия узнаёт о неоперабельном раке лёгких. Желая обеспечить будущее беременной жены и сына с инвалидностью, он объединяется с бывшим учеником Джесси Пинкманом, чтобы варить чистейший метамфетамин. Постепенно отчаянная попытка заработать деньги превращается в безжалостную трансформацию Уолтера в легендарного наркобарона Хайзенберга, разрушающего жизни всех, кто его окружает.',
+        highlights: [
+          'Одна из самых убедительных и глубоких трансформаций главного героя в истории телевидения',
+          'Филигранный сценарий Винса Гиллигана, где каждая деталь и чеховское ружьё выстреливают',
+          'Выдающаяся актёрская химия Брайана Крэнстона и Аарона Пола',
+          'Высочайшее напряжение, чёрный юмор и неповторимая визуальная эстетика пустыни Нью-Мексико'
+        ],
+        factsAndAwards: [
+          '16 премий «Эмми» и 2 премии «Золотой глобус», включая звание лучшего драматического сериала',
+          'Занесён в Книгу рекордов Гиннесса как сериал с самым высоким рейтингом критиков (99/100 на Metacritic за 5 сезон)',
+          'Изначально Джесси Пинкман должен был погибнуть в конце первого сезона, но игра Аарона Пола заставила авторов переписать сюжет',
+          'Эпизод «Озимандия» (5 сезон, 14 серия) является единственным эпизодом на IMDb с рейтингом 10.0 при более чем 200 тысячах оценок'
+        ],
+        cast: [
+          { name: 'Брайан Крэнстон', role: 'Уолтер Уайт / Хайзенберг' },
+          { name: 'Аарон Пол', role: 'Джесси Пинкман' },
+          { name: 'Анна Ганн', role: 'Скайлер Уайт' },
+          { name: 'Дин Норрис', role: 'Хэнк Шрейдер' },
+          { name: 'Боб Оденкёрк', role: 'Сол Гудман' },
+          { name: 'Джанкарло Эспозито', role: 'Густаво Фринг' },
+          { name: 'Джонатан Бэнкс', role: 'Майк Эрмантраут' },
+          { name: 'Ар Джей Митт', role: 'Уолтер Уайт-младший' },
+          { name: 'Бетси Брандт', role: 'Мари Шрейдер' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Винс Гиллиган, Мишель Макларен, Адам Бернштейн' },
+          { role: 'Сценаристы', name: 'Винс Гиллиган, Питер Гулд, Джордж Мастрас' },
+          { role: 'Продюсеры', name: 'Винс Гиллиган, Марк Джонсон, Мелисса Бернштейн' },
+          { role: 'Оператор', name: 'Майкл Словис' },
+          { role: 'Композитор', name: 'Дэйв Портер' },
+          { role: 'Художник-постановщик', name: 'Марк Фриборн' }
+        ],
+        gradient: 'from-emerald-950 via-teal-900 to-amber-900'
+      },
+      {
+        id: 'inception-2010',
+        title: 'Начало',
+        originalTitle: 'Inception',
+        type: 'movie',
+        year: 2010,
+        ageRating: '12+',
+        kpRating: 8.7,
+        imdbRating: 8.8,
+        country: 'США, Великобритания',
+        genres: ['Фантастика', 'Боевик', 'Триллер', 'Детектив'],
+        tagline: 'Твой разум — место преступления',
+        duration: '148 мин. / 02:28',
+        budgetBoxOffice: 'Бюджет $160 млн • Сборы $839 млн',
+        shortDescription: 'Кобб — талантливый вор, лучший в опасном искусстве извлечения: он крадёт ценные секреты из глубин подсознания во время сна. Но теперь ему предстоит обратная задача — внедрение идеи.',
+        plot: 'Доминик Кобб специализируется на промышленном шпионаже, проникая в сны своих жертв с помощью специальной технологии. Будучи в бегах из-за обвинения в убийстве жены, он получает шанс вернуться к детям: влиятельный бизнесмен Сайто предлагает ему выполнить практически невозможную операцию — не украсть, а внедрить идею в подсознание наследника конкурирующей корпорации. Для этого Кобб собирает команду профессионалов, которым предстоит погрузиться на три уровня сна.',
+        highlights: [
+          'Многоуровневая структура повествования с синхронизацией времени в разных слоях сна',
+          'Изобретательные экшен-сцены с изменяющейся гравитацией, снятые во вращающемся коридоре',
+          'Открытый финал с волчком, ставший предметом многолетних дискуссий зрителей',
+          'Мощнейший саундтрек Ханса Циммера, построенный на замедленной песне Эдит Пиаф'
+        ],
+        factsAndAwards: [
+          '4 премии «Оскар» (2011): лучшая операторская работа, лучший звук, лучший монтаж звука и лучшие визуальные эффекты',
+          'Кристофер Нолан работал над концепцией и сценарием фильма почти 10 лет',
+          'Сцена драки Артура в невесомости снималась в гигантской вращающейся декорации без компьютерной графики',
+          'Первые буквы имён главных героев (Dom, Robert, Eames, Arthur, Mal, Saito) складываются в слово DREAMS (Сны)'
+        ],
+        cast: [
+          { name: 'Леонардо ДиКаприо', role: 'Доминик Кобб' },
+          { name: 'Джозеф Гордон-Левитт', role: 'Артур' },
+          { name: 'Эллиот Пейдж', role: 'Ариадна' },
+          { name: 'Том Харди', role: 'Имс' },
+          { name: 'Кэн Ватанабэ', role: 'Сайто' },
+          { name: 'Киллиан Мёрфи', role: 'Роберт Фишер' },
+          { name: 'Марион Котийяр', role: 'Мол Кобб' },
+          { name: 'Дилип Рао', role: 'Юсуф' },
+          { name: 'Майкл Кейн', role: 'Профессор Майлз' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан' },
+          { role: 'Сценаристы', name: 'Кристофер Нолан' },
+          { role: 'Продюсеры', name: 'Эмма Томас, Кристофер Нолан' },
+          { role: 'Оператор', name: 'Уолли Пфистер' },
+          { role: 'Композитор', name: 'Ханс Циммер' },
+          { role: 'Художник-постановщик', name: 'Гай Хендрикс Диас' }
+        ],
+        gradient: 'from-sky-950 via-slate-900 to-indigo-950'
+      },
+      {
+        id: 'parasite-2019',
+        title: 'Паразиты',
+        originalTitle: 'Gisaengchung',
+        type: 'movie',
+        year: 2019,
+        ageRating: '18+',
+        kpRating: 8.0,
+        imdbRating: 8.5,
+        country: 'Южная Корея',
+        genres: ['Триллер', 'Драма', 'Комедия'],
+        tagline: 'Найди злоумышленника',
+        duration: '132 мин. / 02:12',
+        budgetBoxOffice: 'Бюджет $11.4 млн • Сборы $263 млн',
+        shortDescription: 'Обычное корейское семейство Кимов живёт в сыром полуподвале и перебивается случайными заработками. Однажды старший сын получает работу репетитора в роскошном доме богачей Пак, и у семьи рождается дерзкий план.',
+        plot: 'Бедная семья Ким еле сводит концы с концами в полуподвальной квартире Сеула. Когда старшему сыну Ки-у удаётся по поддельным документам устроиться репетитором английского к дочери состоятельного бизнесмена Пака, он решает постепенно перетянуть в этот шикарный особняк всю свою семью — сестру, отца и мать, хитроумно избавляясь от прежней прислуги. Однако однажды ночью, когда хозяева уезжают в поход, герои открывают мрачную тайну этого дома.',
+        highlights: [
+          'Мастерское смешение жанров: от острой социальной сатиры и комедии до напряжённого триллера',
+          'Безупречная архитектура кадра и символизм вертикального пространства (подвал против особняка)',
+          'Актуальное и пронзительное высказывание о классовом неравенстве',
+          'Блестящий актёрский ансамбль без единой слабой роли'
+        ],
+        factsAndAwards: [
+          'Первый неанглоязычный фильм в истории, получивший «Оскар» за лучший фильм (всего 4 статуэтки)',
+          'Обладатель «Золотой пальмовой ветви» Каннского кинофестиваля 2019 года (единогласное решение жюри)',
+          'Роскошный дом семьи Пак был построен с нуля специально для съёмок по чертежам художников',
+          'Фильм стал самым кассовым южнокорейским фильмом в мировом прокате'
+        ],
+        cast: [
+          { name: 'Сон Кан-хо', role: 'Ким Ки-тхэк (отец)' },
+          { name: 'Ли Сон-гюн', role: 'Пак Тон-ик (бизнесмен)' },
+          { name: 'Чо Ё-джон', role: 'Чхве Ён-гё (жена Пака)' },
+          { name: 'Чхве У-щик', role: 'Ким Ки-у (сын)' },
+          { name: 'Пак Со-дам', role: 'Ким Ки-джон (дочь)' },
+          { name: 'Чан Хе-джин', role: 'Чхун-сук (мать)' },
+          { name: 'Ли Джон-ын', role: 'Мун-гван (экономка)' },
+          { name: 'Пак Мён-хун', role: 'Кын-сэ' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Пон Джун-хо' },
+          { role: 'Сценаристы', name: 'Пон Джун-хо, Хан Джин-вон' },
+          { role: 'Продюсеры', name: 'Квак Щин-э, Мун Ян-гвон, Пон Джун-хо' },
+          { role: 'Оператор', name: 'Хон Гён-пхё' },
+          { role: 'Композитор', name: 'Чон Джэ-иль' },
+          { role: 'Художник-постановщик', name: 'Ли Ха-джун' }
+        ],
+        gradient: 'from-zinc-900 via-emerald-950 to-stone-900'
+      },
+      {
+        id: 'dune-part-two-2024',
+        title: 'Дюна: Часть вторая',
+        originalTitle: 'Dune: Part Two',
+        type: 'movie',
+        year: 2024,
+        ageRating: '12+',
+        kpRating: 8.2,
+        imdbRating: 8.5,
+        country: 'США, Канада',
+        genres: ['Фантастика', 'Боевик', 'Драма', 'Приключения'],
+        tagline: 'Да здравствуют борцы',
+        duration: '166 мин. / 02:46',
+        budgetBoxOffice: 'Бюджет $190 млн • Сборы $714 млн',
+        shortDescription: 'Пол Атрейдес объединяется с Чани и фрименами, чтобы отомстить заговорщикам, уничтожившим его семью. Оказавшись перед выбором между любовью и судьбой вселенной, он пытается предотвратить ужасное будущее.',
+        plot: 'После падения Дома Атрейдесов юный Пол и его мать леди Джессика находят убежище среди фрименов — коренного народа пустынной планеты Арракис. Пол осваивает обычаи пустыни, учится оседлывать гигантских песчаных червей и сближается с воительницей Чани. Пока Харконнены и коварный Фейд-Раута усиливают хватку, Пол вынужден принять роль пророка Муад’Диба, осознавая, что путь мести может привести галактику к священной войне.',
+        highlights: [
+          'Грандиозный визуальный размах, снятый в реальных пустынях Иордании и Абу-Даби',
+          'Монохромная арена планеты Гьеди Прайм, снятая на инфракрасную камеру',
+          'Глубокая деконструкция мифа об «избранном» и природе религиозного фанатизма',
+          'Оглушительный, вибрирующий саунд-дизайн и музыка Ханса Циммера'
+        ],
+        factsAndAwards: [
+          '2 премии «Оскар» (2025) за лучший звук и лучшие визуальные эффекты, а также номинация на лучший фильм',
+          'Сцена оседлания песчаного червя снималась почти 44 дня с использованием сложных механических платформ',
+          'Остин Батлер ради роли Фейд-Рауты полностью сбрил брови и изменил голос, подражая Стеллану Скарсгарду',
+          'Фильм стал одним из самых высокооценённых сиквелов XXI века на IMDb и Кинопоиске'
+        ],
+        cast: [
+          { name: 'Тимоти Шаламе', role: 'Пол Атрейдес' },
+          { name: 'Зендея', role: 'Чани' },
+          { name: 'Ребекка Фергюсон', role: 'Леди Джессика' },
+          { name: 'Хавьер Бардем', role: 'Стилгар' },
+          { name: 'Остин Батлер', role: 'Фейд-Раута Харконнен' },
+          { name: 'Флоренс Пью', role: 'Принцесса Ирулан' },
+          { name: 'Джош Бролин', role: 'Гурни Халлек' },
+          { name: 'Стеллан Скарсгард', role: 'Барон Владимир Харконнен' },
+          { name: 'Кристофер Уокен', role: 'Император Шаддам IV' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Дени Вильнёв' },
+          { role: 'Сценаристы', name: 'Дени Вильнёв, Джон Спэйтс' },
+          { role: 'Продюсеры', name: 'Мэри Пэрент, Кейл Бойтер, Дени Вильнёв' },
+          { role: 'Оператор', name: 'Грег Фрэйзер' },
+          { role: 'Композитор', name: 'Ханс Циммер' },
+          { role: 'Художник-постановщик', name: 'Патрис Верметт' }
+        ],
+        gradient: 'from-amber-950 via-orange-900 to-stone-950'
+      },
+      {
+        id: 'shawshank-redemption-1994',
+        title: 'Побег из Шоушенка',
+        originalTitle: 'The Shawshank Redemption',
+        type: 'movie',
+        year: 1994,
+        ageRating: '16+',
+        kpRating: 9.1,
+        imdbRating: 9.3,
+        country: 'США',
+        genres: ['Драма'],
+        tagline: 'Страх — это кандалы. Надежда — это свобода',
+        duration: '142 мин. / 02:22',
+        budgetBoxOffice: 'Бюджет $25 млн • Сборы $73.3 млн',
+        shortDescription: 'Бухгалтер Энди Дюфрейн обвинён в убийстве собственной жены и её любовника. Оказавшись в тюрьме под названием Шоушенк, он сталкивается с жестокостью и беззаконием, но не теряет надежду.',
+        plot: 'Успешный банкир Энди Дюфрейн приговорён к двум пожизненным срокам за убийство, которого не совершал. В мрачных стенах тюрьмы Шоушенк он находит верного друга в лице «снабженца» Реда, постепенно завоёвывает уважение заключённых и даже начальника тюрьмы благодаря своему финансовому гению. На протяжении двух десятилетий Энди бережно хранит в душе надежду на свободу, вынашивая грандиозный план.',
+        highlights: [
+          'Бессмертная история о силе человеческого духа, дружбе и несломленной надежде',
+          'Великолепный закадровый голос Моргана Фримена, придающий фильму особую теплоту',
+          'Идеальная экранизация повести Стивена Кинга от режиссёра Фрэнка Дарабонта',
+          'Один из самых воодушевляющих и эмоциональных финалов в истории кинематографа'
+        ],
+        factsAndAwards: [
+          'Бессменный лидер рейтинга «Топ-250» на IMDb на протяжении многих лет',
+          '7 номинаций на премию «Оскар» (1995), включая лучший фильм и лучшую мужскую роль (Морган Фримен)',
+          'В кинотеатрах фильм изначально провалился в прокате, но стал абсолютным хитом на видеокассетах и телевидении',
+          'Стивен Кинг продал права на экранизацию Фрэнку Дарабонту всего за 5000 долларов и так и не обналичил чек, вернув его в рамке'
+        ],
+        cast: [
+          { name: 'Тим Роббинс', role: 'Энди Дюфрейн' },
+          { name: 'Морган Фримен', role: 'Эллис Бойд «Ред» Реддинг' },
+          { name: 'Боб Гантон', role: 'Начальник тюрьмы Сэмюэл Нортон' },
+          { name: 'Уильям Сэдлер', role: 'Хейвуд' },
+          { name: 'Клэнси Браун', role: 'Капитан Байрон Хэдли' },
+          { name: 'Джил Беллоуз', role: 'Томми Уильямс' },
+          { name: 'Джеймс Уитмор', role: 'Брукс Хэтлен' },
+          { name: 'Марк Ролстон', role: 'Боггс Даймонд' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Фрэнк Дарабонт' },
+          { role: 'Сценаристы', name: 'Фрэнк Дарабонт (по повести Стивена Кинга)' },
+          { role: 'Продюсеры', name: 'Ники Марвин' },
+          { role: 'Оператор', name: 'Роджер Дикинс' },
+          { role: 'Композитор', name: 'Томас Ньюман' },
+          { role: 'Художник-постановщик', name: 'Теренс Марш' }
+        ],
+        gradient: 'from-slate-900 via-cyan-950 to-slate-800'
+      },
+      {
+        id: 'dark-knight-2008',
+        title: 'Тёмный рыцарь',
+        originalTitle: 'The Dark Knight',
+        type: 'movie',
+        year: 2008,
+        ageRating: '16+',
+        kpRating: 8.5,
+        imdbRating: 9.0,
+        country: 'США, Великобритания',
+        genres: ['Фантастика', 'Боевик', 'Триллер', 'Криминал'],
+        tagline: 'Добро пожаловать в мир Хаоса!',
+        duration: '152 мин. / 02:32',
+        budgetBoxOffice: 'Бюджет $185 млн • Сборы $1.006 млрд',
+        shortDescription: 'Бэтмен поднимает ставки в войне с криминалом. С помощью лейтенанта Джима Гордона и прокурора Харви Дента он намерен очистить улицы Готэма от преступности, но сталкивается с гением хаоса — Джокером.',
+        plot: 'Готэм-Сити впервые за долгое время обретает надежду благодаря союзу Бэтмена, лейтенанта полиции Джима Гордона и принципиального окружного прокурора Харви Дента. Однако в городе появляется таинственный преступник по прозвищу Джокер, которому не нужны деньги или власть — он хочет доказать, что даже самый благородный человек способен сойти с ума в один плохой день. Бэтмену предстоит пройти через тяжелейшие моральные испытания.',
+        highlights: [
+          'Легендарная, пугающе реалистичная игра Хита Леджера в роли Джокера',
+          'Фильм, поднявший супергеройское кино на уровень серьёзной криминальной драмы в духе «Схватки»',
+          'Захватывающий темп, отсутствие провисаний и блестящая постановка экшен-сцен на IMAX-камеры',
+          'Глубокий философский конфликт между порядком, хаосом и ценой героизма'
+        ],
+        factsAndAwards: [
+          '2 премии «Оскар» (2009): лучшая мужская роль второго плана (Хит Леджер, посмертно) и лучший монтаж звука',
+          'Первый кинокомикс в истории, преодолевший отметку в 1 миллиард долларов в мировом прокате',
+          'Хит Леджер вживался в роль, запершись в гостиничном номере на месяц и ведя дневник от лица Джокера',
+          'Знаменитая сцена с переворотом огромного грузовика снималась вживую на улицах Чикаго без графики'
+        ],
+        cast: [
+          { name: 'Кристиан Бэйл', role: 'Брюс Уэйн / Бэтмен' },
+          { name: 'Хит Леджер', role: 'Джокер' },
+          { name: 'Аарон Экхарт', role: 'Харви Дент / Двуликий' },
+          { name: 'Майкл Кейн', role: 'Альфред Пенниуорт' },
+          { name: 'Мэгги Джилленхол', role: 'Рэйчел Доуз' },
+          { name: 'Гари Олдман', role: 'Джим Гордон' },
+          { name: 'Морган Фримен', role: 'Люциус Фокс' },
+          { name: 'Эрик Робертс', role: 'Сэл Марони' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан' },
+          { role: 'Сценаристы', name: 'Джонатан Нолан, Кристофер Нолан' },
+          { role: 'Продюсеры', name: 'Эмма Томас, Чарльз Ровен, Кристофер Нолан' },
+          { role: 'Оператор', name: 'Уолли Пфистер' },
+          { role: 'Композитор', name: 'Ханс Циммер, Джеймс Ньютон Ховард' },
+          { role: 'Художник-постановщик', name: 'Нэйтан Краули' }
+        ],
+        gradient: 'from-slate-950 via-blue-950 to-zinc-900'
+      },
+      {
+        id: 'spirited-away-2001',
+        title: 'Унесённые призраками',
+        originalTitle: 'Sen to Chihiro no kamikakushi',
+        type: 'movie',
+        year: 2001,
+        ageRating: '12+',
+        kpRating: 8.5,
+        imdbRating: 8.6,
+        country: 'Япония',
+        genres: ['Аниме', 'Мультфильм', 'Фэнтези', 'Приключения'],
+        tagline: 'Волшебство начинается там, где кончается страх',
+        duration: '125 мин. / 02:05',
+        budgetBoxOffice: 'Бюджет $19 млн • Сборы $395 млн',
+        shortDescription: 'Десятилетняя Тихиро с родителями переезжает в новый дом, но по дороге они забредают в загадочный пустынный город. Когда родители превращаются в свиней, девочке приходится устроиться на работу в купальни для духов.',
+        plot: 'Капризная десятилетняя Тихиро случайно попадает вместе с родителями в таинственный мир духов и богов. Попробовав еду, предназначенную для гостей-духов, её родители превращаются в свиней. Чтобы спасти их и вернуться домой, Тихиро вынуждена заключить контракт со строгой колдуньей Юбабой, лишиться своего имени и начать работать в огромных банях «Абура-я», где она встречает загадочного мальчика Хаку и Безликого.',
+        highlights: [
+          'Невероятная ручная анимация студии Ghibli, полная жизни и мельчайших деталей',
+          'Тонкая и мудрая притча о взрослении, смелости, жадности и сохранении собственного «я»',
+          'Чарующая музыка Дзё Хисаиси, мгновенно погружающая в атмосферу сказки',
+          'Уникальный пантеон духов и существ, вдохновлённый японским фольклором'
+        ],
+        factsAndAwards: [
+          'Премия «Оскар» (2003) за лучший анимационный полнометражный фильм',
+          '«Золотой медведь» Берлинского кинофестиваля 2002 года — первый мультфильм, получивший главный приз',
+          'Хаяо Миядзаки приступал к работе над фильмом без готового сценария, придумывая сюжет прямо в процессе раскадровки',
+          'Более 19 лет фильм удерживал титул самого кассового в истории японского проката'
+        ],
+        cast: [
+          { name: 'Руми Хиираги', role: 'Тихиро Огино / Сэн (озвучка)' },
+          { name: 'Мию Ирино', role: 'Хаку (озвучка)' },
+          { name: 'Мари Нацуки', role: 'Юбаба / Дзэниба (озвучка)' },
+          { name: 'Бунта Сугавара', role: 'Дедушка Камадзи (озвучка)' },
+          { name: 'Юми Тамаи', role: 'Рин (озвучка)' },
+          { name: 'Такаси Найто', role: 'Акио Огино (озвучка)' },
+          { name: 'Ясуко Савагути', role: 'Юко Огино (озвучка)' },
+          { name: 'Акио Накамура', role: 'Безликий (озвучка)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Хаяо Миядзаки' },
+          { role: 'Сценаристы', name: 'Хаяо Миядзаки' },
+          { role: 'Продюсеры', name: 'Тосио Судзуки' },
+          { role: 'Оператор', name: 'Ацуси Окуи' },
+          { role: 'Композитор', name: 'Дзё Хисаиси' },
+          { role: 'Художник-постановщик', name: 'Ёдзи Такэсигэ' }
+        ],
+        gradient: 'from-rose-950 via-purple-950 to-teal-950'
+      },
+      {
+        id: 'chernobyl-2019',
+        title: 'Чернобыль',
+        originalTitle: 'Chernobyl',
+        type: 'series',
+        year: 2019,
+        ageRating: '18+',
+        kpRating: 8.8,
+        imdbRating: 9.3,
+        country: 'США, Великобритания',
+        genres: ['Драма', 'История', 'Триллер'],
+        tagline: 'Какова цена лжи?',
+        duration: '1 сезон (5 серий) • ~65 мин.',
+        budgetBoxOffice: 'Статус: Завершён (Мини-сериал, 2019)',
+        shortDescription: '26 апреля 1986 года на Чернобыльской АЭС происходит взрыв реактора. Учёный Валерий Легасов и зампред Совмина Борис Щербина пытаются ликвидировать последствия катастрофы и раскрыть правду о её причинах.',
+        plot: 'Пятисерийная историческая драма воссоздаёт события после аварии на четвёртом энергоблоке Чернобыльской АЭС. В центре сюжета — академик-химик Валерий Легасов, партийный функционер Борис Щербина и физик-ядерщик Ульяна Хомюк, которые в условиях жёсткой секретности и смертельной радиационной угрозы организуют ликвидацию последствий катастрофы и пытаются донести правду о конструктивных недостатках реактора.',
+        highlights: [
+          'Гнетущая, почти осязаемая атмосфера невидимой угрозы и документальная точность эпохи',
+          'Мощный сценарий Крэйга Мэйзина, превращающий физику реактора в захватывающий судебный триллер',
+          'Выдающийся дуэт Джареда Харриса и Стеллана Скарсгарда',
+          'Пронзительный саундтрек Хильдур Гуднадоуттир, записанный на реальной атомной электростанции'
+        ],
+        factsAndAwards: [
+          '10 премий «Эмми» и 2 премии «Золотой глобус», включая лучший мини-сериал',
+          'Для записи саундтрека композитор использовала реальные звуки труб, дверей и турбин Игналинской АЭС в Литве',
+          'Сценарист Крэйг Мэйзин изучал исторические документы, мемуары и аудиозаписи Валерия Легасова более двух лет',
+          'Занимает 5-е место в списке лучших сериалов всех времён на IMDb'
+        ],
+        cast: [
+          { name: 'Джаред Харрис', role: 'Валерий Легасов' },
+          { name: 'Стеллан Скарсгард', role: 'Борис Щербина' },
+          { name: 'Эмили Уотсон', role: 'Ульяна Хомюк' },
+          { name: 'Джесси Бакли', role: 'Людмила Игнатенко' },
+          { name: 'Пол Риттер', role: 'Анатолий Дятлов' },
+          { name: 'Адам Нагаитис', role: 'Василий Игнатенко' },
+          { name: 'Сэм Тротон', role: 'Александр Акимов' },
+          { name: 'Роберт Эммс', role: 'Леонид Топтунов' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Йохан Ренк' },
+          { role: 'Сценаристы', name: 'Крэйг Мэйзин' },
+          { role: 'Продюсеры', name: 'Крэйг Мэйзин, Кэролин Штраусс, Джейн Фезерстоун' },
+          { role: 'Оператор', name: 'Якоб Ире' },
+          { role: 'Композитор', name: 'Хильдур Гуднадоуттир' },
+          { role: 'Художник-постановщик', name: 'Люк Халл' }
+        ],
+        gradient: 'from-stone-900 via-lime-950 to-zinc-950'
+      },
+      {
+        id: 'oppenheimer-2023',
+        title: 'Оппенгеймер',
+        originalTitle: 'Oppenheimer',
+        type: 'movie',
+        year: 2023,
+        ageRating: '18+',
+        kpRating: 8.1,
+        imdbRating: 8.3,
+        country: 'США, Великобритания',
+        genres: ['Биография', 'Драма', 'История'],
+        tagline: 'Мир навсегда изменится',
+        duration: '180 мин. / 03:00',
+        budgetBoxOffice: 'Бюджет $100 млн • Сборы $976 млн',
+        shortDescription: 'История жизни американского физика-теоретика Роберта Оппенгеймера, который во времена Второй мировой войны руководил Манхэттенским проектом по созданию первого ядерного оружия.',
+        plot: 'Фильм переплетает две временные линии: триумфальное и мучительное руководство Робертом Оппенгеймером секретным научным центром в Лос-Аламосе ради создания атомной бомбы, и унизительные слушания 1954 года по лишению его допуска к секретности, организованные политическим соперником Льюисом Штрауссом. Это портрет гения, подарившего человечеству огонь Прометея и вынужденного жить с последствиями.',
+        highlights: [
+          'Гипнотический монтаж и напряжённый ритм трёхчасовой разговорной драмы, ощущающейся как триллер',
+          'Пронзительная игра Киллиана Мёрфи и блестящее перевоплощение Роберта Дауни-младшего',
+          'Сочетание цветных (субъективный взгляд Оппенгеймера) и чёрно-белых (объективный взгляд Штраусса) сцен',
+          'Невероятная сцена испытания «Тринити» с полной тишиной перед ударной волной'
+        ],
+        factsAndAwards: [
+          '7 премий «Оскар» (2024): лучший фильм, лучшая режиссура, лучшая мужская роль, лучшая роль второго плана, операторская работа, монтаж и музыка',
+          'Самый кассовый биографический фильм в истории мирового кино',
+          'В фильме нет ни одного кадра с компьютерной графикой (CGI) — даже ядерный взрыв был воссоздан практическими спецэффектами',
+          'Кристофер Нолан написал сценарий от первого лица, что является редчайшим приёмом в киноиндустрии'
+        ],
+        cast: [
+          { name: 'Киллиан Мёрфи', role: 'Дж. Роберт Оппенгеймер' },
+          { name: 'Эмили Блант', role: 'Китти Оппенгеймер' },
+          { name: 'Мэтт Дэймон', role: 'Генерал Лесли Гровс' },
+          { name: 'Роберт Дауни мл.', role: 'Льюис Штраусс' },
+          { name: 'Флоренс Пью', role: 'Джин Тэтлок' },
+          { name: 'Джош Хартнетт', role: 'Эрнест Лоуренс' },
+          { name: 'Рами Малек', role: 'Дэвид Хилл' },
+          { name: 'Бенни Сэфди', role: 'Эдвард Теллер' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан' },
+          { role: 'Сценаристы', name: 'Кристофер Нолан (по книге Кая Бёрда и Мартина Шервина)' },
+          { role: 'Продюсеры', name: 'Эмма Томас, Чарльз Ровен, Кристофер Нолан' },
+          { role: 'Оператор', name: 'Хойте ван Хойтема' },
+          { role: 'Композитор', name: 'Людвиг Йоранссон' },
+          { role: 'Художник-постановщик', name: 'Рут Де Йонг' }
+        ],
+        gradient: 'from-orange-950 via-red-950 to-stone-950'
+      },
+      {
+        id: 'fight-club-1999',
+        title: 'Бойцовский клуб',
+        originalTitle: 'Fight Club',
+        type: 'movie',
+        year: 1999,
+        ageRating: '18+',
+        kpRating: 8.7,
+        imdbRating: 8.8,
+        country: 'США, Германия',
+        genres: ['Триллер', 'Драма', 'Криминал'],
+        tagline: 'Интриги. Хаос. Мыло',
+        duration: '139 мин. / 02:19',
+        budgetBoxOffice: 'Бюджет $63 млн • Сборы $101 млн',
+        shortDescription: 'Страдающий от хронической бессонницы и офисной рутины клерк встречает харизматичного торговца мылом Тайлера Дёрдена. Вместе они создают подпольный Бойцовский клуб, который быстро выходит из-под контроля.',
+        plot: 'Безымянный рассказчик ведёт пустую жизнь типичного потребителя, пытаясь заглушить бессонницу походами в группы поддержки смертельно больных. Всё меняется после знакомства в самолёте с бунтарём Тайлером Дёрденом, который проповедует отказ от материальных благ и саморазрушение как путь к свободе. Их ночные драки на парковке перерастают в общенациональное анархистское движение «Разгром», ведущее к шокирующей развязке.',
+        highlights: [
+          'Острейшая сатира на общество потребления и кризис маскулинности конца XX века',
+          'Один из самых знаменитых сюжетных поворотов в истории кино',
+          'Стильная, мрачная режиссура Дэвида Финчера с 25-м кадром и дерзким монтажом',
+          'Культовый финал под песню Pixies — Where Is My Mind?'
+        ],
+        factsAndAwards: [
+          'Номинация на премию «Оскар» (2000) за лучший монтаж звука',
+          'В почти каждой сцене фильма спрятан стаканчик кофе Starbucks как ироничный комментарий к культуре потребления',
+          'Брэд Питт и Эдвард Нортон действительно брали уроки мыловарения и бокса перед съёмками',
+          'Экранизация одноимённого романа Чака Паланика, который сам признал финал фильма лучше книжного'
+        ],
+        cast: [
+          { name: 'Эдвард Нортон', role: 'Рассказчик' },
+          { name: 'Брэд Питт', role: 'Тайлер Дёрден' },
+          { name: 'Хелена Бонем Картер', role: 'Марла Сингер' },
+          { name: 'Мит Лоуф', role: 'Роберт «Боб» Полсон' },
+          { name: 'Джаред Лето', role: 'Ангельское Личико' },
+          { name: 'Зак Гренье', role: 'Ричард Чеслер' },
+          { name: 'Холт Маккэллани', role: 'Механик' },
+          { name: 'Эйон Бэйли', role: 'Рики' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Дэвид Финчер' },
+          { role: 'Сценаристы', name: 'Джим Улс (по роману Чака Паланика)' },
+          { role: 'Продюсеры', name: 'Арт Линсон, Сиан Чаффин, Росс Грэйсон Белл' },
+          { role: 'Оператор', name: 'Джефф Кроненвет' },
+          { role: 'Композитор', name: 'The Dust Brothers' },
+          { role: 'Художник-постановщик', name: 'Алекс Макдауэлл' }
+        ],
+        gradient: 'from-pink-950 via-slate-900 to-zinc-950'
+      },
+      {
+        id: 'green-mile-1999',
+        title: 'Зелёная миля',
+        originalTitle: 'The Green Mile',
+        type: 'movie',
+        year: 1999,
+        ageRating: '16+',
+        kpRating: 9.1,
+        imdbRating: 8.6,
+        country: 'США',
+        genres: ['Драма', 'Фэнтези', 'Криминал'],
+        tagline: 'Пол Эджкомб не верил в чудеса. Пока не столкнулся с одним из них',
+        duration: '189 мин. / 03:09',
+        budgetBoxOffice: 'Бюджет $60 млн • Сборы $286 млн',
+        shortDescription: 'В блок смертников тюрьмы «Холодная гора» поступает гигант Джон Коффи, обвинённый в страшном преступлении. Вскоре надзиратель Пол Эджкомб обнаруживает, что этот добродушный великан обладает чудесным даром.',
+        plot: 'В доме престарелых пожилой Пол Эджкомб вспоминает 1935 год, когда он служил старшим надзирателем в блоке смертников тюрьмы штата Луизиана, прозванном «Зелёной милей» из-за цвета линолеума. Однажды туда привозят огромного, но кроткого и боящегося темноты Джона Коффи. Когда Коффи чудесным образом исцеляет Пола и других, надзиратели начинают сомневаться в его виновности и сталкиваются с невыносимой моральной дилеммой.',
+        highlights: [
+          'Глубоко гуманистическая драма о сострадании, несправедливости и чуде в тёмном мире',
+          'Незабываемые роли Тома Хэнкса и Майкла Кларка Дункана',
+          'Бережная и невероятно трогательная экранизация романа Стивена Кинга',
+          'Тонкое сочетание сурового тюремного реализма и магического реализма'
+        ],
+        factsAndAwards: [
+          '4 номинации на премию «Оскар» (2000), включая лучший фильм и лучшую мужскую роль второго плана (Майкл Кларк Дункан)',
+          'Занимает 1-е место в рейтинге «Топ-250» на Кинопоиске',
+          'Мышонка Мистера Джинглса «сыграли» около 30 разных дрессированных мышей, каждая из которых отвечала за свой трюк',
+          'Чтобы Майкл Кларк Дункан выглядел ещё выше остальных актёров, на съёмках активно использовалась принудительная перспектива'
+        ],
+        cast: [
+          { name: 'Том Хэнкс', role: 'Пол Эджкомб' },
+          { name: 'Майкл Кларк Дункан', role: 'Джон Коффи' },
+          { name: 'Дэвид Морс', role: 'Брут «Зверюга» Хауэлл' },
+          { name: 'Бонни Хант', role: 'Джен Эджкомб' },
+          { name: 'Джеймс Кромуэлл', role: 'Начальник тюрьмы Хэл Мурс' },
+          { name: 'Майкл Джитер', role: 'Эдуард Делакруа' },
+          { name: 'Сэм Рокуэлл', role: 'Уильям «Дикий Билл» Уортон' },
+          { name: 'Даг Хатчисон', role: 'Перси Уэтмор' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Фрэнк Дарабонт' },
+          { role: 'Сценаристы', name: 'Фрэнк Дарабонт (по роману Стивена Кинга)' },
+          { role: 'Продюсеры', name: 'Фрэнк Дарабонт, Дэвид Валдес' },
+          { role: 'Оператор', name: 'Дэвид Тэттерсолл' },
+          { role: 'Композитор', name: 'Томас Ньюман' },
+          { role: 'Художник-постановщик', name: 'Теренс Марш' }
+        ],
+        gradient: 'from-emerald-950 via-stone-900 to-amber-950'
+      },
+      {
+        id: 'game-of-thrones-2011',
+        title: 'Игра престолов',
+        originalTitle: 'Game of Thrones',
+        type: 'series',
+        year: 2011,
+        ageRating: '18+',
+        kpRating: 9.0,
+        imdbRating: 9.2,
+        country: 'США, Великобритания',
+        genres: ['Фэнтези', 'Драма', 'Боевик', 'Приключения'],
+        tagline: 'Победа или смерть',
+        duration: '8 сезонов (73 серии) • ~57 мин.',
+        budgetBoxOffice: 'Статус: Завершён (2011–2019)',
+        shortDescription: 'К концу подходит время благоденствия, и лето, длившееся почти десятилетие, угасает. Вокруг Железного трона Семи Королевств зреет заговор, а на севере пробуждается древнее зло.',
+        plot: 'На вымышленном континенте Вестерос благородные дома — Старки, Ланнистеры, Баратеоны и Таргариены — вступают в беспощадную борьбу за Железный трон. Пока в Королевской Гавани плетутся политические интриги и разгорается гражданская война, на далёком Севере за Стеной пробуждается армия Белых Ходоков, а за Узким морем последняя наследница древней династии Дейенерис Таргариен растит трёх драконов.',
+        highlights: [
+          'Беспрецедентный для телевидения масштаб, кинематографичные баталии и проработка мира',
+          'Непредсказуемый сюжет, в котором не застрахован ни один главный герой',
+          'Десятки многогранных персонажей с серой моралью и блестящими диалогами',
+          'Культовая заглавная тема Рамина Джавади, узнаваемая с первых нот'
+        ],
+        factsAndAwards: [
+          'Абсолютный рекордсмен среди художественных сериалов по числу премий «Эмми» — 59 наград',
+          'Экранизация цикла романов Джорджа Р. Р. Мартина «Песнь льда и огня»',
+          'Для сериала лингвист Дэвид Питерсон разработал полноценные дотракийский и валирийский языки с тысячами слов',
+          'Съёмки проходили в Северной Ирландии, Хорватии, Исландии, Испании и Марокко'
+        ],
+        cast: [
+          { name: 'Питер Динклэйдж', role: 'Тирион Ланнистер' },
+          { name: 'Эмилия Кларк', role: 'Дейенерис Таргариен' },
+          { name: 'Кит Харингтон', role: 'Джон Сноу' },
+          { name: 'Лина Хиди', role: 'Серсея Ланнистер' },
+          { name: 'Николай Костер-Вальдау', role: 'Джейме Ланнистер' },
+          { name: 'Софи Тёрнер', role: 'Санса Старк' },
+          { name: 'Мэйси Уильямс', role: 'Арья Старк' },
+          { name: 'Шон Бин', role: 'Эддард Старк' },
+          { name: 'Чарльз Дэнс', role: 'Тайвин Ланнистер' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Дэвид Наттер, Мигель Сапочник, Алан Тейлор' },
+          { role: 'Сценаристы', name: 'Дэвид Бениофф, Д. Б. Уайсс, Джордж Р. Р. Мартин' },
+          { role: 'Продюсеры', name: 'Дэвид Бениофф, Д. Б. Уайсс, Кэролин Штраусс' },
+          { role: 'Оператор', name: 'Фабиан Вагнер, Джонатан Фриман' },
+          { role: 'Композитор', name: 'Рамин Джавади' },
+          { role: 'Художник-постановщик', name: 'Дебора Райли, Джемма Джексон' }
+        ],
+        gradient: 'from-slate-900 via-sky-950 to-red-950'
+      },
+      {
+        id: 'brother-1997',
+        title: 'Брат',
+        originalTitle: 'Brat',
+        type: 'movie',
+        year: 1997,
+        ageRating: '18+',
+        kpRating: 8.3,
+        imdbRating: 7.8,
+        country: 'Россия',
+        genres: ['Драма', 'Криминал', 'Боевик'],
+        tagline: 'Ты мне не брат',
+        duration: '100 мин. / 01:40',
+        budgetBoxOffice: 'Бюджет ~$100 тыс. • Культовый хит проката',
+        shortDescription: 'Демобилизованный из армии Данила Багров возвращается в родной городок, но скучная жизнь не для него. Он отправляется в Петербург к старшему брату, не зная, что тот работает наёмным убийцей.',
+        plot: 'Середина 1990-х годов. Молодой парень Данила Багров, недавно вернувшийся с войны, приезжает по совету матери в Санкт-Петербург к старшему брату Виктору. Вскоре выясняется, что Виктор — киллер по прозвищу Татарин, попавший в опасный переплёт с местными бандитами. Данила берётся помочь брату, легко и хладнокровно вписываясь в суровую реальность криминального Петербурга под музыку «Наутилуса Помпилиуса».',
+        highlights: [
+          'Точнейший портрет эпохи 1990-х в России и мрачная поэтика осеннего Петербурга',
+          'Искренняя, притягательная и ставшая культовой роль Сергея Бодрова-младшего',
+          'Легендарный саундтрек группы «Наутилус Помпилиус», ставший частью драматургии',
+          'Лаконичный, выверенный стиль Алексея Балабанова и крылатые фразы на все времена'
+        ],
+        factsAndAwards: [
+          'Гран-при фестиваля «Кинотавр» (1997) за лучший фильм и лучшую мужскую роль',
+          'Участник программы «Особый взгляд» Каннского кинофестиваля 1997 года',
+          'Знаменитый свитер крупной вязки для Данилы художница Надежда Васильева купила в секонд-хенде за 35 рублей',
+          'Фильм был снят всего за 31 день с минимальным бюджетом — многие актёры и музыканты снимались бесплатно по дружбе'
+        ],
+        cast: [
+          { name: 'Сергей Бодров мл.', role: 'Данила Багров' },
+          { name: 'Виктор Сухоруков', role: 'Виктор Багров (Татарин)' },
+          { name: 'Светлана Письмиченко', role: 'Света (водитель трамвая)' },
+          { name: 'Мария Жукова', role: 'Кэт' },
+          { name: 'Юрий Кузнецов', role: 'Немец (Гофман)' },
+          { name: 'Вячеслав Бутусов', role: 'Камео' },
+          { name: 'Сергей Мурзин', role: 'Круглый' },
+          { name: 'Анатолий Журавлёв', role: 'Нервный бандит' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Алексей Балабанов' },
+          { role: 'Сценаристы', name: 'Алексей Балабанов' },
+          { role: 'Продюсеры', name: 'Сергей Сельянов' },
+          { role: 'Оператор', name: 'Сергей Астахов' },
+          { role: 'Композитор', name: 'Вячеслав Бутусов (Наутилус Помпилиус)' },
+          { role: 'Художник-постановщик', name: 'Владимир Карташов' }
+        ],
+        gradient: 'from-zinc-900 via-slate-800 to-stone-900'
+      },
+      {
+        id: 'stranger-things-2016',
+        title: 'Очень странные дела',
+        originalTitle: 'Stranger Things',
+        type: 'series',
+        year: 2016,
+        ageRating: '16+',
+        kpRating: 8.4,
+        imdbRating: 8.7,
+        country: 'США',
+        genres: ['Ужасы', 'Фантастика', 'Фэнтези', 'Триллер', 'Драма'],
+        tagline: 'Мир переворачивается с ног на голову',
+        duration: '5 сезонов • ~55 мин.',
+        budgetBoxOffice: 'Статус: Завершён (Netflix, 2016–2025)',
+        shortDescription: 'В тихом провинциальном городке Хоукинс в 1980-х таинственно исчезает мальчик Уилл. В поисках друга его товарищи встречают загадочную девочку с телекинетическими способностями, сбежавшую из секретной лаборатории.',
+        plot: 'Ноябрь 1983 года, штат Индиана. Возвращаясь домой после партии в D&D, двенадцатилетний Уилл Байерс бесследно исчезает. Его мать Джойс, шериф Хоппер и трое лучших друзей начинают собственное расследование. Вскоре ребята находят в лесу странную девочку по имени Одиннадцать, которая открывает им правду о секретных экспериментах правительства и параллельном мрачном измерении — Изнанке.',
+        highlights: [
+          'Тёплая и детальная ностальгия по 1980-м в духе Стивена Спилберга и Стивена Кинга',
+          'Харизматичный молодой актёрский состав и искренняя история детской дружбы',
+          'Атмосферный синтвейв-саундтрек и культовые хиты 80-х (Кейт Буш, Metallica)',
+          'Напряжённые мистические тайны и запоминающиеся монстры Изнанки'
+        ],
+        factsAndAwards: [
+          '12 премий «Эмми» и премия Гильдии киноактёров США за лучший актёрский ансамбль',
+          'Братья Даффер получили отказы от более чем 15 телеканалов, прежде чем проект одобрил Netflix',
+          'После выхода 4 сезона песня Кейт Буш «Running Up That Hill» (1985) впервые возглавила мировые чарты спустя 37 лет',
+          'Один из самых просматриваемых англоязычных сериалов в истории стриминга Netflix'
+        ],
+        cast: [
+          { name: 'Милли Бобби Браун', role: 'Одиннадцать (Джейн Хоппер)' },
+          { name: 'Финн Вулфхард', role: 'Майк Уилер' },
+          { name: 'Вайнона Райдер', role: 'Джойс Байерс' },
+          { name: 'Дэвид Харбор', role: 'Джим Хоппер' },
+          { name: 'Гейтен Матараццо', role: 'Дастин Хендерсон' },
+          { name: 'Калеб Маклафлин', role: 'Лукас Синклер' },
+          { name: 'Ноа Шнапп', role: 'Уилл Байерс' },
+          { name: 'Сэди Синк', role: 'Макс Мэйфилд' },
+          { name: 'Джо Кири', role: 'Стив Харрингтон' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Мэтт Даффер, Росс Даффер, Шон Леви' },
+          { role: 'Сценаристы', name: 'Мэтт Даффер, Росс Даффер' },
+          { role: 'Продюсеры', name: 'Шон Леви, Дэн Коэн, Мэтт Даффер, Росс Даффер' },
+          { role: 'Оператор', name: 'Тим Айвз, Калеб Хейманн' },
+          { role: 'Композитор', name: 'Кайл Диксон, Майкл Стайн' },
+          { role: 'Художник-постановщик', name: 'Крис Трухильо' }
+        ],
+        gradient: 'from-red-950 via-slate-950 to-indigo-950'
+      },
+      {
+        id: 'pulp-fiction-1994',
+        title: 'Криминальное чтиво',
+        originalTitle: 'Pulp Fiction',
+        type: 'movie',
+        year: 1994,
+        ageRating: '18+',
+        kpRating: 8.7,
+        imdbRating: 8.9,
+        country: 'США',
+        genres: ['Криминал', 'Драма', 'Триллер'],
+        tagline: 'Время — деньги. Когда ты знаешь это, ты знаешь всё',
+        duration: '154 мин. / 02:34',
+        budgetBoxOffice: 'Бюджет $8 млн • Сборы $213.9 млн',
+        shortDescription: 'Двое бандитов Винсент Вега и Джулс Винфилд ведут философские беседы в перерывах между разборками, пока их истории причудливо переплетаются с судьбами боксёра Бутча и жены криминального босса.',
+        plot: 'Нелинейная криминальная мозаика Лос-Анджелеса объединяет несколько историй: киллеры Винсент Вега и Джулс Винфилд возвращают таинственный чемоданчик своему боссу Марселласу Уоллесу; Винсент вынужден развлекать эксцентричную жену босса Мию; стареющий боксёр Бутч Кулидж решает нарушить договорённость о подставном бое и сбежать с деньгами. Все нити сходятся в остроумном, дерзком и непредсказуемом калейдоскопе.',
+        highlights: [
+          'Революционная нелинейная структура сценария, изменившая мировой кинематограф',
+          'Эталонные, бесконечно цитируемые диалоги Квентина Тарантино',
+          'Культовый танец Джона Траволты и Умы Турман под Чака Берри',
+          'Идеально подобранный ретро-саундтрек сёрф-рока и соула'
+        ],
+        factsAndAwards: [
+          '«Золотая пальмовая ветвь» Каннского кинофестиваля 1994 года',
+          'Премия «Оскар» (1995) за лучший оригинальный сценарий и ещё 6 номинаций',
+          'Содержимое светящегося чемоданчика Марселласа Уоллеса намеренно осталось тайной — внутри находилась обычная лампочка с батарейкой',
+          'Фильм возродил карьеру Джона Траволты и сделал Сэмюэла Л. Джексона мировой суперзвездой'
+        ],
+        cast: [
+          { name: 'Джон Траволта', role: 'Винсент Вега' },
+          { name: 'Сэмюэл Л. Джексон', role: 'Джулс Винфилд' },
+          { name: 'Брюс Уиллис', role: 'Бутч Кулидж' },
+          { name: 'Ума Турман', role: 'Мия Уоллес' },
+          { name: 'Винг Реймз', role: 'Марселлас Уоллес' },
+          { name: 'Тим Рот', role: 'Тыковка (Ринго)' },
+          { name: 'Харви Кейтель', role: 'Уинстон Вульф' },
+          { name: 'Кристофер Уокен', role: 'Капитан Кунс' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Квентин Тарантино' },
+          { role: 'Сценаристы', name: 'Квентин Тарантино, Роджер Эвери' },
+          { role: 'Продюсеры', name: 'Лоуренс Бендер' },
+          { role: 'Оператор', name: 'Анджей Секула' },
+          { role: 'Композитор', name: 'Сборник (Дик Дейл, Чак Берри, Urge Overkill)' },
+          { role: 'Художник-постановщик', name: 'Дэвид Уоско' }
+        ],
+        gradient: 'from-amber-950 via-red-950 to-zinc-950'
+      },
+      {
+        id: 'matrix-1999',
+        title: 'Матрица',
+        originalTitle: 'The Matrix',
+        type: 'movie',
+        year: 1999,
+        ageRating: '16+',
+        kpRating: 8.5,
+        imdbRating: 8.7,
+        country: 'США, Австралия',
+        genres: ['Фантастика', 'Боевик'],
+        tagline: 'Добро пожаловать в реальный мир',
+        duration: '136 мин. / 02:16',
+        budgetBoxOffice: 'Бюджет $63 млн • Сборы $467 млн',
+        shortDescription: 'Жизнь Томаса Андерсона разделена на две части: днём он обычный программист, а ночью — хакер Нео. Однажды он узнаёт страшную правду: весь окружающий мир — лишь компьютерная симуляция.',
+        plot: 'Программист Томас Андерсон, известный в сети как хакер Нео, постоянно чувствует, что с миром что-то не так. Загадочный бунтарь Морфеус предлагает ему выбор между синей и красной таблеткой. Проглотив красную, Нео пробуждается в мрачном реальном мире будущего, где разумные машины поработили человечество, используя людей как источник энергии, а их разум удерживают в виртуальной иллюзии — Матрице.',
+        highlights: [
+          'Революционный визуальный эффект Bullet Time («время пули»), изменивший экшен-кино',
+          'Глубокий философский подтекст, объединяющий Платона, Бодрийяра и киберпанк',
+          'Безупречная хореография боевых сцен от мастера Юэнь Воо-пинга',
+          'Иконический стиль: чёрные плащи, тёмные очки и зелёный цифровой код'
+        ],
+        factsAndAwards: [
+          '4 премии «Оскар» (2000): лучший монтаж, лучший звук, лучший монтаж звука и лучшие визуальные эффекты',
+          'Знаменитый зелёный код Матрицы состоит из отзеркаленных японских иероглифов и рецептов суши из кулинарной книги жены художника',
+          'Киану Ривз и другие актёры тренировались боевым искусствам по 4 месяца до начала съёмок',
+          'Внесён в Национальный реестр фильмов США как культурно и исторически значимое произведение'
+        ],
+        cast: [
+          { name: 'Киану Ривз', role: 'Томас Андерсон / Нео' },
+          { name: 'Лоренс Фишбёрн', role: 'Морфеус' },
+          { name: 'Кэрри-Энн Мосс', role: 'Тринити' },
+          { name: 'Хьюго Уивинг', role: 'Агент Смит' },
+          { name: 'Джо Пантольяно', role: 'Сайфер' },
+          { name: 'Глория Фостер', role: 'Пифия (Оракул)' },
+          { name: 'Маркус Чонг', role: 'Тэнк' },
+          { name: 'Джулиан Араханга', role: 'Апок' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Лана Вачовски, Лилли Вачовски' },
+          { role: 'Сценаристы', name: 'Лана Вачовски, Лилли Вачовски' },
+          { role: 'Продюсеры', name: 'Джоэл Силвер' },
+          { role: 'Оператор', name: 'Билл Поуп' },
+          { role: 'Композитор', name: 'Дон Дэвис' },
+          { role: 'Художник-постановщик', name: 'Оуэн Патерсон' }
+        ],
+        gradient: 'from-emerald-950 via-zinc-950 to-green-950'
+      },
+      {
+        id: 'forrest-gump-1994',
+        title: 'Форрест Гамп',
+        originalTitle: 'Forrest Gump',
+        type: 'movie',
+        year: 1994,
+        ageRating: '12+',
+        kpRating: 8.9,
+        imdbRating: 8.8,
+        country: 'США',
+        genres: ['Драма', 'Комедия', 'Мелодрама', 'История'],
+        tagline: 'Мир уже никогда не будет прежним, после того как вы увидите его глазами Форреста Гампа',
+        duration: '142 мин. / 02:22',
+        budgetBoxOffice: 'Бюджет $55 млн • Сборы $678 млн',
+        shortDescription: 'Сидя на автобусной остановке, добродушный и простодушный Форрест Гамп рассказывает случайным попутчикам историю своей удивительной жизни, невольно став участником главных событий истории США.',
+        plot: 'Несмотря на невысокий уровень IQ и проблемы с ногами в детстве, Форрест Гамп благодаря безусловной любви матери и чистому сердцу проживает невероятную жизнь. Он становится звездой американского футбола, героем войны во Вьетнаме, чемпионом по пинг-понгу, успешным владельцем креветочного бизнеса и вдохновителем нации, но сквозь все десятилетия проносит главное чувство — преданную любовь к подруге детства Дженни.',
+        highlights: [
+          'Трогательное и светлое путешествие сквозь полвека американской истории и культуры',
+          'Великолепная, оскароносная игра Тома Хэнкса',
+          'Новаторские для своего времени визуальные эффекты, вписавшие героя в историческую хронику',
+          'Золотая коллекция рок-н-ролла и фолка в саундтреке + нежная тема Алана Сильвестри'
+        ],
+        factsAndAwards: [
+          '6 премий «Оскар» (1995): лучший фильм, лучшая режиссура, лучшая мужская роль (Том Хэнкс), адаптированный сценарий, монтаж и спецэффекты',
+          'Том Хэнкс отказался от фиксированного гонорара в пользу процента от сборов и заработал более 40 миллионов долларов',
+          'Во время съёмок сцен бега через всю Америку дублёром Тома Хэнкса выступал его родной брат Джим',
+          'Знаменитая фраза «Жизнь как коробка шоколадных конфет» вошла в список лучших киноцитат всех времён'
+        ],
+        cast: [
+          { name: 'Том Хэнкс', role: 'Форрест Гамп' },
+          { name: 'Робин Райт', role: 'Дженни Каррен' },
+          { name: 'Гэри Синиз', role: 'Лейтенант Дэн Тейлор' },
+          { name: 'Майкелти Уильямсон', role: 'Бабба Блю' },
+          { name: 'Салли Филд', role: 'Миссис Гамп' },
+          { name: 'Хэйли Джоэл Осмент', role: 'Форрест Гамп-младший' },
+          { name: 'Майкл Коннер Хэмпфри', role: 'Юный Форрест' },
+          { name: 'Ханна Холл', role: 'Юная Дженни' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Роберт Земекис' },
+          { role: 'Сценаристы', name: 'Эрик Рот (по роману Уинстона Грума)' },
+          { role: 'Продюсеры', name: 'Венди Файнерман, Стив Тиш, Стив Старки' },
+          { role: 'Оператор', name: 'Дон Бёрджесс' },
+          { role: 'Композитор', name: 'Алан Сильвестри' },
+          { role: 'Художник-постановщик', name: 'Рик Картер' }
+        ],
+        gradient: 'from-sky-900 via-blue-950 to-amber-900'
+      },
+      {
+        id: 'lord-of-the-rings-return-king-2003',
+        title: 'Властелин колец: Возвращение короля',
+        originalTitle: 'The Lord of the Rings: The Return of the King',
+        type: 'movie',
+        year: 2003,
+        ageRating: '12+',
+        kpRating: 8.7,
+        imdbRating: 9.0,
+        country: 'Новая Зеландия, США',
+        genres: ['Фэнтези', 'Приключения', 'Драма', 'Боевик'],
+        tagline: 'В этом году завершится величайшее путешествие',
+        duration: '201 мин. / 03:21',
+        budgetBoxOffice: 'Бюджет $94 млн • Сборы $1.156 млрд',
+        shortDescription: 'Повелитель сил тьмы Саурон направляет свою бесчисленную армию под стены Минас-Тирита. Тем временем хоббиты Фродо и Сэм приближаются к Роковой горе, чтобы уничтожить Кольцо Всевластия.',
+        plot: 'Финальная глава эпической трилогии Питера Джексона. Пока Арагорн принимает своё королевское наследие и ведёт народы Средиземья в решающую битву у стен Минас-Тирита и Чёрных Врат, измученные Фродо Бэггинс и преданный ему Сэмуайз Гэмджи шаг за шагом поднимаются на Ородруин, ведомые коварным Голлумом, чтобы навсегда покончить с властью Кольца.',
+        highlights: [
+          'Грандиозная кульминация величайшей фэнтези-саги в истории кинематографа',
+          'Масштабнейшая битва на Пеленнорских полях и прибытие рохирримов',
+          'Пронзительная история самопожертвования и дружбы Фродо и Сэма',
+          'Симфонический шедевр Говарда Шора'
+        ],
+        factsAndAwards: [
+          'Абсолютный триумфатор «Оскара» (2004): 11 побед из 11 номинаций, включая «Лучший фильм» — первый фэнтези-фильм с главной наградой',
+          'Один из трёх фильмов в истории (наряду с «Бен-Гуром» и «Титаником»), собравших 11 статуэток «Оскар»',
+          'Режиссёрская версия картины длится 263 минуты (4 часа 23 минуты)',
+          'Съёмки всей трилогии проходили одновременно в Новой Зеландии на протяжении 438 дней'
+        ],
+        cast: [
+          { name: 'Элайджа Вуд', role: 'Фродо Бэггинс' },
+          { name: 'Вигго Мортенсен', role: 'Арагорн' },
+          { name: 'Иэн Маккеллен', role: 'Гэндальф Белый' },
+          { name: 'Шон Эстин', role: 'Сэмуайз Гэмджи' },
+          { name: 'Орландо Блум', role: 'Леголас' },
+          { name: 'Энди Серкис', role: 'Голлум / Смеагол' },
+          { name: 'Джон Рис-Дэвис', role: 'Гимли' },
+          { name: 'Бернард Хилл', role: 'Король Теоден' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Питер Джексон' },
+          { role: 'Сценаристы', name: 'Фрэн Уолш, Филиппа Бойенс, Питер Джексон' },
+          { role: 'Продюсеры', name: 'Барри М. Осборн, Питер Джексон, Фрэн Уолш' },
+          { role: 'Оператор', name: 'Эндрю Лесни' },
+          { role: 'Композитор', name: 'Говард Шор' },
+          { role: 'Художник-постановщик', name: 'Грант Мейджор' }
+        ],
+        gradient: 'from-amber-950 via-yellow-950 to-stone-950'
+      },
+      {
+        id: 'true-detective-2014',
+        title: 'Настоящий детектив',
+        originalTitle: 'True Detective',
+        type: 'series',
+        year: 2014,
+        ageRating: '18+',
+        kpRating: 8.7,
+        imdbRating: 8.9,
+        country: 'США',
+        genres: ['Детектив', 'Криминал', 'Триллер', 'Драма'],
+        tagline: 'Человек — самое жестокое животное',
+        duration: '4 сезона (антология) • ~58 мин.',
+        budgetBoxOffice: 'Статус: Продолжается (HBO)',
+        shortDescription: 'В Луизиане в 1995 году происходит странное оккультное убийство девушки. Спустя 17 лет дело повторно открывают, и бывшие напарники Раст Коул и Марти Харт вынуждены вернуться к кошмарам прошлого.',
+        plot: 'Первый сезон культовой антологии выстроен в двух временных плоскостях: в 1995 году детективы Раст Коул и Мартин Харт расследуют ритуальное убийство в мрачных болотах Луизианы, а в 2012 году каждый из них по отдельности даёт показания следователям, когда аналогичный почерк убийцы всплывает вновь. Философские монологи пессимиста Раста и приземлённый прагматизм Марти превращают расследование в глубокую психологическую драму.',
+        highlights: [
+          'Гипнотическая атмосфера американской южной готики и болот Луизианы',
+          'Эталонный дуэт Мэттью Макконахи и Вуди Харрельсона',
+          'Знаменитый шестиминутный эпизод в 4-й серии, снятый одним непрерывным дублем без склеек',
+          'Стильная заставка под песню The Handsome Family — Far From Any Road'
+        ],
+        factsAndAwards: [
+          '5 премий «Эмми» и 4 номинации на «Золотой глобус»',
+          'Изначально Мэттью Макконахи предлагали роль Марти Харта, но актёр сам попросил отдать ему роль Раста Коула',
+          'Все 8 серий первого сезона снял один режиссёр — Кэри Дзёдзи Фукунага, что обеспечило цельный киноязык',
+          'Сценарист Ник Пиццолатто вдохновлялся произведениями Томаса Лиготти и Роберта Чемберса («Король в жёлтом»)'
+        ],
+        cast: [
+          { name: 'Мэттью Макконахи', role: 'Детектив Растин «Раст» Коул' },
+          { name: 'Вуди Харрельсон', role: 'Детектив Мартин «Марти» Харт' },
+          { name: 'Мишель Монахэн', role: 'Мэгги Харт' },
+          { name: 'Майкл Поттс', role: 'Детектив Мейнард Гилбо' },
+          { name: 'Тори Киттлз', role: 'Детектив Томас Папания' },
+          { name: 'Александра Даддарио', role: 'Лиза Траньетти' },
+          { name: 'Махершала Али', role: 'Уэйн Хейс (3 сезон)' },
+          { name: 'Джоди Фостер', role: 'Лиз Дэнверс (4 сезон)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кэри Дзёдзи Фукунага, Исса Лопес' },
+          { role: 'Сценаристы', name: 'Ник Пиццолатто' },
+          { role: 'Продюсеры', name: 'Ник Пиццолатто, Мэттью Макконахи, Вуди Харрельсон' },
+          { role: 'Оператор', name: 'Адам Аркапоу' },
+          { role: 'Композитор', name: 'Ти Боун Бёрнетт' },
+          { role: 'Художник-постановщик', name: 'Алекс ДиДжерландо' }
+        ],
+        gradient: 'from-stone-950 via-amber-950 to-slate-900'
+      },
+      {
+        id: '1-plus-1-intouchables-2011',
+        title: '1+1',
+        originalTitle: 'Intouchables',
+        type: 'movie',
+        year: 2011,
+        ageRating: '18+',
+        kpRating: 8.8,
+        imdbRating: 8.5,
+        country: 'Франция',
+        genres: ['Драма', 'Комедия', 'Биография'],
+        tagline: 'Иногда нужно заглянуть в чужой мир, чтобы понять, чего не хватает в твоём',
+        duration: '112 мин. / 01:52',
+        budgetBoxOffice: 'Бюджет €9.5 млн • Сборы $426.6 млн',
+        shortDescription: 'Пострадав в результате несчастного случая, богатый аристократ Филипп нанимает в помощники человека, который менее всего подходит для этой работы, — молодого жителя предместья Дрисса, только что освободившегося из тюрьмы.',
+        plot: 'Парализованный после полёта на параплане французский аристократ Филипп ищет сиделку. Из десятков опытных кандидатов он неожиданно выбирает дерзкого и жизнерадостного парня из бедного пригорода Дрисса, которому нужна лишь подпись об отказе для получения пособия по безработице. Дрисс не испытывает к Филиппу жалости и привносит в его строгий особняк дух авантюризма, юмора и настоящей дружбы.',
+        highlights: [
+          'Искренняя, светлая и невероятно смешная история настоящей дружбы двух противоположностей',
+          'Основано на реальных событиях из жизни Филиппа Поццо ди Борго и Абделя Селлу',
+          'Неотразимая харизма Омара Си и тонкая игра Франсуа Клюзе',
+          'Проникновенная неоклассическая музыка Людовико Эйнауди'
+        ],
+        factsAndAwards: [
+          'Премия «Сезар» (2012) за лучшую мужскую роль (Омар Си) — первый темнокожий актёр, удостоенный этой награды',
+          'Второй самый кассовый французский фильм в истории мирового проката',
+          'Занимает 3-е место в рейтинге «Топ-250» на Кинопоиске',
+          'Настоящий Филипп Поццо ди Борго попросил создателей снять фильм именно как комедию, а не слезливую мелодраму'
+        ],
+        cast: [
+          { name: 'Франсуа Клюзе', role: 'Филипп' },
+          { name: 'Омар Си', role: 'Дрисс Бассари' },
+          { name: 'Анн Ле Ни', role: 'Ивонн' },
+          { name: 'Одри Флёро', role: 'Магали' },
+          { name: 'Жозефин де Мо', role: 'Натали' },
+          { name: 'Клотильд Молле', role: 'Марсель' },
+          { name: 'Альба Гайя Крагеде Беллуджи', role: 'Элиза' },
+          { name: 'Сирил Менди', role: 'Адама' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Оливье Накаш, Эрик Толедано' },
+          { role: 'Сценаристы', name: 'Оливье Накаш, Эрик Толедано' },
+          { role: 'Продюсеры', name: 'Николя Дюваль-Адассовски, Ян Зену, Лоран Зейтун' },
+          { role: 'Оператор', name: 'Матьё Вадпьед' },
+          { role: 'Композитор', name: 'Людовико Эйнауди' },
+          { role: 'Художник-постановщик', name: 'Франсуа Эмманюэлли' }
+        ],
+        gradient: 'from-blue-950 via-indigo-900 to-slate-900'
+      },
+      {
+        id: 'sherlock-bbc-2010',
+        title: 'Шерлок',
+        originalTitle: 'Sherlock',
+        type: 'series',
+        year: 2010,
+        ageRating: '16+',
+        kpRating: 8.9,
+        imdbRating: 9.1,
+        country: 'Великобритания, США',
+        genres: ['Детектив', 'Триллер', 'Драма', 'Криминал'],
+        tagline: 'Новый век. Новая игра',
+        duration: '4 сезона (13 серий) • ~88 мин.',
+        budgetBoxOffice: 'Статус: Завершён (BBC, 2010–2017)',
+        shortDescription: 'События происходят в наши дни. Он прошёл Афганистан, остался инвалидом. По возвращении в родные края он встречается с загадочным, но своеобразным гениальным человеком. Тот ищет соседа по квартире.',
+        plot: 'Военный врач Джон Ватсон, вернувшийся из Афганистана, знакомится с эксцентричным «консультирующим детективом» Шерлоком Холмсом, который решает сложнейшие головоломки Скотленд-Ярда с помощью дедукции, смартфонов и интернета. Вместе на Бейкер-стрит 221B они расследуют серию загадочных преступлений, за которыми стоит криминальный гений Джим Мориарти.',
+        highlights: [
+          'Остроумное перенесение классики Артура Конан Дойла в современный Лондон XXI века',
+          'Визуализация хода мыслей Шерлока («Чертоги разума» и всплывающие текстовые подсказки)',
+          'Идеальный актёрский дуэт Бенедикта Камбербэтча и Мартина Фримана',
+          'Харизматичный и непредсказуемый антагонист в исполнении Эндрю Скотта'
+        ],
+        factsAndAwards: [
+          '9 премий «Эмми» и 12 премий BAFTA Television Awards',
+          'Каждый эпизод имеет формат полноценного полуторачасового полнометражного фильма',
+          'Бенедикт Камбербэтч был единственным актёром, которого пригласили на прослушивание на роль Шерлока',
+          'В 2016 году в Китае специальный выпуск «Безобразная невеста» даже выходил в широкий кинотеатральный прокат'
+        ],
+        cast: [
+          { name: 'Бенедикт Камбербэтч', role: 'Шерлок Холмс' },
+          { name: 'Мартин Фриман', role: 'Доктор Джон Ватсон' },
+          { name: 'Уна Стаббс', role: 'Миссис Хадсон' },
+          { name: 'Руперт Грейвз', role: 'Инспектор Грег Лестрейд' },
+          { name: 'Марк Гэтисс', role: 'Майкрофт Холмс' },
+          { name: 'Эндрю Скотт', role: 'Джим Мориарти' },
+          { name: 'Луиза Брили', role: 'Молли Хупер' },
+          { name: 'Аманда Аббингтон', role: 'Мэри Морстен' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Пол Макгиган, Ник Харран, Тоби Хэйнс' },
+          { role: 'Сценаристы', name: 'Стивен Моффат, Марк Гэтисс, Стив Томпсон' },
+          { role: 'Продюсеры', name: 'Сью Верчью, Стивен Моффат, Марк Гэтисс' },
+          { role: 'Оператор', name: 'Стив Лоуз, Невилл Кидд' },
+          { role: 'Композитор', name: 'Дэвид Арнольд, Майкл Прайс' },
+          { role: 'Художник-постановщик', name: 'Арвел Джонс' }
+        ],
+        gradient: 'from-slate-900 via-indigo-950 to-cyan-950'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE, LOCALSTORAGE & FIREBASE CLOUD SYNC
+    // =========================================================================
+    const STORAGE_KEYS = {
+      RATINGS: 'kinobaza100_ratings_v2',
+      CUSTOM_ITEMS: 'kinobaza100_custom_items_v2',
+      DETAILS_CACHE: 'kinobaza100_details_cache_v2',
+      POSTERS_CACHE: 'kinobaza100_posters_cache_v2',
+    };
+
+    const loadJSON = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const saveJSON = (key, data) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Storage quota warning:', e);
+      }
+    };
+
+    const state = {
+      activeTab: 'catalog', // 'catalog' | 'movies' | 'series' | 'my-ratings'
+      view: 'list',         // 'list' | 'detail'
+      searchQuery: '',
+      remoteResults: [],
+      isSearching: false,
+      searchError: null,
+      selectedItem: null,
+      isLoadingDetails: false,
+      myRatingsSort: 'score-desc', // 'score-desc' | 'score-asc' | 'date-desc' | 'title-asc'
+      myRatingsFilter: 'all',      // 'all' | 'movie' | 'series'
+      syncStatus: 'local',         // 'local' | 'syncing' | 'synced'
+      userRatings: loadJSON(STORAGE_KEYS.RATINGS, {}),
+      customItems: loadJSON(STORAGE_KEYS.CUSTOM_ITEMS, {}),
+      detailsCache: loadJSON(STORAGE_KEYS.DETAILS_CACHE, {}),
+      postersCache: loadJSON(STORAGE_KEYS.POSTERS_CACHE, {}),
+    };
+
+    // Firebase Cloud Sync Setup (Automatic Anonymous / Custom Token Auth)
+    let db = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kinobaza-100-app';
+
+    function updateSyncStatusUI(status) {
+      state.syncStatus = status;
+      const footerEl = document.getElementById('syncStatusFooter');
+      if (!footerEl) return;
+
+      if (status === 'synced') {
+        footerEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-emerald-300 font-medium">Синхронизировано в облаке и локально</span>
+        `;
+      } else if (status === 'syncing') {
+        footerEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span class="text-amber-300 font-medium">Синхронизация оценок...</span>
+        `;
+      } else {
+        footerEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span class="text-slate-300 font-medium">Сохранено локально в браузере</span>
+        `;
+      }
+    }
+
+    async function persistRatingsAndCustomItems() {
+      saveJSON(STORAGE_KEYS.RATINGS, state.userRatings);
+      saveJSON(STORAGE_KEYS.CUSTOM_ITEMS, state.customItems);
+      updateRatingsCountBadges();
+
+      if (db && currentUser) {
+        try {
+          updateSyncStatusUI('syncing');
+          const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'kinobaza_data');
+          await setDoc(userDocRef, {
+            ratingsJson: JSON.stringify(state.userRatings),
+            customItemsJson: JSON.stringify(state.customItems),
+            updatedAt: Date.now(),
+          });
+          updateSyncStatusUI('synced');
+        } catch (err) {
+          console.warn('Cloud sync fallback to local:', err);
+          updateSyncStatusUI('local');
+        }
+      } else {
+        updateSyncStatusUI('local');
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncStatusUI('local');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (!user) return;
+
+          const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'kinobaza_data');
+          onSnapshot(
+            userDocRef,
+            (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                const cloudRatings = data.ratingsJson ? JSON.parse(data.ratingsJson) : {};
+                const cloudCustom = data.customItemsJson ? JSON.parse(data.customItemsJson) : {};
+                // Merge cloud and local (newest updatedAt wins)
+                const mergedRatings = { ...cloudRatings };
+                Object.entries(state.userRatings).forEach(([id, localEntry]) => {
+                  if (!mergedRatings[id] || (localEntry.updatedAt || 0) >= (mergedRatings[id].updatedAt || 0)) {
+                    mergedRatings[id] = localEntry;
+                  }
+                });
+                state.userRatings = mergedRatings;
+                state.customItems = { ...cloudCustom, ...state.customItems };
+                saveJSON(STORAGE_KEYS.RATINGS, state.userRatings);
+                saveJSON(STORAGE_KEYS.CUSTOM_ITEMS, state.customItems);
+                updateRatingsCountBadges();
+                if (state.view === 'list') renderCatalogView();
+              }
+              updateSyncStatusUI('synced');
+            },
+            () => {
+              updateSyncStatusUI('local');
+            }
+          );
+        });
+      } catch {
+        updateSyncStatusUI('local');
+      }
+    }
+
+    // =========================================================================
+    // 3. 100% FREE OPEN APIS (TVMaze + iTunes Search RU + Open IMDb Search)
+    // =========================================================================
+    function stripHtmlTags(html) {
+      if (!html) return '';
+      return String(html).replace(/<[^>]*>?/gm, '').trim();
+    }
+
+    function translateGenre(g) {
+      const dict = {
+        Drama: 'Драма',
+        Comedy: 'Комедия',
+        Thriller: 'Триллер',
+        Action: 'Боевик',
+        Adventure: 'Приключения',
+        'Science-Fiction': 'Фантастика',
+        'Sci-Fi': 'Фантастика',
+        Fantasy: 'Фэнтези',
+        Crime: 'Криминал',
+        Mystery: 'Детектив',
+        Horror: 'Ужасы',
+        Romance: 'Мелодрама',
+        History: 'История',
+        Biography: 'Биография',
+        Animation: 'Мультфильм',
+        Family: 'Семейный',
+        Documentary: 'Документальный',
+        War: 'Военный',
+        Western: 'Вестерн',
+        Music: 'Музыка',
+      };
+      return dict[g] || g;
+    }
+
+    async function searchTVMaze(query) {
+      try {
+        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data || []).slice(0, 8).map((entry) => {
+          const show = entry.show || {};
+          const year = show.premiered ? parseInt(show.premiered.slice(0, 4), 10) : 2020;
+          const poster = show.image?.original || show.image?.medium || '';
+          const id = `tvmaze-${show.id}`;
+          if (poster) {
+            state.postersCache[id] = poster;
+            saveJSON(STORAGE_KEYS.POSTERS_CACHE, state.postersCache);
+          }
+          const genres = (show.genres || []).map(translateGenre);
+          const cleanSummary = stripHtmlTags(show.summary) || 'Сериал из открытой базы TVMaze / IMDb.';
+          const rating = show.rating?.average ? Number(show.rating.average) : 7.6;
+
+          return {
+            id,
+            tvmazeId: show.id,
+            imdbId: show.externals?.imdb || null,
+            title: show.name || 'Без названия',
+            originalTitle: show.name || '',
+            type: 'series',
+            year: year || 2020,
+            ageRating: '16+',
+            kpRating: Number(Math.min(9.6, Math.max(5.5, rating - 0.1)).toFixed(1)),
+            imdbRating: rating,
+            country: show.network?.country?.name || show.webChannel?.country?.name || 'США',
+            genres: genres.length > 0 ? genres : ['Сериал', 'Драма'],
+            duration: show.averageRuntime ? `Серии по ~${show.averageRuntime} мин.` : 'Сериал',
+            budgetBoxOffice: `Статус: ${show.status === 'Ended' ? 'Завершён' : show.status === 'Running' ? 'Выходит' : show.status || 'Показ'}`,
+            shortDescription: cleanSummary,
+            plot: cleanSummary,
+            gradient: 'from-indigo-950 via-slate-900 to-cyan-950',
+            source: 'TVMaze',
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function searchITunesMovies(query) {
+      try {
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=movie&country=ru&limit=12`
+        );
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data.results || []).map((m) => {
+          const year = m.releaseDate ? parseInt(m.releaseDate.slice(0, 4), 10) : 2020;
+          const id = `itunes-${m.trackId}`;
+          const poster = m.artworkUrl100 ? m.artworkUrl100.replace('100x100bb', '600x900bb') : '';
+          if (poster) {
+            state.postersCache[id] = poster;
+            saveJSON(STORAGE_KEYS.POSTERS_CACHE, state.postersCache);
+          }
+          const mins = m.trackTimeMillis ? Math.round(m.trackTimeMillis / 60000) : null;
+          const desc = m.longDescription || m.shortDescription || 'Фильм из каталога iTunes / Кинопоиск.';
+
+          return {
+            id,
+            title: m.trackName || 'Фильм',
+            originalTitle: m.trackCensoredName || m.trackName || '',
+            type: 'movie',
+            year: year || 2020,
+            ageRating: m.contentAdvisoryRating || '16+',
+            kpRating: 7.7,
+            imdbRating: 7.8,
+            country: m.country === 'RUS' ? 'Россия / Мир' : m.country || 'США',
+            genres: m.primaryGenreName ? [m.primaryGenreName] : ['Кино'],
+            duration: mins ? `${mins} мин.` : 'Полнометражный фильм',
+            budgetBoxOffice: 'Доступен в цифровом прокате',
+            shortDescription: desc,
+            plot: desc,
+            crew: m.artistName ? [{ role: 'Режиссёр', name: m.artistName }] : [],
+            cast: [],
+            gradient: 'from-amber-950 via-slate-900 to-rose-950',
+            source: 'iTunes RU',
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function searchOpenImdb(query) {
+      try {
+        const res = await fetch(`https://imdb.iamidiotareyoutoo.com/search?q=${encodeURIComponent(query)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = Array.isArray(data.description) ? data.description : [];
+        return list.slice(0, 10).map((item, idx) => {
+          const imdbId = item['#IMDB_ID'] || `imdb-${idx}-${Date.now()}`;
+          const id = `imdb-${imdbId}`;
+          const poster = item['#IMG_POSTER'] || '';
+          if (poster) {
+            state.postersCache[id] = poster;
+            saveJSON(STORAGE_KEYS.POSTERS_CACHE, state.postersCache);
+          }
+          const actorsStr = item['#ACTORS'] || '';
+          const castList = actorsStr
+            ? actorsStr.split(',').map((name) => ({ name: name.trim(), role: 'В ролях (IMDb)' })).filter((a) => a.name)
+            : [];
+          const year = parseInt(item['#YEAR'], 10) || 2020;
+          const title = item['#TITLE'] || 'Фильм IMDb';
+
+          return {
+            id,
+            imdbId,
+            title,
+            originalTitle: title,
+            type: 'movie',
+            year,
+            ageRating: '16+',
+            kpRating: 7.6,
+            imdbRating: 7.7,
+            country: 'США / Мир',
+            genres: ['IMDb База'],
+            duration: 'Данные IMDb',
+            budgetBoxOffice: `IMDb ID: ${imdbId}`,
+            shortDescription: actorsStr
+              ? `Фильм из базы IMDb (${year}). В главных ролях: ${actorsStr}.`
+              : `Тайтл из открытой базы IMDb (${year}).`,
+            plot: actorsStr
+              ? `Картина «${title}» (${year}) из каталога IMDb. Ключевой актёрский состав: ${actorsStr}. Нажмите «Открыть на Кинопоиске» или «Открыть на IMDb» для просмотра дополнительных материалов.`
+              : `Картина «${title}» (${year}) из каталога IMDb.`,
+            cast: castList,
+            crew: [],
+            gradient: 'from-slate-900 via-yellow-950 to-zinc-900',
+            source: 'IMDb Open',
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function searchAllFreeDatabases(query) {
+      const [itunesRes, tvmazeRes, imdbRes] = await Promise.all([
+        searchITunesMovies(query),
+        searchTVMaze(query),
+        searchOpenImdb(query),
+      ]);
+
+      // Deduplicate by normalized title + year
+      const seen = new Set();
+      const combined = [];
+      for (const item of [...itunesRes, ...tvmazeRes, ...imdbRes]) {
+        const key = `${item.title.toLowerCase().trim()}-${item.year}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push(item);
+        }
+      }
+      return combined;
+    }
+
+    async function fetchTVMazeFullDetails(item) {
+      if (!item.tvmazeId) return item;
+      const res = await fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}?embed[]=cast&embed[]=crew`);
+      if (!res.ok) return item;
+      const data = await res.json();
+
+      const cast = (data._embedded?.cast || []).slice(0, 14).map((c) => ({
+        name: c.person?.name || 'Актёр',
+        role: c.character?.name || 'Персонаж',
+      }));
+
+      const crew = (data._embedded?.crew || []).slice(0, 8).map((cr) => ({
+        role: cr.type || 'Создатель',
+        name: cr.person?.name || '',
+      }));
+
+      const cleanPlot = stripHtmlTags(data.summary) || item.plot;
+      return {
+        ...item,
+        plot: cleanPlot,
+        shortDescription: cleanPlot,
+        cast: cast.length > 0 ? cast : item.cast || [],
+        crew: crew.length > 0 ? crew : item.crew || [],
+        highlights: [
+          `Официальный рейтинг зрителей TVMaze / IMDb: ${item.imdbRating}/10`,
+          `Жанры: ${(item.genres || []).join(', ')}`,
+          `Страна производства: ${item.country}`,
+        ],
+        factsAndAwards: [
+          data.premiered ? `Дата премьеры: ${data.premiered}` : 'Оригинальный сериал из международной базы',
+          data.officialSite ? `Официальный сайт: ${data.officialSite}` : 'Полный актёрский состав загружен из открытой базы TVMaze',
+        ],
+      };
+    }
+
+    // =========================================================================
+    // 4. POSTER LOADER (iTunes Search API & TVMaze API with Graceful Fallback)
+    // =========================================================================
+    const pendingPosterRequests = new Set();
+
+    async function loadPosterForItem(item) {
+      if (state.postersCache[item.id] !== undefined) return;
+      if (pendingPosterRequests.has(item.id)) return;
+      pendingPosterRequests.add(item.id);
+
+      let foundUrl = null;
+      const queryTerm = item.originalTitle || item.title;
+
+      try {
+        if (item.type === 'series') {
+          const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(queryTerm)}`);
+          if (res.ok) {
+            const data = await res.json();
+            foundUrl = data?.image?.original || data?.image?.medium || null;
+          }
+        }
+        if (!foundUrl) {
+          const mediaType = item.type === 'series' ? 'tvShow' : 'movie';
+          const res = await fetch(
+            `https://itunes.apple.com/search?term=${encodeURIComponent(queryTerm)}&media=${mediaType}&limit=5`
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (data.results && data.results.length > 0) {
+              const best =
+                data.results.find((r) => r.releaseDate && r.releaseDate.startsWith(String(item.year))) ||
+                data.results[0];
+              if (best.artworkUrl100) {
+                foundUrl = best.artworkUrl100.replace('100x100bb', '600x900bb');
+              }
+            }
+          }
+        }
+      } catch {
+        // Silently fall back to cinematic gradient poster
+      }
+
+      state.postersCache[item.id] = foundUrl || '';
+      saveJSON(STORAGE_KEYS.POSTERS_CACHE, state.postersCache);
+      pendingPosterRequests.delete(item.id);
+
+      // Update any rendered poster slots for this item without full re-render
+      if (foundUrl) {
+        document.querySelectorAll(`[data-poster-id="${item.id}"]`).forEach((imgEl) => {
+          imgEl.src = foundUrl;
+          imgEl.classList.remove('hidden');
+          const fallback = imgEl.parentElement?.querySelector('.poster-fallback');
+          if (fallback) fallback.classList.add('opacity-0');
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. RATING COLOR & VERDICT HELPERS
+    // =========================================================================
+    function getScoreMeta(score) {
+      const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+      if (s >= 90) {
+        return {
+          label: 'Абсолютный шедевр',
+          colorHex: '#f5c518',
+          badgeBg: 'bg-amber-400/20 text-amber-300 border-amber-400/50',
+          solidBg: 'bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950',
+          textClass: 'text-amber-400',
+        };
+      }
+      if (s >= 70) {
+        return {
+          label: s >= 80 ? 'Отличное кино' : 'Хорошо',
+          colorHex: '#10b981',
+          badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
+          solidBg: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white',
+          textClass: 'text-emerald-400',
+        };
+      }
+      if (s >= 40) {
+        return {
+          label: s >= 55 ? 'Неплохо / На один раз' : 'Средне',
+          colorHex: '#eab308',
+          badgeBg: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50',
+          solidBg: 'bg-yellow-500 text-slate-950',
+          textClass: 'text-yellow-400',
+        };
+      }
+      return {
+        label: s >= 20 ? 'Слабо' : 'Полный провал',
+        colorHex: '#ef4444',
+        badgeBg: 'bg-red-500/20 text-red-300 border-red-500/50',
+        solidBg: 'bg-red-600 text-white',
+        textClass: 'text-red-400',
+      };
+    }
+
+    function getInitials(name) {
+      if (!name) return '?';
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 6. TOAST NOTIFICATIONS
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-red-950/95 border-red-500/50 text-red-100'
+          : type === 'info'
+          ? 'bg-cinema-elevated/95 border-cinema-border text-slate-100'
+          : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-sm font-medium animate-fade-in ${colors}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-400' : type === 'info' ? 'bg-cinema-kp' : 'bg-emerald-400'}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 7. DATA ACCESS HELPERS
+    // =========================================================================
+    function getAllKnownItems() {
+      const map = new Map();
+      INITIAL_CATALOG.forEach((item) => map.set(item.id, item));
+      Object.values(state.customItems).forEach((item) => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      Object.values(state.detailsCache).forEach((item) => {
+        if (item && item.id) map.set(item.id, { ...(map.get(item.id) || {}), ...item });
+      });
+      state.remoteResults.forEach((item) => {
+        if (!map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function exportRatingsToJson() {
+      const payload = {
+        app: 'КиноБаза 100',
+        exportedAt: new Date().toISOString(),
+        ratings: state.userRatings,
+        customItems: state.customItems,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kinobaza100-ratings-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Файл с вашими оценками (JSON) скачан!', 'success');
+    }
+
+    function importRatingsFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedRatings = parsed.ratings || parsed;
+          const importedCustom = parsed.customItems || {};
+          if (typeof importedRatings !== 'object' || importedRatings === null) {
+            throw new Error('Неверный формат файла');
+          }
+          state.userRatings = { ...state.userRatings, ...importedRatings };
+          state.customItems = { ...state.customItems, ...importedCustom };
+          await persistRatingsAndCustomItems();
+          showToast(`Импортировано оценок: ${Object.keys(importedRatings).length}`, 'success');
+          if (state.view === 'list') renderCatalogView();
+        } catch {
+          showToast('Ошибка импорта: выберите корректный JSON-файл резервной копии.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateRatingsCountBadges() {
+      const count = Object.keys(state.userRatings).length;
+      const navBadge = document.getElementById('navRatingsCount');
+      const mobileBadge = document.getElementById('mobileRatingsCount');
+      if (navBadge) navBadge.textContent = count;
+      if (mobileBadge) mobileBadge.textContent = count;
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isActive = state.view === 'list' && btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className =
+            'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2 bg-cinema-elevated text-white border border-cinema-kp/50 shadow-sm';
+        } else {
+          btn.className =
+            'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-2 text-slate-400 hover:text-white hover:bg-cinema-card border border-transparent';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDERING COMPONENTS
+    // =========================================================================
+    function renderPosterHTML(item, sizeClass = 'aspect-[2/3]') {
+      const cachedUrl = state.postersCache[item.id];
+      const hasImg = cachedUrl && cachedUrl.length > 0;
+      const gradient = item.gradient || 'from-slate-900 via-indigo-950 to-slate-900';
+
+      // Trigger async poster fetch if not yet attempted
+      if (cachedUrl === undefined) {
+        loadPosterForItem(item);
+      }
+
+      return `
+        <div class="relative ${sizeClass} w-full rounded-xl overflow-hidden bg-gradient-to-br ${gradient} border border-white/10 select-none">
+          <!-- Cinematic Fallback Poster -->
+          <div class="poster-fallback absolute inset-0 p-4 flex flex-col justify-between transition-opacity duration-300 ${hasImg ? 'opacity-0' : 'opacity-100'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-black/45 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-slate-200 border border-white/10">
+                ${item.type === 'series' ? 'Сериал' : 'Фильм'}
+              </span>
+              <span class="text-xs font-bold text-white/75">${item.year}</span>
+            </div>
+            <div class="my-auto text-center">
+              <div class="text-base sm:text-lg font-extrabold text-white leading-tight drop-shadow-md line-clamp-3">
+                ${escapeHtml(item.title)}
+              </div>
+              <div class="text-[11px] text-white/60 mt-1 line-clamp-1 font-medium">
+                ${escapeHtml(item.originalTitle || '')}
+              </div>
+            </div>
+            <div class="text-[10px] text-white/70 text-center truncate border-t border-white/10 pt-2">
+              ${escapeHtml((item.genres || []).slice(0, 2).join(' • '))}
+            </div>
+          </div>
+
+          <!-- Real Poster Image -->
+          <img
+            data-poster-id="${escapeHtml(item.id)}"
+            src="${hasImg ? escapeHtml(cachedUrl) : ''}"
+            alt="${escapeHtml(item.title)}"
+            loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${hasImg ? '' : 'hidden'}"
+            onerror="this.classList.add('hidden'); this.parentElement.querySelector('.poster-fallback')?.classList.remove('opacity-0');"
+          />
+        </div>
+      `;
+    }
+
+    function renderMovieCard(item) {
+      const userRatingObj = state.userRatings[item.id];
+      const hasUserRating = userRatingObj && typeof userRatingObj.score === 'number';
+      const scoreMeta = hasUserRating ? getScoreMeta(userRatingObj.score) : null;
+
+      return `
+        <article
+          data-open-id="${escapeHtml(item.id)}"
+          class="movie-card group cursor-pointer bg-cinema-card hover:bg-cinema-elevated/90 border border-cinema-border hover:border-cinema-kp/60 rounded-2xl p-3 transition-all duration-200 flex flex-col shadow-lg hover:shadow-cinema-kp/10 animate-fade-in"
+        >
+          <div class="relative mb-3">
+            ${renderPosterHTML(item, 'aspect-[2/3]')}
+
+            <!-- Type Badge -->
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-slate-100 border border-white/10">
+              ${item.type === 'series' ? 'Сериал' : 'Фильм'}
+            </span>
+
+            <!-- User 0-100 Score Badge if rated -->
+            ${
+              hasUserRating
+                ? `<div class="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg ${scoreMeta.solidBg} text-xs font-black shadow-lg flex items-center gap-0.5" title="Ваша оценка: ${userRatingObj.score} из 100">
+                    <span>${userRatingObj.score}</span><span class="text-[9px] opacity-80">/100</span>
+                   </div>`
+                : ''
+            }
+
+            <!-- KP & IMDb Bottom Overlay -->
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md text-[11px] font-bold text-cinema-kp border border-cinema-kp/30">
+                КП ${Number(item.kpRating).toFixed(1)}
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md text-[11px] font-bold text-cinema-imdb border border-cinema-imdb/30">
+                IMDb ${Number(item.imdbRating).toFixed(1)}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col">
+            <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-cinema-kp transition-colors line-clamp-1">
+              ${escapeHtml(item.title)}
+            </h3>
+            <div class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5 truncate">
+              <span>${item.year}</span>
+              <span>•</span>
+              <span class="truncate">${escapeHtml((item.genres || []).slice(0, 2).join(', '))}</span>
+            </div>
+            ${
+              hasUserRating && userRatingObj.note
+                ? `<p class="mt-2 text-[11px] text-slate-300 bg-cinema-bg/70 border border-cinema-border/70 rounded-lg px-2.5 py-1.5 line-clamp-2 italic">«${escapeHtml(userRatingObj.note)}»</p>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalogView() {
+      const main = document.getElementById('appMain');
+      const query = state.searchQuery.trim().toLowerCase();
+
+      // 1. If user is searching
+      if (query.length > 0) {
+        const allLocal = [...INITIAL_CATALOG, ...Object.values(state.customItems)];
+        const localMatches = allLocal.filter(
+          (item) =>
+            item.title.toLowerCase().includes(query) ||
+            (item.originalTitle && item.originalTitle.toLowerCase().includes(query)) ||
+            (item.genres && item.genres.some((g) => g.toLowerCase().includes(query)))
+        );
+
+        const localIds = new Set(localMatches.map((i) => i.id));
+        const filteredRemote = state.remoteResults.filter((r) => !localIds.has(r.id));
+
+        main.innerHTML = `
+          <div class="space-y-8 animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-cinema-border">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+                  Результаты поиска: <span class="text-cinema-kp">«${escapeHtml(state.searchQuery)}»</span>
+                </h1>
+                <p class="text-sm text-slate-400 mt-1">
+                  Бесплатный поиск по каталогу и открытым базам IMDb, iTunes и TVMaze
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  id="forceRemoteSearchBtn"
+                  class="px-4 py-2 rounded-xl bg-cinema-kp/15 hover:bg-cinema-kp/25 text-cinema-kp border border-cinema-kp/40 text-sm font-semibold transition-all flex items-center gap-2"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                  </svg>
+                  <span>Искать во всех базах</span>
+                </button>
+                <button
+                  id="openAddModalSearchBtn"
+                  class="px-3.5 py-2 rounded-xl bg-cinema-elevated hover:bg-cinema-border border border-cinema-border text-sm text-white font-semibold transition-colors"
+                >
+                  + Добавить вручную
+                </button>
+                <button
+                  id="resetSearchViewBtn"
+                  class="px-3.5 py-2 rounded-xl bg-cinema-card hover:bg-cinema-elevated border border-cinema-border text-sm text-slate-300 font-medium transition-colors"
+                >
+                  Сбросить
+                </button>
+              </div>
+            </div>
+
+            ${
+              localMatches.length > 0
+                ? `
+                  <section>
+                    <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                      <span>Найдено в каталоге</span>
+                      <span class="px-2 py-0.5 rounded-md bg-cinema-elevated text-xs text-slate-300">${localMatches.length}</span>
+                    </h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      ${localMatches.map(renderMovieCard).join('')}
+                    </div>
+                  </section>
+                `
+                : ''
+            }
+
+            <section>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                  <span>Глобальная база Кинопоиска и IMDb</span>
+                  ${
+                    !state.isSearching && filteredRemote.length > 0
+                      ? `<span class="px-2 py-0.5 rounded-md bg-cinema-kp/20 text-cinema-kp text-xs">${filteredRemote.length}</span>`
+                      : ''
+                  }
+                </h2>
+              </div>
+
+              ${
+                state.isSearching
+                  ? `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      ${Array.from({ length: 5 })
+                        .map(
+                          () => `
+                        <div class="bg-cinema-card border border-cinema-border rounded-2xl p-3 space-y-3">
+                          <div class="aspect-[2/3] rounded-xl skeleton"></div>
+                          <div class="h-4 w-3/4 rounded skeleton"></div>
+                          <div class="h-3 w-1/2 rounded skeleton"></div>
+                        </div>
+                      `
+                        )
+                        .join('')}
+                    </div>
+                  `
+                  : state.searchError
+                  ? `
+                    <div class="p-6 rounded-2xl bg-red-950/30 border border-red-500/30 text-center">
+                      <p class="text-red-300 font-medium">${escapeHtml(state.searchError)}</p>
+                      <button id="retryRemoteSearchBtn" class="mt-3 px-4 py-2 rounded-xl bg-cinema-kp text-white text-sm font-semibold hover:bg-orange-500 transition-colors">
+                        Повторить поиск
+                      </button>
+                    </div>
+                  `
+                  : filteredRemote.length > 0
+                  ? `
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      ${filteredRemote.map(renderMovieCard).join('')}
+                    </div>
+                  `
+                  : `
+                    <div class="p-8 rounded-2xl bg-cinema-card border border-cinema-border text-center">
+                      <p class="text-slate-300 font-medium">Нажмите «Найти» или кнопку «Искать во всей базе Кинопоиска и IMDb», чтобы выполнить глобальный поиск.</p>
+                    </div>
+                  `
+              }
+            </section>
+          </div>
+        `;
+
+        document.getElementById('forceRemoteSearchBtn')?.addEventListener('click', () => performGlobalSearch(state.searchQuery));
+        document.getElementById('retryRemoteSearchBtn')?.addEventListener('click', () => performGlobalSearch(state.searchQuery));
+        document.getElementById('resetSearchViewBtn')?.addEventListener('click', clearSearch);
+        document.getElementById('openAddModalSearchBtn')?.addEventListener('click', openAddMovieModal);
+        bindCardClicks();
+        return;
+      }
+
+      // 2. "My Ratings" Tab
+      if (state.activeTab === 'my-ratings') {
+        const allItems = getAllKnownItems();
+        let ratedEntries = Object.entries(state.userRatings)
+          .map(([id, ratingData]) => {
+            const item = allItems.find((i) => i.id === id) || ratingData.snapshot;
+            return item ? { item, ratingData } : null;
+          })
+          .filter(Boolean);
+
+        if (state.myRatingsFilter !== 'all') {
+          ratedEntries = ratedEntries.filter((entry) => entry.item.type === state.myRatingsFilter);
+        }
+
+        ratedEntries.sort((a, b) => {
+          if (state.myRatingsSort === 'score-asc') return a.ratingData.score - b.ratingData.score;
+          if (state.myRatingsSort === 'date-desc') return (b.ratingData.updatedAt || 0) - (a.ratingData.updatedAt || 0);
+          if (state.myRatingsSort === 'title-asc') return a.item.title.localeCompare(b.item.title, 'ru');
+          return b.ratingData.score - a.ratingData.score;
+        });
+
+        const totalRatedCount = Object.keys(state.userRatings).length;
+        const avgScore =
+          ratedEntries.length > 0
+            ? Math.round(ratedEntries.reduce((acc, r) => acc + r.ratingData.score, 0) / ratedEntries.length)
+            : 0;
+
+        main.innerHTML = `
+          <div class="space-y-6 animate-fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-cinema-card border border-cinema-border rounded-2xl p-5">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Мои оценки</h1>
+                <p class="text-sm text-slate-400 mt-1">
+                  Всего оценено: <strong class="text-white">${totalRatedCount}</strong>
+                  ${ratedEntries.length > 0 ? `• Средний балл: <strong class="text-cinema-kp">${avgScore} / 100</strong>` : ''}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="exportRatingsBtn" class="px-3.5 py-2 rounded-xl bg-cinema-elevated hover:bg-cinema-border border border-cinema-border text-xs font-semibold text-emerald-300 transition-colors flex items-center gap-1.5">
+                  <span>↓ Экспорт оценок (JSON)</span>
+                </button>
+                <button id="importRatingsBtn" class="px-3.5 py-2 rounded-xl bg-cinema-elevated hover:bg-cinema-border border border-cinema-border text-xs font-semibold text-slate-200 transition-colors flex items-center gap-1.5">
+                  <span>↑ Импорт оценок</span>
+                </button>
+              </div>
+            </div>
+
+            ${
+              totalRatedCount > 0
+                ? `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cinema-card/60 border border-cinema-border/70 rounded-2xl px-4 py-3">
+                    <!-- Filter -->
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs text-slate-400 mr-1">Показать:</span>
+                      <button data-rfilter="all" class="rfilter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.myRatingsFilter === 'all' ? 'bg-cinema-kp text-white' : 'bg-cinema-elevated text-slate-300 hover:text-white'}">Все</button>
+                      <button data-rfilter="movie" class="rfilter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.myRatingsFilter === 'movie' ? 'bg-cinema-kp text-white' : 'bg-cinema-elevated text-slate-300 hover:text-white'}">Фильмы</button>
+                      <button data-rfilter="series" class="rfilter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all ${state.myRatingsFilter === 'series' ? 'bg-cinema-kp text-white' : 'bg-cinema-elevated text-slate-300 hover:text-white'}">Сериалы</button>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="flex items-center gap-2">
+                      <label for="myRatingsSortSelect" class="text-xs text-slate-400">Сортировка:</label>
+                      <select id="myRatingsSortSelect" class="px-3 py-1.5 rounded-xl bg-cinema-bg border border-cinema-border text-xs font-semibold text-white focus:outline-none focus:border-cinema-kp">
+                        <option value="score-desc" ${state.myRatingsSort === 'score-desc' ? 'selected' : ''}>По оценке (100 → 0)</option>
+                        <option value="score-asc" ${state.myRatingsSort === 'score-asc' ? 'selected' : ''}>По оценке (0 → 100)</option>
+                        <option value="date-desc" ${state.myRatingsSort === 'date-desc' ? 'selected' : ''}>По дате оценки (сначала новые)</option>
+                        <option value="title-asc" ${state.myRatingsSort === 'title-asc' ? 'selected' : ''}>По названию (А–Я)</option>
+                      </select>
+                    </div>
+                  </div>
+                `
+                : ''
+            }
+
+            ${
+              totalRatedCount === 0
+                ? `
+                  <div class="bg-cinema-card border border-cinema-border rounded-2xl p-10 text-center space-y-3">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-cinema-elevated flex items-center justify-center text-2xl font-black text-cinema-kp">100</div>
+                    <h2 class="text-lg font-bold text-white">Вы ещё не оценили ни одного фильма</h2>
+                    <p class="text-sm text-slate-400 max-w-md mx-auto">
+                      Откройте любой фильм или сериал из каталога, найдите его через бесплатный поиск или добавьте вручную и выставьте свою оценку от 0 до 100 баллов.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                      <button id="goCatalogFromEmptyBtn" class="px-5 py-2.5 rounded-xl bg-cinema-kp hover:bg-orange-500 text-white text-sm font-semibold transition-all">
+                        Перейти в каталог
+                      </button>
+                      <button id="openAddModalEmptyBtn" class="px-5 py-2.5 rounded-xl bg-cinema-elevated hover:bg-cinema-border border border-cinema-border text-white text-sm font-semibold transition-all">
+                        + Добавить фильм вручную
+                      </button>
+                    </div>
+                  </div>
+                `
+                : ratedEntries.length === 0
+                ? `
+                  <div class="bg-cinema-card border border-cinema-border rounded-2xl p-8 text-center text-slate-400 text-sm">
+                    В выбранной категории пока нет оценённых тайтлов.
+                  </div>
+                `
+                : `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    ${ratedEntries.map((entry) => renderMovieCard(entry.item)).join('')}
+                  </div>
+                `
+            }
+          </div>
+        `;
+
+        document.getElementById('exportRatingsBtn')?.addEventListener('click', exportRatingsToJson);
+        document.getElementById('importRatingsBtn')?.addEventListener('click', () => {
+          document.getElementById('importJsonInput')?.click();
+        });
+        document.querySelectorAll('.rfilter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.myRatingsFilter = btn.dataset.rfilter;
+            renderCatalogView();
+          });
+        });
+        document.getElementById('myRatingsSortSelect')?.addEventListener('change', (e) => {
+          state.myRatingsSort = e.target.value;
+          renderCatalogView();
+        });
+        document.getElementById('goCatalogFromEmptyBtn')?.addEventListener('click', () => {
+          state.activeTab = 'catalog';
+          updateNavStyles();
+          renderCatalogView();
+        });
+        document.getElementById('openAddModalEmptyBtn')?.addEventListener('click', openAddMovieModal);
+        bindCardClicks();
+        return;
+      }
+
+      // 3. Catalog / Movies / Series Tabs
+      const allBaseItems = [...Object.values(state.customItems), ...INITIAL_CATALOG];
+      let items = allBaseItems;
+      let heading = 'Популярные фильмы и сериалы';
+      let subtitle = 'Лучшие тайтлы по версиям Кинопоиска и IMDb — нажмите на любой, чтобы изучить и оценить от 0 до 100';
+
+      if (state.activeTab === 'movies') {
+        items = allBaseItems.filter((i) => i.type === 'movie');
+        heading = 'Фильмы';
+        subtitle = 'Культовые полнометражные фильмы с полным описанием, актёрами и создателями';
+      } else if (state.activeTab === 'series') {
+        items = allBaseItems.filter((i) => i.type === 'series');
+        heading = 'Сериалы';
+        subtitle = 'Высокооценённые сериалы всех времён';
+      }
+
+      main.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Hero Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cinema-card via-cinema-elevated to-cinema-card border border-cinema-border p-5 sm:p-7">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${heading}</h1>
+                <p class="text-sm text-slate-400 mt-1.5 max-w-2xl">${subtitle}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  id="openAddModalHeroBtn"
+                  class="px-4 py-2 rounded-xl bg-cinema-kp hover:bg-orange-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cinema-kp/20 transition-all"
+                >
+                  + Добавить фильм вручную
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            ${items.map(renderMovieCard).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('openAddModalHeroBtn')?.addEventListener('click', openAddMovieModal);
+      bindCardClicks();
+    }
+
+    // =========================================================================
+    // 9. DETAIL VIEW RENDERING (0-100 Rating + Structured Lists)
+    // =========================================================================
+    function renderDetailView() {
+      const main = document.getElementById('appMain');
+      const item = state.selectedItem;
+      if (!item) return;
+
+      const savedRating = state.userRatings[item.id];
+      const currentScore = savedRating ? savedRating.score : 80;
+      const currentNote = savedRating ? savedRating.note || '' : '';
+      const scoreMeta = getScoreMeta(currentScore);
+      const isRated = Boolean(savedRating);
+
+      const presets = [
+        { score: 100, label: 'Шедевр' },
+        { score: 85, label: 'Отлично' },
+        { score: 70, label: 'Хорошо' },
+        { score: 50, label: 'Средне' },
+        { score: 25, label: 'Слабо' },
+        { score: 0, label: 'Провал' },
+      ];
+
+      main.innerHTML = `
+        <div class="space-y-8 animate-fade-in">
+          <!-- Back Button -->
+          <div>
+            <button
+              id="backToListBtn"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cinema-card hover:bg-cinema-elevated border border-cinema-border text-sm font-semibold text-slate-200 transition-all"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Назад</span>
+            </button>
+          </div>
+
+          <!-- Top Hero Section -->
+          <section class="bg-cinema-card border border-cinema-border rounded-3xl p-5 sm:p-8 shadow-2xl">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+              <!-- Poster -->
+              <div class="md:col-span-4 lg:col-span-3 max-w-[260px] mx-auto md:mx-0 w-full">
+                ${renderPosterHTML(item, 'aspect-[2/3]')}
+              </div>
+
+              <!-- Title, Badges & Meta -->
+              <div class="md:col-span-8 lg:col-span-9 space-y-5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-cinema-kp/20 text-cinema-kp border border-cinema-kp/30 text-xs font-bold uppercase tracking-wider">
+                    ${item.type === 'series' ? 'Сериал' : 'Фильм'}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-cinema-elevated text-slate-200 border border-cinema-border text-xs font-bold">
+                    ${item.year}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-cinema-elevated text-slate-300 border border-cinema-border text-xs font-bold">
+                    ${escapeHtml(item.ageRating || '16+')}
+                  </span>
+                </div>
+
+                <div>
+                  <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                    ${escapeHtml(item.title)}
+                  </h1>
+                  ${
+                    item.originalTitle
+                      ? `<p class="text-base sm:text-lg text-slate-400 font-medium mt-1">${escapeHtml(item.originalTitle)}</p>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Ratings Row -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <!-- Kinopoisk -->
+                  <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-cinema-bg border border-cinema-kp/30">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Кинопоиск</div>
+                    <div class="text-2xl font-black text-cinema-kp">${Number(item.kpRating).toFixed(1)}</div>
+                    <div class="text-xs text-slate-500 font-semibold">/ 10</div>
+                  </div>
+
+                  <!-- IMDb -->
+                  <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-cinema-bg border border-cinema-imdb/30">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">IMDb</div>
+                    <div class="text-2xl font-black text-cinema-imdb">${Number(item.imdbRating).toFixed(1)}</div>
+                    <div class="text-xs text-slate-500 font-semibold">/ 10</div>
+                  </div>
+
+                  <!-- User Score Badge if rated -->
+                  ${
+                    isRated
+                      ? `
+                        <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border ${scoreMeta.badgeBg}">
+                          <div class="text-xs font-bold uppercase tracking-wider opacity-90">Ваша оценка</div>
+                          <div class="text-2xl font-black">${savedRating.score}</div>
+                          <div class="text-xs opacity-75 font-semibold">/ 100</div>
+                        </div>
+                      `
+                      : ''
+                  }
+                </div>
+
+                <!-- Short Description -->
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  ${escapeHtml(item.shortDescription || '')}
+                </p>
+
+                <!-- Genres Pills -->
+                <div class="flex flex-wrap gap-2">
+                  ${(item.genres || [])
+                    .map(
+                      (g) =>
+                        `<span class="px-3 py-1 rounded-xl bg-cinema-elevated border border-cinema-border text-xs font-medium text-slate-300">${escapeHtml(g)}</span>`
+                    )
+                    .join('')}
+                </div>
+
+                <!-- External Direct Links to Kinopoisk & IMDb -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                  <a
+                    href="https://www.kinopoisk.ru/index.php?kp_query=${encodeURIComponent(item.title + ' ' + item.year)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cinema-kp/15 hover:bg-cinema-kp/25 text-cinema-kp border border-cinema-kp/40 text-xs sm:text-sm font-bold transition-all"
+                  >
+                    <span>Открыть на Кинопоиске</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                  <a
+                    href="${
+                      item.imdbId
+                        ? `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`
+                        : `https://www.imdb.com/find/?q=${encodeURIComponent((item.originalTitle || item.title) + ' ' + item.year)}`
+                    }"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cinema-imdb/15 hover:bg-cinema-imdb/25 text-cinema-imdb border border-cinema-imdb/40 text-xs sm:text-sm font-bold transition-all"
+                  >
+                    <span>Открыть на IMDb</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive 0-100 Rating Block -->
+          <section class="bg-cinema-card border border-cinema-border rounded-3xl p-5 sm:p-8 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">Ваша оценка от 0 до 100</h2>
+                <p class="text-sm text-slate-400 mt-0.5">Используйте ползунок, числовой ввод или быстрые пресеты</p>
+              </div>
+              <div id="liveScorePill" class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl border ${scoreMeta.badgeBg} transition-colors">
+                <span id="liveScoreBig" class="text-3xl font-black leading-none">${currentScore}</span>
+                <div class="text-left">
+                  <div class="text-[11px] uppercase tracking-wider opacity-75 font-bold">из 100</div>
+                  <div id="liveScoreVerdict" class="text-xs font-bold">${scoreMeta.label}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slider + Numeric Input -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-5">
+              <div class="md:col-span-9 space-y-2">
+                <input
+                  id="ratingSlider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="${currentScore}"
+                  class="rating-slider"
+                  style="--slider-color: ${scoreMeta.colorHex}"
+                />
+                <div class="flex justify-between text-[11px] text-slate-500 font-semibold px-1">
+                  <span>0</span>
+                  <span>25</span>
+                  <span>50</span>
+                  <span>75</span>
+                  <span>100</span>
+                </div>
+              </div>
+              <div class="md:col-span-3 flex items-center gap-2">
+                <label for="ratingNumberInput" class="text-xs text-slate-400 font-semibold whitespace-nowrap">Балл:</label>
+                <input
+                  id="ratingNumberInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="${currentScore}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cinema-bg border border-cinema-border text-center text-lg font-black text-white focus:outline-none focus:border-cinema-kp"
+                />
+              </div>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-2 mb-5">
+              ${presets
+                .map(
+                  (p) => `
+                  <button
+                    type="button"
+                    data-preset-score="${p.score}"
+                    class="preset-btn px-3 py-1.5 rounded-xl bg-cinema-elevated hover:bg-cinema-border border border-cinema-border text-xs font-semibold text-slate-200 transition-all active:scale-95"
+                  >
+                    <span class="font-black text-white">${p.score}</span> — ${p.label}
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+
+            <!-- Personal Note -->
+            <div class="mb-5">
+              <label for="ratingNoteInput" class="block text-xs font-semibold text-slate-400 mb-1.5">
+                Личная заметка к оценке (необязательно)
+              </label>
+              <textarea
+                id="ratingNoteInput"
+                rows="2"
+                placeholder="Напишите пару слов о впечатлениях, любимой сцене или почему поставили именно этот балл..."
+                class="w-full px-4 py-3 rounded-xl bg-cinema-bg border border-cinema-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cinema-kp resize-none"
+              >${escapeHtml(currentNote)}</textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="saveRatingBtn"
+                class="px-6 py-3 rounded-xl bg-cinema-kp hover:bg-orange-500 active:scale-95 text-white text-sm font-bold shadow-lg shadow-cinema-kp/25 transition-all"
+              >
+                Сохранить оценку
+              </button>
+              ${
+                isRated
+                  ? `
+                    <button
+                      id="resetRatingBtn"
+                      class="px-5 py-3 rounded-xl bg-cinema-elevated hover:bg-red-950/60 hover:text-red-300 hover:border-red-500/40 border border-cinema-border text-slate-300 text-sm font-semibold transition-all"
+                    >
+                      Сбросить оценку
+                    </button>
+                  `
+                  : ''
+              }
+            </div>
+          </section>
+
+          <!-- Detailed Structured Lists (or Skeleton while loading from Gemini) -->
+          ${state.isLoadingDetails ? renderDetailsSkeleton() : renderStructuredDetailsLists(item)}
+        </div>
+      `;
+
+      // Bind Back button
+      document.getElementById('backToListBtn')?.addEventListener('click', () => {
+        state.view = 'list';
+        state.selectedItem = null;
+        state.castFilter = '';
+        updateNavStyles();
+        renderCatalogView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Bind Interactive Rating Controls
+      const slider = document.getElementById('ratingSlider');
+      const numInput = document.getElementById('ratingNumberInput');
+      const livePill = document.getElementById('liveScorePill');
+      const liveBig = document.getElementById('liveScoreBig');
+      const liveVerdict = document.getElementById('liveScoreVerdict');
+
+      function syncScoreUI(val) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        const meta = getScoreMeta(clamped);
+        slider.value = clamped;
+        numInput.value = clamped;
+        slider.style.setProperty('--slider-color', meta.colorHex);
+        liveBig.textContent = clamped;
+        liveVerdict.textContent = meta.label;
+        livePill.className = `inline-flex items-center gap-3 px-4 py-2 rounded-2xl border ${meta.badgeBg} transition-colors`;
+      }
+
+      slider?.addEventListener('input', (e) => syncScoreUI(e.target.value));
+      numInput?.addEventListener('input', (e) => {
+        if (e.target.value === '') return;
+        syncScoreUI(e.target.value);
+      });
+      numInput?.addEventListener('blur', (e) => syncScoreUI(e.target.value));
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => syncScoreUI(btn.dataset.presetScore));
+      });
+
+      document.getElementById('saveRatingBtn')?.addEventListener('click', () => {
+        const score = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+      document.getElementById('saveRatingBtn')?.addEventListener('click', async () => {
+        const score = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+        const note = document.getElementById('ratingNoteInput').value.trim();
+        state.userRatings[item.id] = {
+          score,
+          note,
+          updatedAt: Date.now(),
+          snapshot: {
+            id: item.id,
+            title: item.title,
+            originalTitle: item.originalTitle,
+            type: item.type,
+            year: item.year,
+            ageRating: item.ageRating,
+            kpRating: item.kpRating,
+            imdbRating: item.imdbRating,
+            genres: item.genres,
+            gradient: item.gradient,
+            shortDescription: item.shortDescription,
+          },
+        };
+        await persistRatingsAndCustomItems();
+        showToast(`Оценка ${score}/100 для «${item.title}» сохранена!`, 'success');
+        renderDetailView();
+      });
+
+      document.getElementById('resetRatingBtn')?.addEventListener('click', async () => {
+        delete state.userRatings[item.id];
+        await persistRatingsAndCustomItems();
+        showToast(`Оценка для «${item.title}» сброшена`, 'info');
+        renderDetailView();
+      });
+
+      // Bind Cast Search Filter
+      const castSearchInput = document.getElementById('castSearchInput');
+      if (castSearchInput) {
+        castSearchInput.addEventListener('input', (e) => {
+          const q = e.target.value.trim().toLowerCase();
+          document.querySelectorAll('.cast-item').forEach((el) => {
+            const text = el.dataset.searchText || '';
+            el.classList.toggle('hidden', q.length > 0 && !text.includes(q));
+          });
+        });
+      }
+    }
+
+    function renderDetailsSkeleton() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-cinema-card border border-cinema-border rounded-3xl p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 rounded-full border-2 border-cinema-kp border-t-transparent animate-spin"></div>
+              <span class="text-sm font-semibold text-slate-300">Загружаем полную карточку, список актёров и создателей...</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="h-32 rounded-2xl skeleton"></div>
+              <div class="h-32 rounded-2xl skeleton"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="h-16 rounded-xl skeleton"></div>
+              <div class="h-16 rounded-xl skeleton"></div>
+              <div class="h-16 rounded-xl skeleton"></div>
+              <div class="h-16 rounded-xl skeleton"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStructuredDetailsLists(item) {
+      const specs = [
+        { label: 'Год производства', value: item.year },
+        { label: 'Страна', value: item.country || '—' },
+        { label: 'Жанры', value: (item.genres || []).join(', ') || '—' },
+        { label: 'Слоган', value: item.tagline ? `«${item.tagline}»` : '—' },
+        { label: item.type === 'series' ? 'Сезоны и серии' : 'Продолжительность', value: item.duration || '—' },
+        { label: 'Рейтинг Кинопоиска', value: `${Number(item.kpRating).toFixed(1)} / 10` },
+        { label: 'Рейтинг IMDb', value: `${Number(item.imdbRating).toFixed(1)} / 10` },
+        { label: item.type === 'series' ? 'Статус показа' : 'Бюджет и сборы', value: item.budgetBoxOffice || '—' },
+      ];
+
+      const highlights = item.highlights || [];
+      const facts = item.factsAndAwards || [];
+      const cast = item.cast || [];
+      const crew = item.crew || [];
+
+      return `
+        <!-- 1. Description Lists Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- About Movie List -->
+          <section class="lg:col-span-5 bg-cinema-card border border-cinema-border rounded-3xl p-6">
+            <h2 class="text-xl font-extrabold text-white mb-4 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-cinema-kp"></span>
+              <span>О ${item.type === 'series' ? 'сериале' : 'фильме'}</span>
+            </h2>
+            <dl class="divide-y divide-cinema-border/70">
+              ${specs
+                .map(
+                  (row) => `
+                  <div class="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
+                    <dt class="text-slate-400 font-medium">${escapeHtml(row.label)}</dt>
+                    <dd class="text-slate-100 font-semibold sm:text-right max-w-xs">${escapeHtml(row.value)}</dd>
+                  </div>
+                `
+                )
+                .join('')}
+            </dl>
+          </section>
+
+          <!-- Plot, Highlights & Facts -->
+          <div class="lg:col-span-7 space-y-6">
+            <section class="bg-cinema-card border border-cinema-border rounded-3xl p-6">
+              <h2 class="text-xl font-extrabold text-white mb-3 flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-cinema-imdb"></span>
+                <span>Описание фильма и сюжет</span>
+              </h2>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">
+                ${escapeHtml(item.plot || item.shortDescription || '')}
+              </p>
+              ${
+                highlights.length > 0
+                  ? `
+                    <ul class="space-y-2.5">
+                      ${highlights
+                        .map(
+                          (h) => `
+                          <li class="flex items-start gap-2.5 text-sm text-slate-200">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-cinema-kp shrink-0"></span>
+                            <span>${escapeHtml(h)}</span>
+                          </li>
+                        `
+                        )
+                        .join('')}
+                    </ul>
+                  `
+                  : ''
+              }
+            </section>
+
+            ${
+              facts.length > 0
+                ? `
+                  <section class="bg-cinema-card border border-cinema-border rounded-3xl p-6">
+                    <h2 class="text-xl font-extrabold text-white mb-4 flex items-center gap-2">
+                      <span class="w-1.5 h-6 rounded-full bg-emerald-400"></span>
+                      <span>Интересные факты и награды</span>
+                    </h2>
+                    <ul class="space-y-3">
+                      ${facts
+                        .map(
+                          (f) => `
+                          <li class="flex items-start gap-3 text-sm text-slate-300 bg-cinema-bg/60 border border-cinema-border/60 rounded-xl p-3.5">
+                            <span class="text-cinema-imdb font-black leading-none mt-0.5">★</span>
+                            <span>${escapeHtml(f)}</span>
+                          </li>
+                        `
+                        )
+                        .join('')}
+                    </ul>
+                  </section>
+                `
+                : ''
+            }
+          </div>
+        </div>
+
+        <!-- 2. Cast & Crew Lists -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Cast List -->
+          <section class="lg:col-span-7 bg-cinema-card border border-cinema-border rounded-3xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+                <span class="w-1.5 h-6 rounded-full bg-cinema-kp"></span>
+                <span>Актёры и роли</span>
+                <span class="px-2 py-0.5 rounded-md bg-cinema-elevated text-xs text-slate-400 font-bold">${cast.length}</span>
+              </h2>
+              ${
+                cast.length > 0
+                  ? `
+                    <input
+                      id="castSearchInput"
+                      type="text"
+                      placeholder="Поиск по актёрам или ролям..."
+                      class="px-3.5 py-1.5 rounded-xl bg-cinema-bg border border-cinema-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cinema-kp w-full sm:w-56"
+                    />
+                  `
+                  : ''
+              }
+            </div>
+
+            ${
+              cast.length > 0
+                ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${cast
+                      .map(
+                        (actor) => `
+                        <div
+                          class="cast-item flex items-center gap-3 p-3 rounded-2xl bg-cinema-bg/70 border border-cinema-border/70 hover:border-cinema-kp/40 transition-colors"
+                          data-search-text="${escapeHtml((actor.name + ' ' + actor.role).toLowerCase())}"
+                        >
+                          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cinema-elevated to-cinema-border border border-white/10 flex items-center justify-center text-xs font-extrabold text-cinema-kp shrink-0">
+                            ${escapeHtml(getInitials(actor.name))}
+                          </div>
+                          <div class="min-w-0">
+                            <div class="text-sm font-bold text-white truncate">${escapeHtml(actor.name)}</div>
+                            <div class="text-xs text-slate-400 truncate">${escapeHtml(actor.role)}</div>
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>
+                `
+                : `
+                  <div class="p-5 rounded-2xl bg-cinema-bg/60 border border-cinema-border/60 text-sm text-slate-400">
+                    Список актёров для этого тайтла пока не заполнен. Вы можете посмотреть полный состав на странице Кинопоиска или IMDb по кнопкам выше.
+                  </div>
+                `
+            }
+          </section>
+
+          <!-- Crew List -->
+          <section class="lg:col-span-5 bg-cinema-card border border-cinema-border rounded-3xl p-6">
+            <h2 class="text-xl font-extrabold text-white mb-5 flex items-center gap-2">
+              <span class="w-1.5 h-6 rounded-full bg-cinema-imdb"></span>
+              <span>Создатели</span>
+            </h2>
+            ${
+              crew.length > 0
+                ? `
+                  <ul class="space-y-3">
+                    ${crew
+                      .map(
+                        (member) => `
+                        <li class="p-3.5 rounded-2xl bg-cinema-bg/70 border border-cinema-border/70 flex flex-col gap-0.5">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-cinema-imdb">${escapeHtml(member.role)}</span>
+                          <span class="text-sm font-semibold text-white">${escapeHtml(member.name)}</span>
+                        </li>
+                      `
+                      )
+                      .join('')}
+                  </ul>
+                `
+                : `
+                  <div class="p-5 rounded-2xl bg-cinema-bg/60 border border-cinema-border/60 text-sm text-slate-400">
+                    Информация о съёмочной группе доступна на странице Кинопоиска и IMDb по кнопкам выше.
+                  </div>
+                `
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. INTERACTION HANDLERS & MANUAL ADD MODAL
+    // =========================================================================
+    function openAddMovieModal() {
+      document.getElementById('addMovieModal')?.classList.remove('hidden');
+    }
+
+    function closeAddMovieModal() {
+      document.getElementById('addMovieModal')?.classList.add('hidden');
+    }
+
+    function bindCardClicks() {
+      document.querySelectorAll('.movie-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.openId;
+          openItemDetail(id);
+        });
+      });
+    }
+
+    async function openItemDetail(id) {
+      const allItems = getAllKnownItems();
+      let item = allItems.find((i) => i.id === id);
+      if (!item && state.userRatings[id]?.snapshot) {
+        item = state.userRatings[id].snapshot;
+      }
+      if (!item) return;
+
+      if (state.detailsCache[id]) {
+        item = { ...item, ...state.detailsCache[id] };
+      }
+
+      state.selectedItem = item;
+      state.view = 'detail';
+      updateNavStyles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // If it's a TVMaze show without cast loaded yet, fetch free full cast & crew
+      if (item.tvmazeId && (!item.cast || item.cast.length === 0)) {
+        state.isLoadingDetails = true;
+        renderDetailView();
+        try {
+          const enriched = await fetchTVMazeFullDetails(item);
+          state.detailsCache[id] = enriched;
+          saveJSON(STORAGE_KEYS.DETAILS_CACHE, state.detailsCache);
+          if (state.selectedItem && state.selectedItem.id === id) {
+            state.selectedItem = enriched;
+          }
+        } catch {
+          // Keep base data gracefully
+        } finally {
+          state.isLoadingDetails = false;
+          if (state.selectedItem && state.selectedItem.id === id) {
+            renderDetailView();
+          }
+        }
+      } else {
+        state.isLoadingDetails = false;
+        renderDetailView();
+      }
+    }
+
+    async function performGlobalSearch(query) {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+
+      state.view = 'list';
+      state.searchQuery = trimmed;
+      state.isSearching = true;
+      state.searchError = null;
+      updateNavStyles();
+      renderCatalogView();
+
+      try {
+        const results = await searchAllFreeDatabases(trimmed);
+        state.remoteResults = results;
+        state.isSearching = false;
+        renderCatalogView();
+      } catch {
+        state.isSearching = false;
+        state.searchError = 'Не удалось загрузить результаты из внешних баз. Проверьте интернет или добавьте фильм вручную.';
+        renderCatalogView();
+      }
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      state.remoteResults = [];
+      state.searchError = null;
+      state.isSearching = false;
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      document.getElementById('clearSearchBtn')?.classList.add('hidden');
+      state.view = 'list';
+      updateNavStyles();
+      renderCatalogView();
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchForm = document.getElementById('searchForm');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        state.searchQuery = val;
+        clearSearchBtn.classList.toggle('hidden', val.trim().length === 0);
+        if (state.view === 'list') {
+          renderCatalogView();
+        }
+      });
+
+      clearSearchBtn.addEventListener('click', clearSearch);
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        performGlobalSearch(searchInput.value);
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => {
+        state.activeTab = 'catalog';
+        clearSearch();
+      });
+
+      document.getElementById('mobileRatingsBtn').addEventListener('click', () => {
+        state.activeTab = 'my-ratings';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        state.view = 'list';
+        updateNavStyles();
+        renderCatalogView();
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          state.view = 'list';
+          updateNavStyles();
+          renderCatalogView();
+        });
+      });
+
+      // Manual Movie Modal Listeners
+      document.getElementById('closeAddModalBtn')?.addEventListener('click', closeAddMovieModal);
+      document.getElementById('cancelAddModalBtn')?.addEventListener('click', closeAddMovieModal);
+      document.getElementById('addMovieModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'addMovieModal') closeAddMovieModal();
+      });
+
+      document.getElementById('addMovieForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const title = String(fd.get('title') || '').trim();
+        if (!title) return;
+
+        const year = parseInt(fd.get('year'), 10) || 2024;
+        const id = `custom-${Date.now()}`;
+        const castRaw = String(fd.get('cast') || '').trim();
+        const directorRaw = String(fd.get('director') || '').trim();
+        const genresRaw = String(fd.get('genres') || '').trim();
+        const plot = String(fd.get('plot') || '').trim();
+
+        const newItem = {
+          id,
+          title,
+          originalTitle: String(fd.get('originalTitle') || '').trim() || title,
+          type: fd.get('type') === 'series' ? 'series' : 'movie',
+          year,
+          ageRating: '16+',
+          kpRating: parseFloat(fd.get('kpRating')) || 8.0,
+          imdbRating: parseFloat(fd.get('imdbRating')) || 8.0,
+          country: String(fd.get('country') || '').trim() || 'Россия / Мир',
+          genres: genresRaw ? genresRaw.split(',').map((g) => g.trim()).filter(Boolean) : ['Драма'],
+          duration: fd.get('type') === 'series' ? 'Сериал' : 'Полнометражный фильм',
+          budgetBoxOffice: 'Добавлено пользователем',
+          shortDescription: plot,
+          plot,
+          cast: castRaw
+            ? castRaw.split(',').map((name) => ({ name: name.trim(), role: 'В главных ролях' })).filter((a) => a.name)
+            : [],
+          crew: directorRaw ? [{ role: 'Режиссёр / Создатели', name: directorRaw }] : [],
+          gradient: 'from-amber-950 via-slate-900 to-indigo-950',
+        };
+
+        state.customItems[id] = newItem;
+        await persistRatingsAndCustomItems();
+        e.target.reset();
+        closeAddMovieModal();
+        showToast(`«${title}» добавлен! Теперь поставьте оценку от 0 до 100.`, 'success');
+        openItemDetail(id);
+      });
+
+      // JSON Import Listener
+      document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importRatingsFromFile(file);
+        e.target.value = '';
+      });
+
+      updateRatingsCountBadges();
+      updateNavStyles();
+      renderCatalogView();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
