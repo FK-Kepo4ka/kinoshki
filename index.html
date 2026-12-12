@@ -1,601 +1,4 @@
-<!DOCTYPE html>
-<html lang="ru" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Kinoshki — IMDb и личный рейтинг 0–100</title>
-  <style>
-    /* =====================================================================
-       APPLE KEYNOTE / APPLE TV+ / macOS SYSTEM SETTINGS DESIGN SYSTEM
-       Zero external CSS/JS dependencies for instant GitHub Pages loading
-       ===================================================================== */
-    :root {
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-      --radius-sm: 12px;
-      --radius-md: 18px;
-      --radius-lg: 24px;
-      --radius-xl: 30px;
-      --radius-pill: 9999px;
-      --transition: 0.24s cubic-bezier(0.25, 1, 0.5, 1);
-
-      --accent: #0a84ff;
-      --accent-hover: #409cff;
-      --imdb: #f5c518;
-      --success: #30d158;
-      --warning: #ff9f0a;
-      --danger: #ff453a;
-    }
-
-    [data-theme="dark"] {
-      --bg: #000000;
-      --bg-elevated: #0c0c0e;
-      --surface: #161618;
-      --surface-2: #1f1f23;
-      --surface-hover: #29292e;
-      --glass: rgba(16, 16, 18, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --text: #f5f5f7;
-      --text-secondary: #a1a1a6;
-      --text-tertiary: #6e6e73;
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.52);
-      --shadow-modal: 0 28px 84px rgba(0, 0, 0, 0.85);
-      --hero-glow: radial-gradient(ellipse 80% 55% at 50% -10%, rgba(10, 132, 255, 0.24), rgba(245, 197, 24, 0.08) 48%, transparent 75%);
-      --shimmer-1: #232327;
-      --shimmer-2: #323238;
-    }
-
-    [data-theme="light"] {
-      --bg: #f5f5f7;
-      --bg-elevated: #ffffff;
-      --surface: #ffffff;
-      --surface-2: #efeff4;
-      --surface-hover: #e5e5ea;
-      --glass: rgba(255, 255, 255, 0.82);
-      --glass-border: rgba(0, 0, 0, 0.08);
-      --border: rgba(0, 0, 0, 0.08);
-      --border-strong: rgba(0, 0, 0, 0.16);
-      --text: #1d1d1f;
-      --text-secondary: #515154;
-      --text-tertiary: #86868b;
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.06);
-      --shadow-modal: 0 24px 70px rgba(0, 0, 0, 0.18);
-      --hero-glow: radial-gradient(ellipse 80% 55% at 50% -10%, rgba(0, 113, 227, 0.14), rgba(245, 197, 24, 0.08) 48%, transparent 75%);
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --shimmer-1: #e5e5ea;
-      --shimmer-2: #f2f2f7;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      line-height: 1.5;
-    }
-
-    button, input, textarea, select { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; }
-    a { color: inherit; text-decoration: none; }
-
-    /* =====================================================================
-       GLASSMORPHIC STICKY HEADER
-       ===================================================================== */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--glass);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0a84ff, #5e5ce6);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
-    }
-
-    .brand-text { display: flex; flex-direction: column; text-align: left; }
-    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
-    .brand-sub { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
-
-    .nav-pills {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-    }
-
-    .nav-pill {
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all var(--transition);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .nav-pill:hover { color: var(--text); }
-    .nav-pill.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-    }
-
-    .badge-count {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      background: rgba(10, 132, 255, 0.18);
-      color: var(--accent);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all var(--transition);
-    }
-
-    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
-
-    .pill-btn {
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all var(--transition);
-      white-space: nowrap;
-    }
-
-    .pill-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-    .pill-btn.active { border-color: var(--accent); background: rgba(10, 132, 255, 0.14); color: var(--accent); }
-    .pill-btn.primary { background: var(--accent); border-color: transparent; color: #ffffff; }
-    .pill-btn.primary:hover { background: var(--accent-hover); }
-
-    .profile-pill {
-      padding: 4px 12px 4px 5px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all var(--transition);
-    }
-
-    .profile-pill:hover, .profile-pill.active {
-      background: var(--surface-hover);
-      border-color: var(--accent);
-    }
-
-    .avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #5e5ce6);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-tertiary);
-      flex-shrink: 0;
-    }
-    .sync-dot.synced { background: var(--success); box-shadow: 0 0 8px rgba(48, 209, 88, 0.75); }
-    .sync-dot.syncing { background: var(--warning); animation: pulse 1.1s infinite; }
-    .sync-dot.error { background: var(--danger); box-shadow: 0 0 8px rgba(255, 69, 58, 0.75); }
-    .sync-dot.local { background: var(--text-tertiary); }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .mobile-nav {
-      display: none;
-      padding: 0 16px 12px;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .mobile-nav::-webkit-scrollbar { display: none; }
-
-    /* =====================================================================
-       MAIN CONTAINER & HERO SPOTLIGHT
-       ===================================================================== */
-    .main {
-      flex: 1;
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    .page-narrow {
-      max-width: 780px;
-      margin: 0 auto;
-      animation: fadeUp 0.24s ease-out;
-    }
-
-    .page-wide {
-      max-width: 940px;
-      margin: 0 auto;
-      animation: fadeUp 0.24s ease-out;
-    }
-
-    .page-header {
-      margin-bottom: 24px;
-    }
-
-    .page-title {
-      font-size: clamp(28px, 4vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      margin-bottom: 6px;
-    }
-
-    .page-subtitle {
-      font-size: 15px;
-      color: var(--text-secondary);
-    }
-
-    .hero {
-      position: relative;
-      text-align: center;
-      padding: 44px 20px 36px;
-      margin-bottom: 32px;
-      border-radius: var(--radius-xl);
-      background: var(--hero-glow);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-
-    .hero-title {
-      font-size: clamp(30px, 5vw, 56px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.06;
-      max-width: 780px;
-      margin: 0 auto 14px;
-      background: linear-gradient(180deg, var(--text) 30%, var(--text-secondary) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-sub {
-      font-size: clamp(14px, 2vw, 18px);
-      color: var(--text-secondary);
-      max-width: 620px;
-      margin: 0 auto 28px;
-    }
-
-    .spotlight-form { max-width: 680px; margin: 0 auto; position: relative; }
-
-    .spotlight-box {
-      display: flex;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-pill);
-      padding: 6px 6px 6px 18px;
-      box-shadow: var(--shadow-card);
-      transition: all var(--transition);
-    }
-
-    .spotlight-box:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2), var(--shadow-card);
-    }
-
-    .spotlight-icon { color: var(--text-tertiary); flex-shrink: 0; margin-right: 10px; }
-
-    .spotlight-input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 16px;
-      outline: none;
-      min-width: 0;
-      padding: 8px 0;
-    }
-
-    .spotlight-input::placeholder { color: var(--text-tertiary); }
-
-    .spotlight-kbd {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-tertiary);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-right: 8px;
-    }
-
-    .spotlight-clear {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      margin-right: 6px;
-    }
-
-    .spotlight-clear.visible { display: inline-flex; }
-
-    .spotlight-submit {
-      padding: 10px 20px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      transition: background var(--transition);
-      flex-shrink: 0;
-    }
-
-    .spotlight-submit:hover { background: var(--accent-hover); }
-
-    .query-chips {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .query-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(10, 132, 255, 0.14);
-      border: 1px solid rgba(10, 132, 255, 0.34);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      transition: all var(--transition);
-    }
-
-    .query-chip:hover { background: rgba(10, 132, 255, 0.24); }
-
-    /* =====================================================================
-       SECTION HEADERS & MOVIE GRID
-       ===================================================================== */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-sub { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 20px;
-    }
-
-    .movie-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 10px;
-      cursor: pointer;
-      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-card);
-      animation: fadeUp 0.24s ease-out;
-    }
-
-    .movie-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--border-strong);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-    }
-
-    .poster-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: var(--surface-2);
-      margin-bottom: 12px;
-    }
-
-    .poster-wrap img, .poster-wrap svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-badge-type {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 9px;
-      border-radius: var(--radius-pill);
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(10px);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .card-badge-score {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      padding: 4px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    }
-
-    .card-ratings-row {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .mini-rating {
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(8px);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .mini-rating.imdb { color: var(--imdb); }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 4px;
-    }
-
-    .card-meta {
-      font-size: 12px;
-      color: var(--text-secondary);
-      padding: 2px 4px 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
+<!-- ... existing code ... -->
     .card-note {
       margin: 4px 4px 2px;
       padding: 6px 8px;
@@ -610,1217 +13,129 @@
       overflow: hidden;
     }
 
-    /* =====================================================================
-       BENTO CARDS & DETAIL PAGE
-       ===================================================================== */
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 22px;
-      transition: all var(--transition);
+    /* Orphan / Legacy Rating Recovery Card */
+    .movie-card.orphan-card {
+      border-style: dashed;
+      border-color: rgba(255, 159, 10, 0.45);
+      cursor: default;
     }
 
-    .back-btn:hover { background: var(--surface-2); }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-      animation: fadeUp 0.25s ease-out;
+    .movie-card.orphan-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--warning);
     }
 
-    .bento-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .bento-card + .bento-card {
-      margin-top: 18px;
-    }
-
-    .bento-grid .bento-card + .bento-card {
-      margin-top: 0;
-    }
-
-    .bento-title {
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .detail-backdrop {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      filter: blur(55px) saturate(160%);
-      opacity: 0.22;
-      transform: scale(1.15);
-      pointer-events: none;
-    }
-
-    .detail-hero {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    .span-12 { grid-column: span 12; }
-    .span-7 { grid-column: span 7; }
-    .span-5 { grid-column: span 5; }
-
-    .detail-title {
-      font-size: clamp(26px, 4vw, 44px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-      margin: 10px 0 6px;
-    }
-
-    .detail-orig { font-size: 16px; color: var(--text-secondary); margin-bottom: 18px; }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .chip {
-      padding: 5px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .rating-boxes { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
-
-    .rating-box {
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .rating-box-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-    }
-
-    .rating-box-val { font-size: 24px; font-weight: 800; }
-
-    .ext-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-
-    .ext-link {
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      transition: all var(--transition);
-    }
-
-    .ext-link.imdb:hover { border-color: var(--imdb); color: var(--imdb); }
-
-    /* Interactive 0-100 Rating Panel */
-    .score-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .score-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 18px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .score-big { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-
-    .slider-row {
-      display: grid;
-      grid-template-columns: 1fr 110px;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .apple-slider {
-      -webkit-appearance: none;
-      appearance: none;
+    .orphan-poster-box {
       width: 100%;
-      height: 8px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      outline: none;
-      border: 1px solid var(--border);
-    }
-
-    .apple-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--slider-color, var(--accent));
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      border: 3px solid #fff;
-    }
-
-    .num-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 20px;
-      font-weight: 800;
-      text-align: center;
-      outline: none;
-    }
-
-    .num-input:focus { border-color: var(--accent); }
-
-    .presets-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .preset-btn {
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .preset-btn:hover { color: var(--text); border-color: var(--border-strong); }
-
-    /* Spec List & People Grids */
-    .spec-list { display: flex; flex-direction: column; }
-
-    .spec-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    .spec-row:last-child { border-bottom: none; }
-    .spec-label { color: var(--text-secondary); }
-    .spec-val { font-weight: 600; text-align: right; }
-
-    .crew-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .crew-tile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 10px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      transition: all var(--transition);
-    }
-
-    .crew-tile:hover { border-color: var(--border-strong); background: var(--surface-hover); }
-
-    .crew-photo-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: var(--surface);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .crew-photo-box img { width: 100%; height: 100%; object-fit: cover; }
-
-    .crew-role-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .people-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-    }
-
-    .person-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      transition: transform var(--transition), border-color var(--transition);
+      height: 100%;
+      background: linear-gradient(145deg, #1f1c18, #2c2112);
       display: flex;
       flex-direction: column;
-    }
-
-    .person-tile:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-
-    .person-photo-box {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .person-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .person-initials {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--text-tertiary);
-    }
-
-    .loading {
-      background: linear-gradient(90deg, var(--shimmer-1) 25%, var(--shimmer-2) 50%, var(--shimmer-1) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .person-info { padding: 10px 12px; }
-    .person-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
-    .person-role { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-
-    /* Stats Grid (My Ratings) */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .stat-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-    .stat-val { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
-
-    /* =====================================================================
-       FORMS, DEDICATED SETTINGS PAGES & AUTH MODAL
-       ===================================================================== */
-    .form-group { margin-bottom: 14px; }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .text-input, .textarea-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      outline: none;
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .text-input:focus, .textarea-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.18);
-    }
-
-    .textarea-input { resize: vertical; line-height: 1.5; }
-
-    .alert-box {
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-
-    .alert-box.info { background: rgba(10, 132, 255, 0.12); border: 1px solid rgba(10, 132, 255, 0.3); color: var(--text); }
-    .alert-box.error { background: rgba(255, 69, 58, 0.12); border: 1px solid rgba(255, 69, 58, 0.35); color: var(--danger); }
-    .alert-box.success { background: rgba(48, 209, 88, 0.12); border: 1px solid rgba(48, 209, 88, 0.35); color: var(--success); }
-
-    .steps-list {
-      padding-left: 20px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .code-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      overflow-x: auto;
-      white-space: pre;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    /* Profile Page Specifics */
-    .profile-hero-edit {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 8px 0 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-
-    .profile-avatar-xl {
-      position: relative;
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #5e5ce6);
-      color: #fff;
-      font-size: 34px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      border: 3px solid var(--surface);
-      outline: 2px solid var(--border-strong);
-      cursor: pointer;
-      transition: transform var(--transition);
-    }
-
-    .profile-avatar-xl:hover { transform: scale(1.03); }
-    .profile-avatar-xl img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .avatar-presets-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .avatar-preset-item {
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      border: 2px solid transparent;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .avatar-preset-item:hover { transform: scale(1.1); }
-    .avatar-preset-item.selected { border-color: var(--text); transform: scale(1.08); }
-
-    .ios-group {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .ios-group-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .ios-group-row:last-child { border-bottom: none; }
-
-    /* Add Movie Two-Column Layout */
-    .add-layout {
-      display: grid;
-      grid-template-columns: 1fr 270px;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .add-preview-sticky {
-      position: sticky;
-      top: 88px;
-    }
-
-    /* Auth Modal (Only modal left, for Sign-In / Sign-Up) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-xl);
-      padding: 26px;
-      box-shadow: var(--shadow-modal);
-      animation: fadeUp 0.2s ease-out;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .modal-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-
-    .modal-close {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .google-btn {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: var(--radius-sm);
-      background: #ffffff;
-      color: #1d1d1f;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .google-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 16px 0;
-      font-size: 12px;
-      color: var(--text-tertiary);
-    }
-
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-2);
-      padding: 3px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 16px;
-    }
-
-    .seg-btn {
-      padding: 7px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
-
-    /* Footer & Toast */
-    .footer { border-top: 1px solid var(--border); padding: 20px; font-size: 12px; color: var(--text-tertiary); }
-
-    .footer-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .toast-wrap {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 400;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      padding: 12px 18px;
-      border-radius: var(--radius-pill);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow-modal);
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
+      text-align: center;
+      color: #f5f5f7;
       gap: 8px;
-      animation: fadeUp 0.2s ease-out;
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .orphan-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 0 2px;
+    }
+
+    .orphan-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .orphan-btn.rebind {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .orphan-btn.rebind:hover {
+      background: var(--accent-hover);
+    }
+
+    .orphan-btn.del {
+      background: var(--surface-2);
+      color: var(--danger);
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+      padding: 7px 10px;
+    }
+
+    .orphan-btn.del:hover {
+      background: rgba(255, 69, 58, 0.14);
     }
 
     /* =====================================================================
-       RESPONSIVE BREAKPOINTS
+       BENTO CARDS & DETAIL PAGE
        ===================================================================== */
-    @media (max-width: 960px) {
-      .nav-pills { display: none; }
-      .mobile-nav { display: flex; }
-      .span-7, .span-5 { grid-column: span 12; }
-      .detail-hero { grid-template-columns: 1fr; }
-      .detail-hero .poster-wrap { max-width: 220px; margin: 0 auto; }
-      .add-layout { grid-template-columns: 1fr; }
-      .add-preview-sticky { position: static; max-width: 240px; margin: 0 auto; }
-    }
-
-    @media (max-width: 640px) {
-      .header-inner { padding: 10px 14px; }
-      .brand-sub, .spotlight-kbd, .hide-sm { display: none; }
-      .main { padding: 16px 14px 48px; }
-      .hero { padding: 28px 14px 24px; }
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .people-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .stats-grid { grid-template-columns: 1fr; }
-      .slider-row { grid-template-columns: 1fr; }
-      .bento-card { padding: 18px; }
-      .avatar-presets-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-  </style>
-</head>
-<body>
-  <!-- Sticky Glassmorphic Header -->
-  <header class="header">
-    <div class="header-inner">
-      <a href="#/" id="brandBtn" class="brand" title="На главную">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M5 4.6A1.6 1.6 0 0 1 7.45 3.25l12.2 7.4a1.6 1.6 0 0 1 0 2.7l-12.2 7.4A1.6 1.6 0 0 1 5 19.4V4.6z"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <span class="brand-title">Kinoshki</span>
-          <span class="brand-sub">IMDb • Личный рейтинг • Облако</span>
-        </div>
-      </a>
-
-      <nav class="nav-pills" aria-label="Навигация">
-        <a href="#/" class="nav-pill active" data-route="catalog">Каталог</a>
-        <a href="#/movies" class="nav-pill" data-route="movies">Фильмы</a>
-        <a href="#/series" class="nav-pill" data-route="series">Сериалы</a>
-        <a href="#/ratings" class="nav-pill" data-route="ratings">
-          Мои оценки <span class="badge-count" id="navCountDesktop">0</span>
-        </a>
-      </nav>
-
-      <div class="header-actions">
-        <a href="#/add" id="addNavBtn" class="pill-btn hide-sm" data-route="add" title="Добавить фильм вручную">+ Добавить фильм</a>
-        <a href="#/cloud" id="cloudNavBtn" class="pill-btn hide-sm" data-route="cloud" title="Настройка облака Firebase">
-          <span class="sync-dot local" id="headerCloudDot"></span>
-          <span>Облако</span>
-        </a>
-        <button id="themeToggleBtn" class="icon-btn" title="Переключить тему" aria-label="Сменить тему">
-          <span id="themeIcon">☀️</span>
-        </button>
-        <div id="authHeaderSlot">
-          <a href="#/profile" class="profile-pill" title="Настройки профиля">
-            <div class="avatar">K</div>
-            <span class="hide-sm">Профиль</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="mobile-nav">
-      <a href="#/" class="nav-pill active" data-route="catalog">Каталог</a>
-      <a href="#/movies" class="nav-pill" data-route="movies">Фильмы</a>
-      <a href="#/series" class="nav-pill" data-route="series">Сериалы</a>
-      <a href="#/ratings" class="nav-pill" data-route="ratings">
-        Мои оценки <span class="badge-count" id="navCountMobile">0</span>
-      </a>
-      <a href="#/add" class="nav-pill" data-route="add">+ Добавить</a>
-      <a href="#/cloud" class="nav-pill" data-route="cloud">Облако</a>
-    </div>
-  </header>
-
-  <main id="appMain" class="main"></main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <div>© 2026 <strong>Kinoshki</strong> — Поиск по IMDb, портреты актёров и облачная синхронизация оценок.</div>
-      <a href="#/cloud" style="display:flex;align-items:center;gap:8px;">
-        <span class="sync-dot local" id="footerSyncDot"></span>
-        <span id="footerSyncText">Локальный режим</span>
-      </a>
-    </div>
-  </footer>
-
-  <div id="toastWrap" class="toast-wrap"></div>
-
-  <!-- AUTH MODAL (Apple ID style sign-in / sign-up) -->
-  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 class="modal-title">Вход в аккаунт Kinoshki</h2>
-        <button class="modal-close" id="closeAuthModalBtn" aria-label="Закрыть">✕</button>
-      </div>
-      <div id="authModalBody"></div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. НАСТРОЙКА FIREBASE ДЛЯ GITHUB PAGES (ВСТАВЬТЕ ВАШИ 6 СТРОК НИЖЕ)
-    // =========================================================================
-    const CUSTOM_FIREBASE_CONFIG = null;
-
-    const FIRESTORE_RULES_SNIPPET = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /kinobaza_users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}`;
-
-    // =========================================================================
-    // 2. ВСТРОЕННЫЙ КАТАЛОГ: 24 КУЛЬТОВЫХ ФИЛЬМА И СЕРИАЛА (ТОЛЬКО IMDb)
-    // =========================================================================
-    const BUILTIN_CATALOG = [
-      {
-        id: 'imdb-tt0816692', imdbId: 'tt0816692', title: 'Интерстеллар', originalTitle: 'Interstellar',
-        type: 'movie', year: 2014, imdbRating: 8.7, country: 'США, Великобритания', duration: '169 мин.',
-        genres: ['Фантастика', 'Драма', 'Приключения'], colors: ['#0a2540', '#1d4ed8', '#f59e0b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Когда засуха и пыльные бури приводят человечество к продовольственному кризису, бывший пилот НАСА Купер отправляется сквозь червоточину возле Сатурна на поиски новой планеты для жизни, оставляя на Земле свою дочь Мёрф.',
-        cast: [
-          { name: 'Мэттью Макконахи', enName: 'Matthew McConaughey', role: 'Купер' },
-          { name: 'Энн Хэтэуэй', enName: 'Anne Hathaway', role: 'Амелия Брэнд' },
-          { name: 'Джессика Честейн', enName: 'Jessica Chastain', role: 'Мёрф' },
-          { name: 'Майкл Кейн', enName: 'Michael Caine', role: 'Профессор Брэнд' },
-          { name: 'Мэтт Дэймон', enName: 'Matt Damon', role: 'Доктор Манн' },
-          { name: 'Маккензи Фой', enName: 'Mackenzie Foy', role: 'Юная Мёрф' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
-          { role: 'Сценарист', name: 'Джонатан Нолан', enName: 'Jonathan Nolan' },
-          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' },
-          { role: 'Оператор', name: 'Хойте ван Хойтема', enName: 'Hoyte van Hoytema' }
-        ]
-      },
-      {
-        id: 'imdb-tt1375666', imdbId: 'tt1375666', title: 'Начало', originalTitle: 'Inception',
-        type: 'movie', year: 2010, imdbRating: 8.8, country: 'США, Великобритания', duration: '148 мин.',
-        genres: ['Фантастика', 'Боевик', 'Триллер'], colors: ['#0f172a', '#0284c7', '#38bdf8'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_UX500_.jpg',
-        plot: 'Талантливый вор Доминик Кобб крадёт ценные секреты из глубин подсознания во время сна. Чтобы вернуться к детям, он соглашается на почти невыполнимую задачу — не украсть, а внедрить идею.',
-        cast: [
-          { name: 'Леонардо ДиКаприо', enName: 'Leonardo DiCaprio', role: 'Доминик Кобб' },
-          { name: 'Джозеф Гордон-Левитт', enName: 'Joseph Gordon-Levitt', role: 'Артур' },
-          { name: 'Том Харди', enName: 'Tom Hardy', role: 'Имс' },
-          { name: 'Киллиан Мёрфи', enName: 'Cillian Murphy', role: 'Роберт Фишер' },
-          { name: 'Марион Котийяр', enName: 'Marion Cotillard', role: 'Мол' },
-          { name: 'Кэн Ватанабэ', enName: 'Ken Watanabe', role: 'Сайто' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
-          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' },
-          { role: 'Продюсер', name: 'Эмма Томас', enName: 'Emma Thomas' },
-          { role: 'Оператор', name: 'Уолли Пфистер', enName: 'Wally Pfister' }
-        ]
-      },
-      {
-        id: 'imdb-tt0111161', imdbId: 'tt0111161', title: 'Побег из Шоушенка', originalTitle: 'The Shawshank Redemption',
-        type: 'movie', year: 1994, imdbRating: 9.3, country: 'США', duration: '142 мин.',
-        genres: ['Драма'], colors: ['#111827', '#0e7490', '#94a3b8'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMDAyY2FhYjctNDc5OS00MDNlLThiMGUtY2UxYWVkNGY2ZjljXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Банкир Энди Дюфрейн приговорён к пожизненному заключению за убийство, которого не совершал. В стенах тюрьмы Шоушенк он находит верного друга Реда и два десятилетия хранит надежду на свободу.',
-        cast: [
-          { name: 'Тим Роббинс', enName: 'Tim Robbins', role: 'Энди Дюфрейн' },
-          { name: 'Морган Фримен', enName: 'Morgan Freeman', role: 'Ред' },
-          { name: 'Боб Гантон', enName: 'Bob Gunton', role: 'Начальник Нортон' },
-          { name: 'Клэнси Браун', enName: 'Clancy Brown', role: 'Капитан Хэдли' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Фрэнк Дарабонт', enName: 'Frank Darabont' },
-          { role: 'Автор оригинала', name: 'Стивен Кинг', enName: 'Stephen King' },
-          { role: 'Композитор', name: 'Томас Ньюман', enName: 'Thomas Newman' },
-          { role: 'Оператор', name: 'Роджер Дикинс', enName: 'Roger Deakins' }
-        ]
-      },
-      {
-        id: 'imdb-tt0120689', imdbId: 'tt0120689', title: 'Зелёная миля', originalTitle: 'The Green Mile',
-        type: 'movie', year: 1999, imdbRating: 8.6, country: 'США', duration: '189 мин.',
-        genres: ['Драма', 'Фэнтези', 'Криминал'], colors: ['#064e3b', '#047857', '#d97706'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTUxMzQyNjA5MF5BMl5BanBnXkFtZTYwOTU2NTY3._V1_UX500_.jpg',
-        plot: 'В блок смертников тюрьмы «Холодная гора» поступает гигант Джон Коффи, обвинённый в страшном преступлении. Надзиратель Пол Эджкомб обнаруживает, что великан обладает чудесным даром исцеления.',
-        cast: [
-          { name: 'Том Хэнкс', enName: 'Tom Hanks', role: 'Пол Эджкомб' },
-          { name: 'Майкл Кларк Дункан', enName: 'Michael Clarke Duncan', role: 'Джон Коффи' },
-          { name: 'Дэвид Морс', enName: 'David Morse', role: 'Брут Хауэлл' },
-          { name: 'Сэм Рокуэлл', enName: 'Sam Rockwell', role: 'Дикий Билл' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Фрэнк Дарабонт', enName: 'Frank Darabont' },
-          { role: 'Автор оригинала', name: 'Стивен Кинг', enName: 'Stephen King' },
-          { role: 'Композитор', name: 'Томас Ньюман', enName: 'Thomas Newman' }
-        ]
-      },
-      {
-        id: 'imdb-tt0468569', imdbId: 'tt0468569', title: 'Тёмный рыцарь', originalTitle: 'The Dark Knight',
-        type: 'movie', year: 2008, imdbRating: 9.0, country: 'США, Великобритания', duration: '152 мин.',
-        genres: ['Боевик', 'Криминал', 'Драма'], colors: ['#090d16', '#1e3a8a', '#64748b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_UX500_.jpg',
-        plot: 'Бэтмен, лейтенант Джим Гордон и прокурор Харви Дент очищают Готэм от преступности, но сталкиваются с гением хаоса — Джокером, который погружает город в анархию.',
-        cast: [
-          { name: 'Кристиан Бэйл', enName: 'Christian Bale', role: 'Брюс Уэйн / Бэтмен' },
-          { name: 'Хит Леджер', enName: 'Heath Ledger', role: 'Джокер' },
-          { name: 'Аарон Экхарт', enName: 'Aaron Eckhart', role: 'Харви Дент' },
-          { name: 'Гари Олдман', enName: 'Gary Oldman', role: 'Джим Гордон' },
-          { name: 'Майкл Кейн', enName: 'Michael Caine', role: 'Альфред' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
-          { role: 'Сценарист', name: 'Джонатан Нолан', enName: 'Jonathan Nolan' },
-          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
-        ]
-      },
-      {
-        id: 'imdb-tt0137523', imdbId: 'tt0137523', title: 'Бойцовский клуб', originalTitle: 'Fight Club',
-        type: 'movie', year: 1999, imdbRating: 8.8, country: 'США, Германия', duration: '139 мин.',
-        genres: ['Триллер', 'Драма', 'Криминал'], colors: ['#18181b', '#be185d', '#f43f5e'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjBiMjI1Y2M5XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Страдающий бессонницей офисный клерк знакомится с харизматичным торговцем мылом Тайлером Дёрденом. Вместе они создают подпольный Бойцовский клуб, перерастающий в анархистское движение.',
-        cast: [
-          { name: 'Эдвард Нортон', enName: 'Edward Norton', role: 'Рассказчик' },
-          { name: 'Брэд Питт', enName: 'Brad Pitt', role: 'Тайлер Дёрден' },
-          { name: 'Хелена Бонем Картер', enName: 'Helena Bonham Carter', role: 'Марла Сингер' },
-          { name: 'Джаред Лето', enName: 'Jared Leto', role: 'Ангельское Личико' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Дэвид Финчер', enName: 'David Fincher' },
-          { role: 'Сценарист', name: 'Джим Улс', enName: 'Jim Uhls' },
-          { role: 'Автор оригинала', name: 'Чак Паланик', enName: 'Chuck Palahniuk' }
-        ]
-      },
-      {
-        id: 'imdb-tt0109830', imdbId: 'tt0109830', title: 'Форрест Гамп', originalTitle: 'Forrest Gump',
-        type: 'movie', year: 1994, imdbRating: 8.8, country: 'США', duration: '142 мин.',
-        genres: ['Драма', 'Комедия', 'Мелодрама'], colors: ['#0c4a6e', '#0284c7', '#fde047'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNDYwNzVjMTItZmU5YS00YjQ5LTljYjgtMjY2NDVmYWMyNWFmXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Добродушный Форрест Гамп проживает удивительную жизнь, невольно становясь участником главных исторических событий США, и сквозь годы проносит любовь к подруге детства Дженни.',
-        cast: [
-          { name: 'Том Хэнкс', enName: 'Tom Hanks', role: 'Форрест Гамп' },
-          { name: 'Робин Райт', enName: 'Robin Wright', role: 'Дженни' },
-          { name: 'Гэри Синиз', enName: 'Gary Sinise', role: 'Лейтенант Дэн' },
-          { name: 'Салли Филд', enName: 'Sally Field', role: 'Миссис Гамп' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Роберт Земекис', enName: 'Robert Zemeckis' },
-          { role: 'Сценарист', name: 'Эрик Рот', enName: 'Eric Roth' },
-          { role: 'Композитор', name: 'Алан Сильвестри', enName: 'Alan Silvestri' }
-        ]
-      },
-      {
-        id: 'imdb-tt0110912', imdbId: 'tt0110912', title: 'Криминальное чтиво', originalTitle: 'Pulp Fiction',
-        type: 'movie', year: 1994, imdbRating: 8.9, country: 'США', duration: '154 мин.',
-        genres: ['Криминал', 'Драма', 'Триллер'], colors: ['#450a0a', '#b91c1c', '#f59e0b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Нелинейная криминальная мозаика Лос-Анджелеса, где переплетаются истории двух киллеров-философов, жены криминального босса и боксёра, отказавшегося сдать бой.',
-        cast: [
-          { name: 'Джон Траволта', enName: 'John Travolta', role: 'Винсент Вега' },
-          { name: 'Сэмюэл Л. Джексон', enName: 'Samuel L Jackson', role: 'Джулс Винфилд' },
-          { name: 'Ума Турман', enName: 'Uma Thurman', role: 'Мия Уоллес' },
-          { name: 'Брюс Уиллис', enName: 'Bruce Willis', role: 'Бутч Кулидж' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Квентин Тарантино', enName: 'Quentin Tarantino' },
-          { role: 'Сценарист', name: 'Роджер Эвери', enName: 'Roger Avary' },
-          { role: 'Продюсер', name: 'Лоуренс Бендер', enName: 'Lawrence Bender' }
-        ]
-      },
-      {
-        id: 'imdb-tt0133093', imdbId: 'tt0133093', title: 'Матрица', originalTitle: 'The Matrix',
-        type: 'movie', year: 1999, imdbRating: 8.7, country: 'США, Австралия', duration: '136 мин.',
-        genres: ['Фантастика', 'Боевик'], colors: ['#022c22', '#059669', '#22c55e'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Программист и хакер Нео узнаёт, что реальный мир — лишь компьютерная симуляция, созданная машинами для контроля над человечеством, и присоединяется к повстанцам Морфеуса.',
-        cast: [
-          { name: 'Киану Ривз', enName: 'Keanu Reeves', role: 'Нео' },
-          { name: 'Лоренс Фишбёрн', enName: 'Laurence Fishburne', role: 'Морфеус' },
-          { name: 'Кэрри-Энн Мосс', enName: 'Carrie-Anne Moss', role: 'Тринити' },
-          { name: 'Хьюго Уивинг', enName: 'Hugo Weaving', role: 'Агент Смит' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Лана Вачовски', enName: 'Lana Wachowski' },
-          { role: 'Режиссёр', name: 'Лилли Вачовски', enName: 'Lilly Wachowski' },
-          { role: 'Композитор', name: 'Дон Дэвис', enName: 'Don Davis' }
-        ]
-      },
-      {
-        id: 'imdb-tt0167260', imdbId: 'tt0167260', title: 'Властелин колец: Возвращение короля', originalTitle: 'The Lord of the Rings: The Return of the King',
-        type: 'movie', year: 2003, imdbRating: 9.0, country: 'Новая Зеландия, США', duration: '201 мин.',
-        genres: ['Фэнтези', 'Приключения', 'Драма'], colors: ['#292524', '#b45309', '#f59e0b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTZkMjBjNWMtZGI5OC00MGU0LTk4ZTItODg2NWM3NTVmNWQ4XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Повелитель тьмы Саурон направляет армии к Минас Тириту. Пока Арагорн собирает силы людей для решающей битвы, Фродо и Сэм приближаются к Роковой горе, чтобы уничтожить Кольцо Всевластья.',
-        cast: [
-          { name: 'Элайджа Вуд', enName: 'Elijah Wood', role: 'Фродо Бэггинс' },
-          { name: 'Вигго Мортенсен', enName: 'Viggo Mortensen', role: 'Арагорн' },
-          { name: 'Иэн Маккеллен', enName: 'Ian McKellen', role: 'Гэндальф' },
-          { name: 'Шон Эстин', enName: 'Sean Astin', role: 'Сэм' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Питер Джексон', enName: 'Peter Jackson' },
-          { role: 'Композитор', name: 'Говард Шор', enName: 'Howard Shore' },
-          { role: 'Сценарист', name: 'Фрэн Уолш', enName: 'Fran Walsh' }
-        ]
-      },
-      {
-        id: 'imdb-tt6751668', imdbId: 'tt6751668', title: 'Паразиты', originalTitle: 'Parasite',
-        type: 'movie', year: 2019, imdbRating: 8.5, country: 'Южная Корея', duration: '132 мин.',
-        genres: ['Триллер', 'Драма', 'Комедия'], colors: ['#14532d', '#1f2937', '#a3e635'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Бедная семья Ким хитроумно устраивается на работу в роскошный особняк богачей Пак, но однажды ночью открывает мрачную тайну этого дома.',
-        cast: [
-          { name: 'Сон Кан-хо', enName: 'Song Kang-ho', role: 'Ким Ки-тхэк' },
-          { name: 'Чхве У-щик', enName: 'Choi Woo-shik', role: 'Ким Ки-у' },
-          { name: 'Пак Со-дам', enName: 'Park So-dam', role: 'Ким Ки-джон' },
-          { name: 'Чо Ё-джон', enName: 'Cho Yeo-jeong', role: 'Ён-гё' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Пон Джун-хо', enName: 'Bong Joon Ho' },
-          { role: 'Композитор', name: 'Чон Джэ-иль', enName: 'Jung Jae-il' }
-        ]
-      },
-      {
-        id: 'imdb-tt15398776', imdbId: 'tt15398776', title: 'Оппенгеймер', originalTitle: 'Oppenheimer',
-        type: 'movie', year: 2023, imdbRating: 8.3, country: 'США, Великобритания', duration: '180 мин.',
-        genres: ['Биография', 'Драма', 'История'], colors: ['#431407', '#ea580c', '#facc15'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'История американского физика-теоретика Роберта Оппенгеймера, возглавившего Манхэттенский проект по созданию первого ядерного оружия, и последовавших за этим политических слушаний.',
-        cast: [
-          { name: 'Киллиан Мёрфи', enName: 'Cillian Murphy', role: 'Роберт Оппенгеймер' },
-          { name: 'Эмили Блант', enName: 'Emily Blunt', role: 'Китти Оппенгеймер' },
-          { name: 'Роберт Дауни мл.', enName: 'Robert Downey Jr', role: 'Льюис Штраусс' },
-          { name: 'Мэтт Дэймон', enName: 'Matt Damon', role: 'Лесли Гровс' },
-          { name: 'Флоренс Пью', enName: 'Florence Pugh', role: 'Джин Тэтлок' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
-          { role: 'Композитор', name: 'Людвиг Йоранссон', enName: 'Ludwig Goransson' },
-          { role: 'Оператор', name: 'Хойте ван Хойтема', enName: 'Hoyte van Hoytema' }
-        ]
-      },
-      {
-        id: 'imdb-tt15239678', imdbId: 'tt15239678', title: 'Дюна: Часть вторая', originalTitle: 'Dune: Part Two',
-        type: 'movie', year: 2024, imdbRating: 8.5, country: 'США, Канада', duration: '166 мин.',
-        genres: ['Фантастика', 'Боевик', 'Драма'], colors: ['#451a03', '#c2410c', '#fbbf24'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Пол Атрейдес объединяется с Чани и фрименами на пустынной планете Арракис, чтобы отомстить за гибель семьи и сделать выбор между любовью и судьбой вселенной.',
-        cast: [
-          { name: 'Тимоти Шаламе', enName: 'Timothee Chalamet', role: 'Пол Атрейдес' },
-          { name: 'Зендея', enName: 'Zendaya', role: 'Чани' },
-          { name: 'Ребекка Фергюсон', enName: 'Rebecca Ferguson', role: 'Леди Джессика' },
-          { name: 'Остин Батлер', enName: 'Austin Butler', role: 'Фейд-Раута' },
-          { name: 'Хавьер Бардем', enName: 'Javier Bardem', role: 'Стилгар' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Дени Вильнёв', enName: 'Denis Villeneuve' },
-          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' },
-          { role: 'Оператор', name: 'Грег Фрэйзер', enName: 'Greig Fraser' }
-        ]
-      },
-      {
-        id: 'imdb-tt1675434', imdbId: 'tt1675434', title: '1+1', originalTitle: 'The Intouchables',
-        type: 'movie', year: 2011, imdbRating: 8.5, country: 'Франция', duration: '112 мин.',
-        genres: ['Драма', 'Комедия', 'Биография'], colors: ['#1e1b4b', '#4338ca', '#fb923c'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTYxNDA3MDQwNl5BMl5BanBnXkFtZTcwNTU4Mzc1Nw@@._V1_UX500_.jpg',
-        plot: 'Пострадавший в результате несчастного случая богатый аристократ Филипп нанимает в помощники Дрисса — парня из пригорода. Несмотря на разницу миров, между ними рождается настоящая дружба.',
-        cast: [
-          { name: 'Франсуа Клюзе', enName: 'Francois Cluzet', role: 'Филипп' },
-          { name: 'Омар Си', enName: 'Omar Sy', role: 'Дрисс' },
-          { name: 'Анн Ле Ни', enName: 'Anne Le Ny', role: 'Ивонн' },
-          { name: 'Одри Флёро', enName: 'Audrey Fleurot', role: 'Магали' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Оливье Накаш', enName: 'Olivier Nakache' },
-          { role: 'Режиссёр', name: 'Эрик Толедано', enName: 'Eric Toledano' },
-          { role: 'Композитор', name: 'Людовико Эйнауди', enName: 'Ludovico Einaudi' }
-        ]
-      },
-      {
-        id: 'imdb-tt0993846', imdbId: 'tt0993846', title: 'Волк с Уолл-стрит', originalTitle: 'The Wolf of Wall Street',
-        type: 'movie', year: 2013, imdbRating: 8.2, country: 'США', duration: '180 мин.',
-        genres: ['Драма', 'Криминал', 'Биография'], colors: ['#1e293b', '#0f766e', '#f59e0b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjIxMjgxNTk0MF5BMl5BanBnXkFtZTgwNjIyOTg2MDE@._V1_UX500_.jpg',
-        plot: 'История головокружительного взлёта и падения нью-йоркского брокера Джордана Белфорта, основавшего одну из самых скандальных брокерских контор на Уолл-стрит.',
-        cast: [
-          { name: 'Леонардо ДиКаприо', enName: 'Leonardo DiCaprio', role: 'Джордан Белфорт' },
-          { name: 'Джона Хилл', enName: 'Jonah Hill', role: 'Донни Азофф' },
-          { name: 'Марго Робби', enName: 'Margot Robbie', role: 'Наоми Лапалья' },
-          { name: 'Мэттью Макконахи', enName: 'Matthew McConaughey', role: 'Марк Ханна' }
-        ],
-        crew: [
-          { role: 'Режиссёр', name: 'Мартин Скорсезе', enName: 'Martin Scorsese' },
-          { role: 'Сценарист', name: 'Теренс Уинтер', enName: 'Terence Winter' },
-          { role: 'Оператор', name: 'Родриго Прието', enName: 'Rodrigo Prieto' }
-        ]
-      },
-      {
-        id: 'imdb-tt0245429', imdbId: 'tt0245429', title: 'Унесённые призраками', originalTitle: 'Spirited Away',
-        type: 'movie', year: 2001, imdbRating: 8.6, country: 'Япония', duration: '125 мин.',
-        genres: ['Аниме', 'Фэнтези', 'Приключения'], colors: ['#0f172a', '#0284c7', '#f43f5e'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTEyNmEwOWUtYzkyOC00ZTQ4LTllZmUtMjk0Y2YwOGUzYjRiXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Десятилетняя Тихиро с родителями попадает в загадочный мир духов, где её родителей превращают в свиней. Чтобы спасти их, девочке приходится устроиться на работу в купальни колдуньи Юбабы.',
-        cast: [
-          { name: 'Руми Хиираги', enName: 'Rumi Hiiragi', role: 'Тихиро (голос)' },
-          { name: 'Мию Ирино', enName: 'Miyu Irino', role: 'Хаку (голос)' },
-          { name: 'Мари Нацуки', enName: 'Mari Natsuki', role: 'Юбаба (голос)' }
-        ],
-        crew: [
-          { role: 'Режиссёр и сценарист', name: 'Хаяо Миядзаки', enName: 'Hayao Miyazaki' },
-          { role: 'Композитор', name: 'Дзё Хисаиси', enName: 'Joe Hisaishi' },
-          { role: 'Продюсер', name: 'Тосио Судзуки', enName: 'Toshio Suzuki' }
-        ]
-      },
-      {
-        id: 'imdb-tt0903747', imdbId: 'tt0903747', title: 'Во все тяжкие', originalTitle: 'Breaking Bad',
-        type: 'series', year: 2008, imdbRating: 9.5, country: 'США', duration: '5 сезонов',
-        genres: ['Криминал', 'Драма', 'Триллер'], colors: ['#052e16', '#15803d', '#eab308'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Школьный учитель химии Уолтер Уайт узнаёт о смертельном диагнозе и, желая обеспечить семью, начинает варить метамфетамин с бывшим учеником Джесси Пинкманом, превращаясь в наркобарона Хайзенберга.',
-        cast: [
-          { name: 'Брайан Крэнстон', enName: 'Bryan Cranston', role: 'Уолтер Уайт' },
-          { name: 'Аарон Пол', enName: 'Aaron Paul', role: 'Джесси Пинкман' },
-          { name: 'Боб Оденкёрк', enName: 'Bob Odenkirk', role: 'Сол Гудман' },
-          { name: 'Джанкарло Эспозито', enName: 'Giancarlo Esposito', role: 'Гус Фринг' },
-          { name: 'Анна Ганн', enName: 'Anna Gunn', role: 'Скайлер Уайт' }
-        ],
-        crew: [
-          { role: 'Создатель', name: 'Винс Гиллиган', enName: 'Vince Gilligan' },
-          { role: 'Сценарист', name: 'Питер Гулд', enName: 'Peter Gould' },
-          { role: 'Композитор', name: 'Дэйв Портер', enName: 'Dave Porter' }
-        ]
-      },
-      {
-        id: 'imdb-tt0944947', imdbId: 'tt0944947', title: 'Игра престолов', originalTitle: 'Game of Thrones',
-        type: 'series', year: 2011, imdbRating: 9.2, country: 'США, Великобритания', duration: '8 сезонов',
-        genres: ['Фэнтези', 'Драма', 'Приключения'], colors: ['#0f172a', '#334155', '#dc2626'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTNhMDJmNmYtNDQ5OS00ODdlLWE0ZDAtZTgyYTIwNDY3OTU3XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Благородные дома Вестероса ведут беспощадную войну за Железный трон Семи Королевств, пока за морем растут драконы, а на Севере пробуждается древняя армия Белых Ходоков.',
-        cast: [
-          { name: 'Питер Динклэйдж', enName: 'Peter Dinklage', role: 'Тирион Ланнистер' },
-          { name: 'Эмилия Кларк', enName: 'Emilia Clarke', role: 'Дейенерис Таргариен' },
-          { name: 'Кит Харингтон', enName: 'Kit Harington', role: 'Джон Сноу' },
-          { name: 'Лина Хиди', enName: 'Lena Headey', role: 'Серсея Ланнистер' }
-        ],
-        crew: [
-          { role: 'Шоураннер', name: 'Дэвид Бениофф', enName: 'David Benioff' },
-          { role: 'Композитор', name: 'Рамин Джавади', enName: 'Ramin Djawadi' },
-          { role: 'Автор оригинала', name: 'Джордж Р. Р. Мартин', enName: 'George RR Martin' }
-        ]
-      },
-      {
-        id: 'imdb-tt2356777', imdbId: 'tt2356777', title: 'Настоящий детектив', originalTitle: 'True Detective',
-        type: 'series', year: 2014, imdbRating: 8.9, country: 'США', duration: '4 сезона',
-        genres: ['Детектив', 'Криминал', 'Драма'], colors: ['#1c1917', '#78350f', '#a8a29e'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYjgwYzA1NWMtNDYyZi00ZGQyLWI5NTktMDYwZjE2OTIwZWEwXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Антология мрачных расследований. В первом сезоне два детектива из Луизианы — философ-пессимист Раст Коул и прагматик Марти Харт — на протяжении 17 лет охотятся за ритуальным убийцей.',
-        cast: [
-          { name: 'Мэттью Макконахи', enName: 'Matthew McConaughey', role: 'Раст Коул' },
-          { name: 'Вуди Харрельсон', enName: 'Woody Harrelson', role: 'Марти Харт' },
-          { name: 'Мишель Монахэн', enName: 'Michelle Monaghan', role: 'Мэгги Харт' }
-        ],
-        crew: [
-          { role: 'Создатель', name: 'Ник Пиццолатто', enName: 'Nic Pizzolatto' },
-          { role: 'Режиссёр (1 сезон)', name: 'Кэри Фукунага', enName: 'Cary Joji Fukunaga' }
-        ]
-      },
-      {
-        id: 'imdb-tt4574334', imdbId: 'tt4574334', title: 'Очень странные дела', originalTitle: 'Stranger Things',
-        type: 'series', year: 2016, imdbRating: 8.7, country: 'США', duration: '5 сезонов',
-        genres: ['Фантастика', 'Ужасы', 'Триллер'], colors: ['#450a0a', '#991b1b', '#1e1b4b'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjg2NmM0MTEtYWY2Yy00NmFlLTllNTMtMjVkZjEwMGVlNzdjXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'В тихом городке Хоукинс 1980-х исчезает мальчик. В поисках друга ребята встречают девочку с телекинетическими способностями, сбежавшую из лаборатории, и открывают тайну мрачной Изнанки.',
-        cast: [
-          { name: 'Милли Бобби Браун', enName: 'Millie Bobby Brown', role: 'Одиннадцать' },
-          { name: 'Финн Вулфхард', enName: 'Finn Wolfhard', role: 'Майк Уилер' },
-          { name: 'Дэвид Харбор', enName: 'David Harbour', role: 'Джим Хоппер' },
-          { name: 'Вайнона Райдер', enName: 'Winona Ryder', role: 'Джойс Байерс' }
-        ],
-        crew: [
-          { role: 'Создатель', name: 'Мэтт Даффер', enName: 'Matt Duffer' },
-          { role: 'Создатель', name: 'Росс Даффер', enName: 'Ross Duffer' },
-          { role: 'Продюсер', name: 'Шон Леви', enName: 'Shawn Levy' }
-        ]
-      },
-      {
-        id: 'imdb-tt7366338', imdbId: 'tt7366338', title: 'Чернобыль', originalTitle: 'Chernobyl',
-        type: 'series', year: 2019, imdbRating: 9.3, country: 'США, Великобритания', duration: '1 сезон (5 серий)',
-        genres: ['Драма', 'История', 'Триллер'], colors: ['#1c1917', '#3f6212', '#84cc16'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTdkN2QwMDItMDVhNS00ZjFiLWEzNTctMzY5ODQzYWNkMDllXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Реконструкция событий после взрыва на Чернобыльской АЭС в апреле 1986 года: учёный Валерий Легасов и зампред Совмина Борис Щербина пытаются ликвидировать катастрофу и раскрыть её причины.',
-        cast: [
-          { name: 'Джаред Харрис', enName: 'Jared Harris', role: 'Валерий Легасов' },
-          { name: 'Стеллан Скарсгард', enName: 'Stellan Skarsgard', role: 'Борис Щербина' },
-          { name: 'Эмили Уотсон', enName: 'Emily Watson', role: 'Ульяна Хомюк' }
-        ],
-        crew: [
-          { role: 'Создатель и сценарист', name: 'Крэйг Мэйзин', enName: 'Craig Mazin' },
-          { role: 'Режиссёр', name: 'Йохан Ренк', enName: 'Johan Renck' },
-          { role: 'Композитор', name: 'Хильдур Гуднадоуттир', enName: 'Hildur Gudnadottir' }
-        ]
-      },
-      {
-        id: 'imdb-tt0141842', imdbId: 'tt0141842', title: 'Клан Сопрано', originalTitle: 'The Sopranos',
-        type: 'series', year: 1999, imdbRating: 9.2, country: 'США', duration: '6 сезонов',
-        genres: ['Криминал', 'Драма'], colors: ['#18181b', '#7f1d1d', '#d4d4d8'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjRmMTNiMTQtMDg1ZS00MGM1LWE1MGUtYjEzMGFjNWUzOWRkXkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Босс мафии Северного Джерси Тони Сопрано балансирует между жестоким криминальным бизнесом, сложными отношениями в семье и тайными сеансами у психотерапевта из-за панических атак.',
-        cast: [
-          { name: 'Джеймс Гандольфини', enName: 'James Gandolfini', role: 'Тони Сопрано' },
-          { name: 'Лоррейн Бракко', enName: 'Lorraine Bracco', role: 'Доктор Мелфи' },
-          { name: 'Иди Фалко', enName: 'Edie Falco', role: 'Кармела Сопрано' },
-          { name: 'Майкл Империоли', enName: 'Michael Imperioli', role: 'Кристофер Молтисанти' }
-        ],
-        crew: [
-          { role: 'Создатель', name: 'Дэвид Чейз', enName: 'David Chase' },
-          { role: 'Сценарист', name: 'Теренс Уинтер', enName: 'Terence Winter' }
-        ]
-      },
-      {
-        id: 'imdb-tt1475582', imdbId: 'tt1475582', title: 'Шерлок', originalTitle: 'Sherlock',
-        type: 'series', year: 2010, imdbRating: 9.1, country: 'Великобритания', duration: '4 сезона',
-        genres: ['Детектив', 'Криминал', 'Драма'], colors: ['#0f172a', '#1d4ed8', '#60a5fa'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTQzNGZjNDEtOTMwYjItMzdkNy00ZjQ1LWE0MTYtMGUyYWNhNDQ3NTQ1XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'Современная адаптация произведений Артура Конан Дойла: эксцентричный «консультирующий детектив» Шерлок Холмс и военный врач Джон Ватсон расследуют самые запутанные преступления в Лондоне.',
-        cast: [
-          { name: 'Бенедикт Камбербэтч', enName: 'Benedict Cumberbatch', role: 'Шерлок Холмс' },
-          { name: 'Мартин Фриман', enName: 'Martin Freeman', role: 'Джон Ватсон' },
-          { name: 'Эндрю Скотт', enName: 'Andrew Scott', role: 'Джим Мориарти' },
-          { name: 'Марк Гэтисс', enName: 'Mark Gatiss', role: 'Майкрофт Холмс' }
-        ],
-        crew: [
-          { role: 'Создатель', name: 'Стивен Моффат', enName: 'Steven Moffat' },
-          { role: 'Создатель', name: 'Марк Гэтисс', enName: 'Mark Gatiss' },
-          { role: 'Композитор', name: 'Дэвид Арнольд', enName: 'David Arnold' }
-        ]
-      },
-      {
-        id: 'imdb-tt11126994', imdbId: 'tt11126994', title: 'Аркейн', originalTitle: 'Arcane',
-        type: 'series', year: 2021, imdbRating: 9.0, country: 'США, Франция', duration: '2 сезона',
-        genres: ['Мультфильм', 'Фантастика', 'Фэнтези'], colors: ['#1e1b4b', '#be185d', '#06b6d4'],
-        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BOWJhYjdjNWEtMWFmNC00ZjNkLThlZGEtN2NkM2U3NTVmNWQ4XkEyXkFqcGc@._V1_UX500_.jpg',
-        plot: 'На фоне нарастающего конфликта между процветающим Пилтовером и мрачным подземным Зауном две сестры — Вай и Джинкс — оказываются по разные стороны баррикад.',
-        cast: [
-          { name: 'Хейли Стайнфелд', enName: 'Hailee Steinfeld', role: 'Вай (голос)' },
-          { name: 'Элла Пернелл', enName: 'Ella Purnell', role: 'Джинкс (голос)' },
-          { name: 'Кевин Алехандро', enName: 'Kevin Alejandro', role: 'Джейс (голос)' },
-          { name: 'Кэти Льюнг', enName: 'Katie Leung', role: 'Кейтлин (голос)' }
-        ],
+<!-- ... existing code ... -->
         crew: [
           { role: 'Создатель', name: 'Кристиан Линке', enName: 'Christian Linke' },
           { role: 'Создатель', name: 'Алекс Йи', enName: 'Alex Yee' }
+        ]
+      },
+      {
+        id: 'imdb-tt3581920', imdbId: 'tt3581920', title: 'Одни из нас', originalTitle: 'The Last of Us',
+        type: 'series', year: 2023, imdbRating: 8.7, country: 'США, Канада', duration: '2 сезона',
+        genres: ['Драма', 'Фантастика', 'Боевик'], colors: ['#14532d', '#365314', '#ca8a04'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BY2JiNjU3NWYtMTRlYS00NzY3LWE2NDQtZGFkNWE2MDU4OTExXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Спустя двадцать лет после глобальной пандемии контрабандист Джоэл должен вывести четырнадцатилетнюю Элли из строгой карантинной зоны через разрушенные США.',
+        cast: [
+          { name: 'Педро Паскаль', enName: 'Pedro Pascal', role: 'Джоэл Миллер' },
+          { name: 'Белла Рамзи', enName: 'Bella Ramsey', role: 'Элли' },
+          { name: 'Анна Торв', enName: 'Anna Torv', role: 'Тесс' },
+          { name: 'Ник Офферман', enName: 'Nick Offerman', role: 'Билл' }
+        ],
+        crew: [
+          { role: 'Создатель и сценарист', name: 'Крэйг Мэйзин', enName: 'Craig Mazin' },
+          { role: 'Создатель и сценарист', name: 'Нил Дракманн', enName: 'Neil Druckmann' },
+          { role: 'Композитор', name: 'Густаво Сантаолалья', enName: 'Gustavo Santaolalla' }
+        ]
+      },
+      {
+        id: 'imdb-tt1190634', imdbId: 'tt1190634', title: 'Пацаны', originalTitle: 'The Boys',
+        type: 'series', year: 2019, imdbRating: 8.7, country: 'США', duration: '4 сезона',
+        genres: ['Боевик', 'Комедия', 'Криминал'], colors: ['#1e1b4b', '#991b1b', '#f59e0b'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMWJlN2U5MzItNjU4My00NTM2LWFjOWItOWFiNjg3ZTMxZDY1XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'В мире, где супергерои стали продажными медийными звёздами корпорации Vought, группа мстителей без суперсил решает вывести их на чистую воду.',
+        cast: [
+          { name: 'Карл Урбан', enName: 'Karl Urban', role: 'Билли Бутчер' },
+          { name: 'Джек Куэйд', enName: 'Jack Quaid', role: 'Хьюи Кэмпбелл' },
+          { name: 'Энтони Старр', enName: 'Antony Starr', role: 'Хоумлендер' },
+          { name: 'Эрин Мориарти', enName: 'Erin Moriarty', role: 'Старлайт' }
+        ],
+        crew: [
+          { role: 'Шоураннер', name: 'Эрик Крипке', enName: 'Eric Kripke' },
+          { role: 'Продюсер', name: 'Сет Роген', enName: 'Seth Rogen' }
+        ]
+      },
+      {
+        id: 'imdb-tt11280740', imdbId: 'tt11280740', title: 'Разделение', originalTitle: 'Severance',
+        type: 'series', year: 2022, imdbRating: 8.7, country: 'США', duration: '2 сезона',
+        genres: ['Фантастика', 'Триллер', 'Драма'], colors: ['#0f172a', '#0369a1', '#38bdf8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BZDI5YzJhODQtMzQyNy00YWNmLWIxMjUtNDBjNjA5YWRjMzExXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Сотрудники корпорации Lumon соглашаются на хирургическую процедуру «разделения», отделяющую их рабочие воспоминания от личной жизни. Вскоре они начинают подозревать, чем на самом деле занимается компания.',
+        cast: [
+          { name: 'Адам Скотт', enName: 'Adam Scott', role: 'Марк Скаут' },
+          { name: 'Бритт Лоуэр', enName: 'Britt Lower', role: 'Хелли Риггс' },
+          { name: 'Зак Черри', enName: 'Zach Cherry', role: 'Дилан Джордж' },
+          { name: 'Джон Туртурро', enName: 'John Turturro', role: 'Ирвинг Бейлиф' }
+        ],
+        crew: [
+          { role: 'Создатель', name: 'Дэн Эриксон', enName: 'Dan Erickson' },
+          { role: 'Режиссёр и продюсер', name: 'Бен Стиллер', enName: 'Ben Stiller' }
         ]
       }
     ];
@@ -1835,1051 +150,307 @@ service cloud.firestore {
       FB_CONFIG: 'kb100_firebase_config_v3',
       THEME: 'kb100_theme_v3',
       PEOPLE_CACHE: 'kinobaza_imdb_people_v1',
+      POSTER_CACHE: 'kinoshki_imdb_posters_v1',
       TRANSLATE_CACHE: 'kinobaza_ru_translate_v1'
     };
-
-    const AVATAR_PRESETS = [
-      { id: 'p1', emoji: '🎬', bg: 'linear-gradient(135deg, #0a84ff, #5e5ce6)' },
-      { id: 'p2', emoji: '🍿', bg: 'linear-gradient(135deg, #ff5500, #ff9f0a)' },
-      { id: 'p3', emoji: '🎥', bg: 'linear-gradient(135deg, #30d158, #00c7be)' },
-      { id: 'p4', emoji: '🌟', bg: 'linear-gradient(135deg, #f5c518, #ff6b00)' },
-      { id: 'p5', emoji: '🚀', bg: 'linear-gradient(135deg, #1d4ed8, #06b6d4)' },
-      { id: 'p6', emoji: '🦊', bg: 'linear-gradient(135deg, #ea580c, #dc2626)' },
-      { id: 'p7', emoji: '👾', bg: 'linear-gradient(135deg, #9333ea, #ec4899)' },
-      { id: 'p8', emoji: '🕶️', bg: 'linear-gradient(135deg, #1f2937, #4b5563)' }
-    ];
-
-    const readLS = (k, fbVal) => {
-      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fbVal; } catch { return fbVal; }
-    };
-    const writeLS = (k, v) => {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-    };
-    const sanitizeForFirestore = (obj) => JSON.parse(JSON.stringify(obj));
-
-    // Migrate old v3 data seamlessly if present
-    function loadInitialData() {
-      const r4 = readLS(KEYS.RATINGS, null);
-      const r3 = readLS('kb100_ratings_v3', {});
-      const f4 = readLS(KEYS.CUSTOM_FILMS, null);
-      const f3 = readLS('kb100_custom_films_v3', {});
-      return {
-        ratings: r4 !== null ? r4 : r3,
-        customFilms: f4 !== null ? f4 : f3
-      };
-    }
-
-    const initialData = loadInitialData();
-
-    const state = {
-      route: 'catalog', // catalog | movies | series | ratings | movie | profile | cloud | add
-      selectedId: null,
-      lastListHash: '#/',
-      searchQuery: '',
-      parsedSearch: { cleanQuery: '', targetYear: null, typeFilter: null, translatedEn: '' },
-      ignoreYearFilter: false,
-      ignoreTypeFilter: false,
-      searchResults: [],
-      isSearching: false,
-      myFilter: 'all',
-      mySort: 'desc',
-      ratings: initialData.ratings,
-      customFilms: initialData.customFilms,
-      profile: readLS(KEYS.PROFILE, { nickname: '', avatar: '', updatedAt: 0 }),
-      theme: readLS(KEYS.THEME, 'dark'),
+// ... existing code ...
       peopleCache: readLS(KEYS.PEOPLE_CACHE, {}),
+      posterCache: readLS(KEYS.POSTER_CACHE, {}),
       translateCache: readLS(KEYS.TRANSLATE_CACHE, {}),
+      // Rebind modal state for orphan/legacy ratings
+      rebindState: null, // { oldId, score, note, updatedAt, query, results, searching }
       // Cloud & Auth
-      fbReady: false,
-      fbConfigured: false,
-      user: null,
-      syncStatus: 'local', // local | syncing | synced | error
-      syncErrorText: '',
-      cloudRatingsCount: 0,
-      lastSyncAt: null,
-      authTab: 'login',
-      authError: '',
-      authInfo: '',
-      draftProfile: null,
-      addDraft: {
-        title: '',
-        originalTitle: '',
-        year: 2024,
-        type: 'movie',
-        genres: '',
-        duration: '',
-        imdbId: '',
-        posterUrl: '',
-        crew: '',
-        cast: '',
-        plot: '',
-        useInitialRating: false,
-        initialScore: 85
-      }
-    };
-
-    let fb = { app: null, auth: null, db: null, modAuth: null, modFs: null, unsubSnapshot: null };
-
-    // =========================================================================
-    // 4. UTILITIES, IMDb POSTERS & IMDb v3 PORTRAIT LOADER
-    // =========================================================================
-    function esc(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function getInitials(name) {
-      if (!name) return '?';
-      const p = name.trim().split(/\s+/);
-      return (p.length > 1 ? p[0][0] + p[1][0] : p[0].slice(0, 2)).toUpperCase();
-    }
-
-    function getScoreMeta(score) {
-      const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
-      if (s >= 90) return { label: 'Шедевр', color: '#f5c518', bg: '#f5c518', fg: '#000' };
-      if (s >= 75) return { label: 'Отлично', color: '#30d158', bg: '#30d158', fg: '#000' };
-      if (s >= 60) return { label: 'Хорошо', color: '#0a84ff', bg: '#0a84ff', fg: '#fff' };
-      if (s >= 40) return { label: 'Средне', color: '#ff9f0a', bg: '#ff9f0a', fg: '#000' };
-      return { label: 'Слабо', color: '#ff453a', bg: '#ff453a', fg: '#fff' };
-    }
-
+// ... existing code ...
     function getActiveRatingsEntries() {
       return Object.entries(state.ratings).filter(([, r]) => r && !r.deleted && typeof r.score === 'number');
     }
 
-    function showToast(msg, color = 'var(--success)') {
-      const wrap = document.getElementById('toastWrap');
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;"></span><span>${esc(msg)}</span>`;
-      wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        el.style.transition = 'all 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, 3200);
+    // Unified single source of truth for header counter, stats & "My Ratings" grid
+    function getActiveRatingItems() {
+      const catalogMap = new Map();
+      BUILTIN_CATALOG.forEach((m) => catalogMap.set(m.id, m));
+      Object.values(state.customFilms).forEach((m) => { if (m && m.id) catalogMap.set(m.id, m); });
+      state.searchResults.forEach((m) => { if (m && m.id && !catalogMap.has(m.id)) catalogMap.set(m.id, m); });
+
+      return getActiveRatingsEntries().map(([id, data]) => {
+        let item = catalogMap.get(id);
+
+        if (!item && data.meta && data.meta.title) {
+          item = {
+            id,
+            imdbId: data.meta.imdbId || (id.startsWith('imdb-') ? id.slice(5) : (id.startsWith('tt') ? id : '')),
+            title: data.meta.title,
+            originalTitle: data.meta.origTitle || data.meta.originalTitle || '',
+            year: data.meta.year || 2024,
+            type: data.meta.type || 'movie',
+            genres: Array.isArray(data.meta.genres) ? data.meta.genres : [],
+            posterUrl: data.meta.poster || '',
+            imdbPoster: data.meta.poster || '',
+            imdbRating: data.meta.imdbRating || 0,
+            country: data.meta.country || 'IMDb',
+            duration: data.meta.duration || '—',
+            plot: data.meta.desc || data.meta.plot || '',
+            cast: Array.isArray(data.meta.actors) ? data.meta.actors : [],
+            crew: Array.isArray(data.meta.creators) ? data.meta.creators : [],
+            colors: ['#1e1b4b', '#0a84ff', '#30d158']
+          };
+        }
+
+        if (item) {
+          return { id, item, data, isOrphan: false };
+        }
+
+        // Legacy/orphan record whose metadata hasn't been resolved yet
+        const extractedImdb = id.startsWith('imdb-tt') ? id.slice(5) : (/^tt\d+$/.test(id) ? id : '');
+        return {
+          id,
+          data,
+          isOrphan: true,
+          extractedImdb,
+          item: {
+            id,
+            imdbId: extractedImdb,
+            title: extractedImdb ? `Загрузка из IMDb (${extractedImdb})...` : 'Оценка из прошлой версии',
+            originalTitle: `Старый ID: ${id}`,
+            year: new Date(data.updatedAt || Date.now()).getFullYear(),
+            type: 'movie',
+            genres: ['Требуется привязка к IMDb'],
+            imdbRating: 0
+          }
+        };
+      });
     }
 
-    function copyText(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(successMsg);
+    function buildRatingMetaSnapshot(item) {
+      if (!item) return null;
+      const cachedPoster = (item.imdbId && state.posterCache[item.imdbId]) ||
+                           (item.id && state.posterCache[item.id]) || '';
+      return {
+        title: item.title || '',
+        origTitle: item.originalTitle || '',
+        year: item.year || 2024,
+        type: item.type || 'movie',
+        genres: Array.isArray(item.genres) ? item.genres : [],
+        poster: cachedPoster || item.posterUrl || item.imdbPoster || '',
+        imdbId: item.imdbId || '',
+        imdbRating: item.imdbRating || 0,
+        country: item.country || '',
+        duration: item.duration || '',
+        desc: item.plot || '',
+        actors: Array.isArray(item.cast) ? item.cast : [],
+        creators: Array.isArray(item.crew) ? item.crew : []
+      };
     }
 
-    // IMDb Poster Chain (no external services other than IMDb)
+    // Automatically recover legacy imdb-tt... / tt... ratings via IMDb suggestion JSONP
+    const resolvingLegacyIds = new Set();
+    async function recoverLegacyImdbRatings() {
+      const orphans = getActiveRatingItems().filter((x) => x.isOrphan && x.extractedImdb && !resolvingLegacyIds.has(x.id));
+      if (!orphans.length) return;
+
+      let changed = false;
+      for (const entry of orphans) {
+        resolvingLegacyIds.add(entry.id);
+        const list = await imdbV3Request(entry.extractedImdb);
+        const match = list.find((x) => x.id === entry.extractedImdb) || list.find((x) => x.id && x.id.startsWith('tt'));
+        if (match && match.l) {
+          const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(String(match.qid || match.q || ''));
+          const actors = (match.s || '').split(',').map((s) => s.trim()).filter(Boolean);
+          const poster = match.i && match.i[0] ? match.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg') : '';
+          const recoveredFilm = {
+            id: entry.id,
+            imdbId: match.id,
+            title: match.l,
+            originalTitle: match.l,
+            type: isSeries ? 'series' : 'movie',
+            year: Number(match.y) || 2024,
+            imdbRating: 0,
+            imdbPoster: poster,
+            posterUrl: poster,
+            genres: [isSeries ? 'Сериал IMDb' : 'Фильм IMDb'],
+            country: 'IMDb',
+            duration: '—',
+            plot: `Восстановлено из базы IMDb (${match.id}). В главных ролях: ${match.s || 'уточняется'}.`,
+            cast: actors.map((a) => ({ name: a, enName: a, role: 'В ролях' })),
+            crew: [{ role: 'Источник', name: 'База IMDb', enName: '' }],
+            updatedAt: Date.now()
+          };
+          state.customFilms[entry.id] = recoveredFilm;
+          state.ratings[entry.id] = {
+            ...state.ratings[entry.id],
+            meta: buildRatingMetaSnapshot(recoveredFilm)
+          };
+          if (poster) {
+            state.posterCache[match.id] = poster;
+            state.posterCache[entry.id] = poster;
+          }
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        writeLS(KEYS.POSTER_CACHE, state.posterCache);
+        await persistState();
+        renderMain();
+      }
+    }
+// ... existing code ...
+    // IMDb Poster Chain (Cached IMDb URL -> Custom URL -> Builtin IMDb URL -> SVG Fallback)
     function getPosterChain(item) {
       const urls = [];
-      if (item.posterUrl) urls.push(item.posterUrl);
+      const cachedByImdb = item.imdbId ? state.posterCache[item.imdbId] : '';
+      const cachedById = item.id ? state.posterCache[item.id] : '';
+      if (cachedByImdb) urls.push(cachedByImdb);
+      if (cachedById && !urls.includes(cachedById)) urls.push(cachedById);
+      if (item.posterUrl && !urls.includes(item.posterUrl)) urls.push(item.posterUrl);
       if (item.imdbPoster && !urls.includes(item.imdbPoster)) urls.push(item.imdbPoster);
       return urls;
     }
 
-    window.kbPosterFallback = function (img) {
+    const hydratingPosterIds = new Set();
+
+    async function fetchImdbPosterUrl(item) {
+      if (!item) return '';
+      const cacheKey = item.imdbId || item.id;
+      if (cacheKey && state.posterCache[cacheKey]) return state.posterCache[cacheKey];
+
+      const query = item.imdbId || item.originalTitle || item.title;
+      if (!query) return '';
+
+      const list = await imdbV3Request(query);
+      let match = null;
+      if (item.imdbId) {
+        match = list.find((x) => x.id === item.imdbId && x.i && x.i[0]);
+      }
+      if (!match) {
+        match = list.find((x) => x.id && x.id.startsWith('tt') && x.i && x.i[0]);
+      }
+
+      if (match && match.i && match.i[0]) {
+        const cleanUrl = match.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg');
+        if (item.imdbId) state.posterCache[item.imdbId] = cleanUrl;
+        if (item.id) state.posterCache[item.id] = cleanUrl;
+        writeLS(KEYS.POSTER_CACHE, state.posterCache);
+        return cleanUrl;
+      }
+      return '';
+    }
+
+    function applyHydratedPosterToDom(itemId, url) {
+      if (!url) return;
+      document.querySelectorAll(`[data-poster-item-id="${CSS.escape(itemId)}"]`).forEach((wrap) => {
+        const img = wrap.querySelector('img');
+        const svgBox = wrap.querySelector('.svg-poster-fallback');
+        if (img) {
+          img.src = url;
+          img.style.display = 'block';
+          if (svgBox) svgBox.style.display = 'none';
+        } else {
+          wrap.insertAdjacentHTML(
+            'afterbegin',
+            `<img src="${esc(url)}" data-item-id="${esc(itemId)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="if(window.kbPosterFallback){window.kbPosterFallback(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';}" style="width:100%;height:100%;object-fit:cover;display:block;animation:fadeUp 0.25s ease-out;" />`
+          );
+          if (svgBox) svgBox.style.display = 'none';
+        }
+      });
+    }
+
+    // Background poster hydrator & cache for catalog and "My Ratings"
+    function hydrateImdbPosters(items) {
+      (items || []).forEach(async (item) => {
+        if (!item || !item.id) return;
+        const cacheKey = item.imdbId || item.id;
+        if (state.posterCache[cacheKey]) return;
+        if (hydratingPosterIds.has(item.id)) return;
+        hydratingPosterIds.add(item.id);
+        try {
+          const url = await fetchImdbPosterUrl(item);
+          if (url) {
+            item.imdbPoster = url;
+            if (state.customFilms[item.id]) {
+              state.customFilms[item.id].imdbPoster = url;
+              state.customFilms[item.id].posterUrl = url;
+              writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+            }
+            if (state.ratings[item.id]?.meta) {
+              state.ratings[item.id].meta.poster = url;
+              writeLS(KEYS.RATINGS, state.ratings);
+            }
+            applyHydratedPosterToDom(item.id, url);
+          }
+        } finally {
+          hydratingPosterIds.delete(item.id);
+        }
+      });
+    }
+
+    // Hoisted fallback handler so it is available before any <img> onerror fires
+    async function kbPosterFallback(img) {
+      if (!img) return;
       const chain = (img.dataset.fallbacks || '').split('|').filter(Boolean);
       const next = chain.shift();
       if (next) {
         img.dataset.fallbacks = chain.join('|');
         img.src = next;
-      } else {
-        img.style.display = 'none';
-        if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
+        return;
       }
-    };
 
-    function makeSvgPoster(item) {
-      const [c1, c2, c3] = item.colors || ['#161618', '#0a84ff', '#5e5ce6'];
-      const title = esc(item.title || 'Без названия');
-      const orig = esc(item.originalTitle || '');
-      const year = esc(item.year || '');
-      const uid = 'g_' + Math.random().toString(36).slice(2, 8);
-      return `
-        <svg viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="${c1}"/>
-              <stop offset="58%" stop-color="${c2}"/>
-              <stop offset="100%" stop-color="${c3}"/>
-            </linearGradient>
-          </defs>
-          <rect width="300" height="450" fill="url(#${uid})"/>
-          <rect x="20" y="20" width="260" height="410" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.14"/>
-          <text x="150" y="205" text-anchor="middle" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="21" font-weight="800">${title.length > 19 ? title.slice(0, 18) + '…' : title}</text>
-          <text x="150" y="236" text-anchor="middle" fill="#ffffff" fill-opacity="0.65" font-family="-apple-system,sans-serif" font-size="13">${orig.length > 26 ? orig.slice(0, 25) + '…' : orig}</text>
-          <text x="150" y="272" text-anchor="middle" fill="#ffffff" fill-opacity="0.5" font-family="-apple-system,sans-serif" font-size="12" font-weight="600">${year}</text>
-        </svg>
-      `;
+      // If all static URLs failed, try fetching fresh poster from IMDb v3 JSONP once
+      const itemId = img.dataset.itemId;
+      if (itemId && !img.dataset.imdbRetried) {
+        img.dataset.imdbRetried = '1';
+        try {
+          const allMovies = typeof getAllMovies === 'function' ? getAllMovies() : BUILTIN_CATALOG;
+          const item = allMovies.find((m) => m.id === itemId) ||
+                       getActiveRatingItems().find((x) => x.id === itemId)?.item;
+          if (item && typeof fetchImdbPosterUrl === 'function') {
+            if (item.imdbId && state.posterCache) delete state.posterCache[item.imdbId];
+            if (state.posterCache) delete state.posterCache[item.id];
+            const freshUrl = await fetchImdbPosterUrl(item);
+            if (freshUrl && freshUrl !== img.src) {
+              img.src = freshUrl;
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Poster fallback lookup skipped:', err);
+        }
+      }
+
+      img.style.display = 'none';
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
     }
+    window.kbPosterFallback = kbPosterFallback;
 
     function renderPosterHtml(item) {
       const chain = getPosterChain(item);
-      if (!chain.length) return makeSvgPoster(item);
+      if (!chain.length) return `<div class="svg-poster-fallback" style="width:100%;height:100%;">${makeSvgPoster(item)}</div>`;
       const first = chain.shift();
       return `
-        <img src="${esc(first)}" data-fallbacks="${esc(chain.join('|'))}" alt="${esc(item.title)}"
-             referrerpolicy="no-referrer" loading="lazy" onerror="window.kbPosterFallback(this)" />
-        <div style="display:none;width:100%;height:100%;">${makeSvgPoster(item)}</div>
+        <img src="${esc(first)}" data-item-id="${esc(item.id)}" data-fallbacks="${esc(chain.join('|'))}" alt="${esc(item.title)}"
+             referrerpolicy="no-referrer" loading="lazy"
+             onerror="if(window.kbPosterFallback){window.kbPosterFallback(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';}" />
+        <div class="svg-poster-fallback" style="display:none;width:100%;height:100%;">${makeSvgPoster(item)}</div>
       `;
     }
-
-    async function imdbV3Request(rawQuery) {
-      const q = String(rawQuery || '').trim();
-      if (!q) return [];
-      const encoded = encodeURIComponent(q.toLowerCase());
-      const url = `https://v3.sg.media-imdb.com/suggestion/x/${encoded}.json`;
-
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5500);
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.d)) return data.d;
-        }
-      } catch {}
-
-      return new Promise((resolve) => {
-        const norm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20);
-        if (!norm) return resolve([]);
-        const firstChar = /^[a-z0-9]/.test(norm[0]) ? norm[0] : 'x';
-        const cbKey = 'imdb$' + norm;
-        const script = document.createElement('script');
-        let settled = false;
-        const done = (val) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(t);
-          script.remove();
-          resolve(val);
-        };
-        const t = setTimeout(() => done([]), 5500);
-        const prevCb = window[cbKey];
-        window[cbKey] = (data) => {
-          if (prevCb) { try { prevCb(data); } catch {} }
-          done(data && Array.isArray(data.d) ? data.d : []);
-        };
-        script.src = `https://sg.media-imdb.com/suggests/${firstChar}/${norm}.json`;
-        script.onerror = () => done([]);
-        document.head.appendChild(script);
-      });
-    }
-
-    async function fetchImdbPersonPhoto(enName) {
-      const key = (enName || '').trim().toLowerCase();
-      if (!key) return { photo: '', nmId: '' };
-      if (state.peopleCache[key] && (state.peopleCache[key].photo || state.peopleCache[key].checked)) {
-        return state.peopleCache[key];
-      }
-
-      const list = await imdbV3Request(enName);
-      const match = list.find((x) => x.id && x.id.startsWith('nm') && x.i && x.i[0]) ||
-                    list.find((x) => x.id && x.id.startsWith('nm'));
-
-      let photo = '';
-      let nmId = '';
-      if (match) {
-        nmId = match.id;
-        if (match.i && match.i[0]) {
-          photo = match.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX320_CR0,0,320,400_AL_.jpg');
-        }
-      }
-
-      const entry = { photo, nmId, checked: true };
-      state.peopleCache[key] = entry;
-      writeLS(KEYS.PEOPLE_CACHE, state.peopleCache);
-      return entry;
-    }
-
-    function getAllMovies() {
-      const map = new Map();
-      BUILTIN_CATALOG.forEach((m) => map.set(m.id, m));
-      Object.values(state.customFilms).forEach((m) => { if (m && m.id) map.set(m.id, m); });
-      state.searchResults.forEach((m) => { if (!map.has(m.id)) map.set(m.id, m); });
-      return Array.from(map.values());
-    }
-
-    // =========================================================================
-    // 5. SMART SEARCH PARSER, RU<->EN DICTIONARY + TRANSLATOR & IMDb RANKER
-    // =========================================================================
-    const RU_EN_DICTIONARY = {
-      'босс молокосос': 'the boss baby',
-      'босс-молокосос': 'the boss baby',
-      'босс молокосос 2': 'the boss baby family business',
-      'дом': 'home',
-      'история игрушек': 'toy story',
-      'история игрушек 2': 'toy story 2',
-      'история игрушек 3': 'toy story 3',
-      'история игрушек 4': 'toy story 4',
-      'головоломка': 'inside out',
-      'головоломка 2': 'inside out 2',
-      'зверополис': 'zootopia',
-      'холодное сердце': 'frozen',
-      'холодное сердце 2': 'frozen ii',
-      'шрек': 'shrek',
-      'шрек 2': 'shrek 2',
-      'кот в сапогах': 'puss in boots',
-      'как приручить дракона': 'how to train your dragon',
-      'тайна коко': 'coco',
-      'душа': 'soul',
-      'монстры на каникулах': 'hotel transylvania',
-      'гадкий я': 'despicable me',
-      'миньоны': 'minions',
-      'тачки': 'cars',
-      'вверх': 'up',
-      'валл и': 'wall-e',
-      'валл-и': 'wall-e',
-      'рапунцель': 'tangled',
-      'моана': 'moana',
-      'энканто': 'encanto',
-      'суперсемейка': 'the incredibles',
-      'король лев': 'the lion king',
-      'унесенные призраками': 'spirited away',
-      'унесённые призраками': 'spirited away',
-      'мой сосед тоторо': 'my neighbor totoro',
-      'ходячий замок': 'howl\'s moving castle',
-      'мальчик и птица': 'the boy and the heron',
-      'твоё имя': 'your name',
-      'твое имя': 'your name',
-      'клинок рассекающий демонов': 'demon slayer',
-      'атака титанов': 'attack on titan',
-      'магическая битва': 'jujutsu kaisen',
-      'тетрадь смерти': 'death note',
-      'наруто': 'naruto',
-      'ван пис': 'one piece',
-      'человек бензопила': 'chainsaw man',
-      'слово пацана': 'the boy\'s word',
-      'очень странные дела': 'stranger things',
-      'во все тяжкие': 'breaking bad',
-      'лучше звоните солу': 'better call saul',
-      'игра престолов': 'game of thrones',
-      'дом дракона': 'house of the dragon',
-      'аркейн': 'arcane',
-      'одни из нас': 'the last of us',
-      'пацаны': 'the boys',
-      'ведьмак': 'the witcher',
-      'шерлок': 'sherlock',
-      'чернобыль': 'chernobyl',
-      'клан сопрано': 'the sopranos',
-      'настоящий детектив': 'true detective',
-      'острые козырьки': 'peaky blinders',
-      'бумажный дом': 'money heist',
-      'игра в кальмара': 'squid game',
-      'уэнсдей': 'wednesday',
-      'уэнздей': 'wednesday',
-      'черное зеркало': 'black mirror',
-      'чёрное зеркало': 'black mirror',
-      'рик и морти': 'rick and morty',
-      'гравити фолз': 'gravity falls',
-      'аватар легенда об аанге': 'avatar the last airbender',
-      'интерстеллар': 'interstellar',
-      'начало': 'inception',
-      'темный рыцарь': 'the dark knight',
-      'тёмный рыцарь': 'the dark knight',
-      'оппенгеймер': 'oppenheimer',
-      'дюна': 'dune',
-      'дюна 2': 'dune part two',
-      'матрица': 'the matrix',
-      'бойцовский клуб': 'fight club',
-      'побег из шоушенка': 'the shawshank redemption',
-      'зеленая миля': 'the green mile',
-      'зелёная миля': 'the green mile',
-      'форрест гамп': 'forrest gump',
-      'криминальное чтиво': 'pulp fiction',
-      'властелин колец': 'the lord of the rings',
-      'гарри поттер': 'harry potter',
-      'звездные войны': 'star wars',
-      'звёздные войны': 'star wars',
-      'мстители': 'the avengers',
-      'человек паук': 'spider-man',
-      'человек-паук': 'spider-man',
-      'джокер': 'joker',
-      'паразиты': 'parasite',
-      'волк с уолл стрит': 'the wolf of wall street',
-      'волк с уолл-стрит': 'the wolf of wall street',
-      'остров проклятых': 'shutter island',
-      'престиж': 'the prestige',
-      'довод': 'tenet',
-      'бегущий по лезвию': 'blade runner',
-      'бегущий по лезвию 2049': 'blade runner 2049',
-      'чужой': 'alien',
-      'терминатор': 'the terminator',
-      'назад в будущее': 'back to the future',
-      'пираты карибского моря': 'pirates of the caribbean',
-      'гладиатор': 'gladiator',
-      'титаник': 'titanic',
-      'аватар': 'avatar',
-      'один дома': 'home alone',
-      'леон': 'leon the professional',
-      '1+1': 'the intouchables',
-      'джентльмены': 'the gentlemen',
-      'большой куш': 'snatch',
-      'карты деньги два ствола': 'lock stock and two smoking barrels',
-      'бесславные ублюдки': 'inglourious basterds',
-      'джанго освобожденный': 'django unchained',
-      'омерзительная восьмерка': 'the hateful eight',
-      'однажды в голливуде': 'once upon a time in hollywood',
-      'барби': 'barbie',
-      'субстанция': 'the substance',
-      'анора': 'anora',
-      'три богатыря': 'three heroes',
-      'смешарики': 'kikoriki',
-      'маша и медведь': 'masha and the bear',
-      'фиксики': 'the fixies',
-      'кунг фу панда': 'kung fu panda',
-      'кунг-фу панда': 'kung fu panda',
-      'мадагаскар': 'madagascar',
-      'ледниковый период': 'ice age',
-      'корпорация монстров': 'monsters inc',
-      'в поисках немо': 'finding nemo',
-      'рататуй': 'ratatouille',
-      'храбрая сердцем': 'brave',
-      'лука': 'luca',
-      'я краснею': 'turning red',
-      'элементарно': 'elemental',
-      'зверопой': 'sing',
-      'тайная жизнь домашних животных': 'the secret life of pets',
-      'гран туризмо': 'gran turismo',
-      'дедпул': 'deadpool',
-      'дэдпул': 'deadpool',
-      'дэдпул и росомаха': 'deadpool & wolverine',
-      'стражи галактики': 'guardians of the galaxy',
-      'железный человек': 'iron man',
-      'бэтмен': 'the batman',
-      'супермен': 'superman',
-      'веном': 'venom'
-    };
-
-    function parseSearchQuery(raw) {
-      let text = String(raw || '').trim();
-      let targetYear = null;
-      let typeFilter = null;
-
-      const yearMatch = text.match(/(?:^|\s|\()(19\d{2}|20[0-2]\d|2030)(?:\)|$|\s)/);
-      if (yearMatch) {
-        targetYear = Number(yearMatch[1]);
-        text = text.replace(yearMatch[0], ' ');
-      }
-
-      if (/(?:^|\s)(сериал|series|tv\s*show|дорама)(?:\s|$)/i.test(text)) {
-        typeFilter = 'series';
-      } else if (/(?:^|\s)(фильм|мультик|мультфильм|аниме|movie|film|cartoon)(?:\s|$)/i.test(text)) {
-        typeFilter = 'movie';
-      }
-
-      text = text
-        .replace(/(?:^|\s)(мультик|мультфильм|мульт|фильм|сериал|аниме|дорама|cartoon|movie|film|series|tv\s*show)(?=\s|$)/gi, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      return {
-        cleanQuery: text || String(raw || '').trim(),
-        targetYear: state.ignoreYearFilter ? null : targetYear,
-        rawYear: targetYear,
-        typeFilter: state.ignoreTypeFilter ? null : typeFilter,
-        rawTypeFilter: typeFilter
-      };
-    }
-
-    const hasCyrillic = (str) => /[а-яё]/i.test(str || '');
-
-    async function translateText(text, sl, tl) {
-      const q = String(text || '').trim();
-      if (!q) return '';
-      const cacheKey = `${sl}_${tl}_${q.toLowerCase()}`;
-      if (state.translateCache[cacheKey]) return state.translateCache[cacheKey];
-
-      if (sl === 'ru' && tl === 'en') {
-        const dictKey = q.toLowerCase().replace(/ё/g, 'е').replace(/[«»"']/g, '').trim();
-        if (RU_EN_DICTIONARY[dictKey]) {
-          state.translateCache[cacheKey] = RU_EN_DICTIONARY[dictKey];
-          writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
-          return RU_EN_DICTIONARY[dictKey];
-        }
-      }
-
-      try {
-        const res = await fetch(
-          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(q)}`
-        );
-        if (res.ok) {
-          const data = await res.json();
-          const translated = Array.isArray(data?.[0]) ? data[0].map((part) => part?.[0] || '').join('').trim() : '';
-          if (translated && translated.toLowerCase() !== q.toLowerCase()) {
-            state.translateCache[cacheKey] = translated;
-            writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
-            return translated;
-          }
-        }
-      } catch {}
-
-      try {
-        const res = await fetch(
-          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sl}|${tl}`
-        );
-        if (res.ok) {
-          const data = await res.json();
-          const translated = data?.responseData?.translatedText?.trim();
-          if (translated && !/MYMEMORY WARNING/i.test(translated)) {
-            state.translateCache[cacheKey] = translated;
-            writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
-            return translated;
-          }
-        }
-      } catch {}
-
-      return q;
-    }
-
-    function normalizeTitleForMatch(str) {
-      return String(str || '')
-        .toLowerCase()
-        .replace(/^(the|a|an)\s+/i, '')
-        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function scoreImdbCandidate(rawItem, baseQuery, targetYear, typeFilter) {
-      let score = 0;
-      const titleNorm = normalizeTitleForMatch(rawItem.l);
-      const queryNorm = normalizeTitleForMatch(baseQuery);
-      const itemYear = Number(rawItem.y) || 0;
-      const qid = String(rawItem.qid || rawItem.q || '').toLowerCase();
-
-      if (targetYear) {
-        if (itemYear === targetYear) score += 200;
-        else if (itemYear && Math.abs(itemYear - targetYear) === 1) score += 50;
-        else if (itemYear) score -= 45;
-      }
-
-      if (queryNorm && titleNorm === queryNorm) score += 120;
-      else if (queryNorm && titleNorm.startsWith(queryNorm)) score += 60;
-      else if (queryNorm && titleNorm.includes(queryNorm)) score += 30;
-
-      const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(qid);
-      const isFeature = /feature|tvmovie|movie|short|video/i.test(qid) && !/videogame|vg/i.test(qid);
-      const isGameOrEpisode = /videogame|^vg$|tvepisode|tv episode/i.test(qid);
-
-      if (isGameOrEpisode) score -= 80;
-      else if (isFeature || isSeries) score += 45;
-
-      if (typeFilter === 'series' && isSeries) score += 35;
-      if (typeFilter === 'movie' && isFeature) score += 35;
-
-      const rank = Number(rawItem.rank) || 50000;
-      score += Math.max(0, 25 - Math.log10(Math.max(1, rank)) * 5);
-
-      return score;
-    }
-
-    async function imdbMovieSearch(cleanQuery, targetYear, typeFilter) {
-      const base = String(cleanQuery || '').trim();
-      if (!base) return [];
-
-      const withoutArticle = base.replace(/^(the|a|an)\s+/i, '').trim();
-      const queries = new Set([base]);
-      if (withoutArticle && withoutArticle.toLowerCase() !== base.toLowerCase()) {
-        queries.add(withoutArticle);
-      }
-      if (targetYear) {
-        queries.add(`${base} ${targetYear}`);
-        if (withoutArticle && withoutArticle.toLowerCase() !== base.toLowerCase()) {
-          queries.add(`${withoutArticle} ${targetYear}`);
-        }
-      }
-
-      const batches = await Promise.all(Array.from(queries).map((q) => imdbV3Request(q)));
-      const dedup = new Map();
-
-      batches.flat().forEach((x) => {
-        if (!x || !x.id || !x.id.startsWith('tt') || !x.l) return;
-        const relevance = scoreImdbCandidate(x, base, targetYear, typeFilter);
-        const prev = dedup.get(x.id);
-        if (!prev || relevance > prev.relevance) {
-          dedup.set(x.id, { raw: x, relevance });
-        }
-      });
-
-      const sorted = Array.from(dedup.values())
-        .sort((a, b) => b.relevance - a.relevance)
-        .slice(0, 12);
-
-      return sorted.map(({ raw: x }) => {
-        const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(String(x.qid || x.q || ''));
-        const actors = (x.s || '').split(',').map((s) => s.trim()).filter(Boolean);
-        const imdbPoster = x.i && x.i[0] ? x.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg') : '';
-        return {
-          id: 'imdb-' + x.id,
-          imdbId: x.id,
-          title: x.l,
-          originalTitle: x.l,
-          type: isSeries ? 'series' : 'movie',
-          year: Number(x.y) || 2024,
-          imdbRating: 0,
-          imdbPoster,
-          posterUrl: '',
-          genres: [isSeries ? 'Сериал IMDb' : 'Фильм IMDb'],
-          country: 'IMDb',
-          duration: '—',
-          plot: `Найдено в базе IMDb (${x.id}). В главных ролях: ${x.s || 'уточняется'}.`,
-          cast: actors.map((a) => ({ name: a, enName: a, role: 'В ролях' })),
-          crew: [{ role: 'Источник', name: 'База IMDb', enName: '' }]
-        };
-      });
-    }
-
-    async function runSearch(query, keepFilterOverrides = false) {
-      const q = query.trim();
-      if (!keepFilterOverrides) {
-        state.ignoreYearFilter = false;
-        state.ignoreTypeFilter = false;
-      }
-      state.searchQuery = q;
-
-      if (!q) {
-        state.parsedSearch = { cleanQuery: '', targetYear: null, typeFilter: null, translatedEn: '' };
-        state.searchResults = [];
-        state.isSearching = false;
-        renderMain();
-        return;
-      }
-
-      const parsed = parseSearchQuery(q);
-      state.parsedSearch = { ...parsed, translatedEn: '' };
-      state.isSearching = true;
-      renderMain();
-
-      const isRu = hasCyrillic(parsed.cleanQuery);
-      let englishQuery = parsed.cleanQuery;
-      if (isRu) {
-        englishQuery = await translateText(parsed.cleanQuery, 'ru', 'en');
-        state.parsedSearch.translatedEn = englishQuery;
-      }
-
-      const imdbRes = await imdbMovieSearch(englishQuery, parsed.targetYear, parsed.typeFilter);
-
-      if (isRu && imdbRes.length) {
-        await Promise.all(imdbRes.slice(0, 6).map(async (item, idx) => {
-          const ruTitle = idx === 0 && parsed.cleanQuery.length > 1
-            ? parsed.cleanQuery.charAt(0).toUpperCase() + parsed.cleanQuery.slice(1)
-            : await translateText(item.originalTitle, 'en', 'ru');
-          if (ruTitle && ruTitle.toLowerCase() !== item.originalTitle.toLowerCase()) {
-            item.title = ruTitle;
-          }
-          const ruPlot = await translateText(item.plot, 'en', 'ru');
-          if (ruPlot) item.plot = ruPlot;
-        }));
-      }
-
-      state.searchResults = imdbRes;
-      state.isSearching = false;
-      renderMain();
-    }
-
-    // =========================================================================
-    // 6. HASH ROUTER (#/, #/movies, #/series, #/ratings, #/movie/<id>, #/profile, #/cloud, #/add)
-    // =========================================================================
-    function navigate(hash) {
-      if (location.hash === hash) {
-        syncRouteFromHash();
-      } else {
-        location.hash = hash;
-      }
-    }
-
-    function syncRouteFromHash() {
-      const rawHash = location.hash || '#/';
-
-      // Check #fb=<base64> mobile config link
-      if (rawHash.startsWith('#fb=')) {
-        resolveFirebaseConfig();
-        location.hash = '#/cloud';
-        return;
-      }
-
-      const clean = rawHash.replace(/^#\/?/, '');
-      if (!clean) {
-        state.route = 'catalog';
-        state.selectedId = null;
-        state.lastListHash = '#/';
-      } else if (clean === 'movies') {
-        state.route = 'movies';
-        state.selectedId = null;
-        state.lastListHash = '#/movies';
-      } else if (clean === 'series') {
-        state.route = 'series';
-        state.selectedId = null;
-        state.lastListHash = '#/series';
-      } else if (clean === 'ratings') {
-        state.route = 'ratings';
-        state.selectedId = null;
-        state.lastListHash = '#/ratings';
-      } else if (clean.startsWith('movie/')) {
-        state.route = 'movie';
-        state.selectedId = decodeURIComponent(clean.slice(6));
-      } else if (clean === 'profile') {
-        state.route = 'profile';
-        state.selectedId = null;
-        state.draftProfile = {
-          nickname: state.profile?.nickname || '',
-          avatar: state.profile?.avatar || ''
-        };
-      } else if (clean === 'cloud') {
-        state.route = 'cloud';
-        state.selectedId = null;
-      } else if (clean === 'add') {
-        state.route = 'add';
-        state.selectedId = null;
-      } else {
-        state.route = 'catalog';
-        state.selectedId = null;
-      }
-
-      updateNavActive();
-      renderMain();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // 7. ROCK-SOLID CLOUD SYNC ENGINE (TOMBSTONES + MERGE + PROFILE SYNC)
-    // =========================================================================
-    function mergeProfile(localProf, cloudProf) {
-      const l = localProf || { nickname: '', avatar: '', updatedAt: 0 };
-      const c = cloudProf || { nickname: '', avatar: '', updatedAt: 0 };
-      return (Number(c.updatedAt) || 0) >= (Number(l.updatedAt) || 0) && (c.nickname || c.avatar || c.updatedAt)
-        ? { nickname: c.nickname || '', avatar: c.avatar || '', updatedAt: Number(c.updatedAt) || 0 }
-        : { nickname: l.nickname || '', avatar: l.avatar || '', updatedAt: Number(l.updatedAt) || 0 };
-    }
-
-    function mergeStates(localSt, cloudSt) {
-      const mergedRatings = { ...(localSt.ratings || {}) };
-      Object.entries(cloudSt.ratings || {}).forEach(([id, cRec]) => {
-        if (!cRec) return;
-        const lRec = mergedRatings[id];
-        if (!lRec || (Number(cRec.updatedAt) || 0) >= (Number(lRec.updatedAt) || 0)) {
-          mergedRatings[id] = cRec;
-        }
-      });
-
-      const mergedFilms = { ...(localSt.customFilms || {}) };
-      Object.entries(cloudSt.customFilms || {}).forEach(([id, cFilm]) => {
-        if (!cFilm) return;
-        const lFilm = mergedFilms[id];
-        if (!lFilm || (Number(cFilm.updatedAt) || 0) >= (Number(lFilm.updatedAt) || 0)) {
-          mergedFilms[id] = cFilm;
-        }
-      });
-
-      const mergedProfile = mergeProfile(localSt.profile, cloudSt.profile);
-      return { ratings: mergedRatings, customFilms: mergedFilms, profile: mergedProfile };
-    }
-
-    function getEffectiveProfile() {
-      const customNick = (state.profile?.nickname || '').trim();
-      const authName = state.user?.displayName || (state.user?.email ? state.user.email.split('@')[0] : '');
-      const displayName = customNick || authName || 'Киноман';
-
-      const rawAvatar = (state.profile?.avatar || '').trim();
-      let avatarType = 'initials';
-      let avatarValue = getInitials(displayName);
-      let presetObj = null;
-
-      if (rawAvatar.startsWith('preset:')) {
-        const pid = rawAvatar.slice(7);
-        const found = AVATAR_PRESETS.find((p) => p.id === pid);
-        if (found) {
-          avatarType = 'preset';
-          presetObj = found;
-        }
-      } else if (rawAvatar) {
-        avatarType = 'image';
-        avatarValue = rawAvatar;
-      } else if (state.user?.photoURL) {
-        avatarType = 'image';
-        avatarValue = state.user.photoURL;
-      }
-
-      return { displayName, avatarType, avatarValue, presetObj, rawAvatar };
-    }
-
-    function renderAvatarInner(eff) {
-      if (eff.avatarType === 'preset' && eff.presetObj) {
-        return `<span style="width:100%;height:100%;background:${eff.presetObj.bg};display:flex;align-items:center;justify-content:center;">${eff.presetObj.emoji}</span>`;
-      }
-      if (eff.avatarType === 'image') {
-        return `<img src="${esc(eff.avatarValue)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${esc(getInitials(eff.displayName))}</span>`;
-      }
-      return esc(eff.avatarValue);
-    }
-
-    function setSyncStatus(status, errText = '') {
-      state.syncStatus = status;
-      state.syncErrorText = errText;
-      const dot = document.getElementById('footerSyncDot');
-      const txt = document.getElementById('footerSyncText');
-      const hDot = document.getElementById('headerCloudDot');
-      if (hDot) hDot.className = 'sync-dot ' + status;
-      if (dot && txt) {
-        dot.className = 'sync-dot ' + status;
-        txt.textContent = status === 'synced' ? 'Синхронизировано в облаке'
-          : status === 'syncing' ? 'Синхронизация...'
-          : status === 'error' ? 'Ошибка синхронизации (открыть Облако)'
-          : 'Локальный режим (localStorage)';
-      }
-      renderAuthHeader();
-      if (state.route === 'cloud' || state.route === 'profile') {
-        renderMain();
-      }
-    }
-
-    function translateFirestoreError(err) {
-      const code = err?.code || '';
-      if (code === 'permission-denied') {
-        return 'permission-denied — Firestore заблокировал запись: скопируйте и опубликуйте правила Firestore ниже.';
-      }
-      if (code === 'not-found') {
-        return 'not-found — База Firestore Database ещё не создана в консоли Firebase.';
-      }
-      if (code === 'unavailable') {
-        return 'unavailable — Нет соединения с сервером Firebase.';
-      }
-      return `${code || 'error'}: ${err?.message || 'Неизвестная ошибка Firestore'}`;
-    }
-
-    function resolveFirebaseConfig() {
-      if (location.hash && location.hash.startsWith('#fb=')) {
-        try {
-          const decoded = JSON.parse(atob(decodeURIComponent(location.hash.slice(4))));
-          if (decoded && decoded.apiKey && decoded.projectId) {
-            writeLS(KEYS.FB_CONFIG, decoded);
-            showToast('Конфигурация Firebase применена из ссылки!');
-            return { config: decoded, source: 'hash' };
-          }
-        } catch {}
-      }
-      if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
-        return { config: CUSTOM_FIREBASE_CONFIG, source: 'code' };
-      }
-      const saved = readLS(KEYS.FB_CONFIG, null);
-      if (saved && saved.apiKey && saved.projectId) {
-        return { config: saved, source: 'localStorage' };
-      }
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const parsed = JSON.parse(__firebase_config);
-          if (parsed && parsed.apiKey) return { config: parsed, source: 'env' };
-        } catch {}
-      }
-      return null;
-    }
-
-    function getUserDocRef(uid) {
-      return fb.modFs.doc(fb.db, 'kinobaza_users', uid);
-    }
-
-    async function initFirebaseAsync() {
-      const resolved = resolveFirebaseConfig();
-      if (!resolved) {
-        state.fbConfigured = false;
-        state.fbReady = false;
-        setSyncStatus('local');
-        return;
-      }
-
-      state.fbConfigured = true;
-      try {
-        const [modApp, modAuth, modFs] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-        ]);
-
-        fb.modAuth = modAuth;
-        fb.modFs = modFs;
-        const existing = modApp.getApps().find((a) => a.name === 'kb100_v4');
-        fb.app = existing || modApp.initializeApp(resolved.config, 'kb100_v4');
-        fb.auth = modAuth.getAuth(fb.app);
-        fb.db = modFs.getFirestore(fb.app);
-        state.fbReady = true;
-
-        try {
-          const res = await modAuth.getRedirectResult(fb.auth);
-          if (res && res.user) showToast(`Добро пожаловать, ${res.user.displayName || res.user.email}!`);
-        } catch {}
-
-        modAuth.onAuthStateChanged(fb.auth, async (user) => {
-          state.user = user || null;
-          if (fb.unsubSnapshot) { fb.unsubSnapshot(); fb.unsubSnapshot = null; }
-
-          if (user) {
-            await syncNow(true);
-            subscribeRealtime(user.uid);
-          } else {
-            state.cloudRatingsCount = 0;
-            setSyncStatus('local');
-          }
-          renderAuthHeader();
-        });
-      } catch (err) {
-        console.warn('Firebase init error:', err);
-        state.fbReady = false;
-        setSyncStatus('local');
-      }
-    }
-
-    async function syncNow(silent = false) {
-      if (!state.user || !fb.db || !fb.modFs) return;
-      setSyncStatus('syncing');
-      const ref = getUserDocRef(state.user.uid);
-      const { getDoc, setDoc } = fb.modFs;
-
-      try {
-        const snap = await getDoc(ref);
-        const cloudData = snap.exists() ? snap.data() : { ratings: {}, customFilms: {}, profile: {} };
-        const merged = mergeStates(
-          { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
-          { ratings: cloudData.ratings || {}, customFilms: cloudData.customFilms || {}, profile: cloudData.profile || {} }
-        );
-
-        state.ratings = merged.ratings;
-        state.customFilms = merged.customFilms;
-        state.profile = merged.profile;
-
-        writeLS(KEYS.RATINGS, state.ratings);
-        writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
-        writeLS(KEYS.PROFILE, state.profile);
-
-        const payload = sanitizeForFirestore({
-          ratings: state.ratings,
-          customFilms: state.customFilms,
-          profile: state.profile,
-          updatedAt: Date.now()
-        });
-
-        await setDoc(ref, payload);
-
-        state.cloudRatingsCount = getActiveRatingsEntries().length;
+// ... existing code ...
+        state.cloudRatingsCount = getActiveRatingItems().length;
         state.lastSyncAt = new Date();
         updateBadges();
         setSyncStatus('synced');
+        recoverLegacyImdbRatings();
         renderMain();
         if (!silent) showToast('Синхронизация завершена!');
       } catch (err) {
-        console.error('Sync failed:', err);
-        const msg = translateFirestoreError(err);
-        setSyncStatus('error', msg);
-        if (!silent) showToast('Ошибка синхронизации — проверьте настройки облака', 'var(--danger)');
-      }
-    }
-
-    function subscribeRealtime(uid) {
-      if (!fb.db || !fb.modFs) return;
-      const ref = getUserDocRef(uid);
-      fb.unsubSnapshot = fb.modFs.onSnapshot(ref, (docSnap) => {
-        if (!docSnap.exists()) return;
-        const d = docSnap.data();
-        const merged = mergeStates(
-          { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
-          { ratings: d.ratings || {}, customFilms: d.customFilms || {}, profile: d.profile || {} }
-        );
-        state.ratings = merged.ratings;
-        state.customFilms = merged.customFilms;
-        state.profile = merged.profile;
-        state.cloudRatingsCount = Object.values(d.ratings || {}).filter((r) => r && !r.deleted && typeof r.score === 'number').length;
-        state.lastSyncAt = new Date();
-
-        writeLS(KEYS.RATINGS, state.ratings);
-        writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
-        writeLS(KEYS.PROFILE, state.profile);
-        updateBadges();
-        setSyncStatus('synced');
-        if (['catalog', 'movies', 'series', 'ratings'].includes(state.route)) renderMain();
-      }, (err) => {
-        setSyncStatus('error', translateFirestoreError(err));
-      });
-    }
-
-    async function persistState() {
-      writeLS(KEYS.RATINGS, state.ratings);
-      writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
-      writeLS(KEYS.PROFILE, state.profile);
-      updateBadges();
-      renderAuthHeader();
-
-      if (!state.user || !fb.db || !fb.modFs) return;
-      setSyncStatus('syncing');
-      try {
-        const payload = sanitizeForFirestore({
-          ratings: state.ratings,
-          customFilms: state.customFilms,
-          profile: state.profile,
-          updatedAt: Date.now()
-        });
-        await fb.modFs.setDoc(getUserDocRef(state.user.uid), payload);
-        state.cloudRatingsCount = getActiveRatingsEntries().length;
-        state.lastSyncAt = new Date();
-        setSyncStatus('synced');
-      } catch (err) {
-        setSyncStatus('error', translateFirestoreError(err));
-      }
-    }
-
-    async function signOutCloud() {
-      if (fb.unsubSnapshot) { fb.unsubSnapshot(); fb.unsubSnapshot = null; }
-      if (fb.auth && fb.modAuth) { try { await fb.modAuth.signOut(fb.auth); } catch {} }
-      state.user = null;
-      state.cloudRatingsCount = 0;
-      setSyncStatus('local');
-      renderMain();
-      showToast('Вы вышли из аккаунта', 'var(--text-secondary)');
-    }
-
-    // =========================================================================
-    // 8. RENDERING: HEADER, CATALOG, MY RATINGS, DETAIL, PROFILE, CLOUD, ADD
-    // =========================================================================
-    function applyTheme(t) {
-      state.theme = t === 'light' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', state.theme);
-      writeLS(KEYS.THEME, state.theme);
-      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-    }
-
+// ... existing code ...
     function updateBadges() {
-      const count = getActiveRatingsEntries().length;
+      const count = getActiveRatingItems().length;
       const d = document.getElementById('navCountDesktop');
       const m = document.getElementById('navCountMobile');
       if (d) d.textContent = count;
       if (m) m.textContent = count;
     }
-
-    function updateNavActive() {
-      document.querySelectorAll('[data-route]').forEach((el) => {
-        el.classList.toggle('active', el.dataset.route === state.route);
-      });
-    }
-
-    function renderAuthHeader() {
-      const slot = document.getElementById('authHeaderSlot');
-      if (!slot) return;
-      const eff = getEffectiveProfile();
-      const isProfileActive = state.route === 'profile' ? 'active' : '';
-
-      slot.innerHTML = `
-        <a href="#/profile" class="profile-pill ${isProfileActive}" title="Настройки профиля">
-          <div class="avatar">
-            ${renderAvatarInner(eff)}
-          </div>
-          <span class="hide-sm" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(eff.displayName)}</span>
-        </a>
-      `;
-    }
-
+// ... existing code ...
     function renderMovieCard(item) {
       const r = state.ratings[item.id];
       const hasScore = r && !r.deleted && typeof r.score === 'number';
@@ -2887,7 +458,7 @@ service cloud.firestore {
 
       return `
         <article class="movie-card" data-open-id="${esc(item.id)}">
-          <div class="poster-wrap">
+          <div class="poster-wrap" data-poster-item-id="${esc(item.id)}">
             ${renderPosterHtml(item)}
             <span class="card-badge-type">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
             ${hasScore ? `<span class="card-badge-score" style="background:${meta.bg};color:${meta.fg};">${r.score}</span>` : ''}
@@ -2902,114 +473,43 @@ service cloud.firestore {
       `;
     }
 
-    function renderHero() {
-      const p = state.parsedSearch || {};
-      const hasChips = state.searchQuery.trim() && (p.targetYear || p.typeFilter || (p.translatedEn && hasCyrillic(p.cleanQuery)));
-
+    function renderOrphanRatingCard(entry) {
+      const r = entry.data;
+      const meta = getScoreMeta(r.score);
+      const dateStr = r.updatedAt ? new Date(r.updatedAt).toLocaleDateString('ru-RU') : 'Ранее';
       return `
-        <section class="hero">
-          <div class="hero-eyebrow">
-            <span>База IMDb</span> • <span>Портреты актёров</span> • <span>Шкала 0–100</span>
+        <article class="movie-card orphan-card">
+          <div class="poster-wrap">
+            <div class="orphan-poster-box">
+              <div style="font-size:28px;">🎞️</div>
+              <div style="font-size:13px;font-weight:800;line-height:1.25;">${esc(entry.item.title)}</div>
+              <div style="font-size:11px;color:#a1a1a6;word-break:break-all;">ID: ${esc(entry.id)}</div>
+            </div>
+            <span class="card-badge-type" style="background:rgba(255,159,10,0.85);color:#000;">Архив</span>
+            <span class="card-badge-score" style="background:${meta.bg};color:${meta.fg};">${r.score}</span>
           </div>
-          <h1 class="hero-title">Ваша личная энциклопедия кино.</h1>
-          <p class="hero-sub">Находите фильмы и сериалы на русском и английском языках, ставьте оценки от 0 до 100 и синхронизируйте коллекцию между устройствами.</p>
-          <form id="spotlightForm" class="spotlight-form">
-            <div class="spotlight-box">
-              <svg class="spotlight-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
-              </svg>
-              <input id="spotlightInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}" placeholder="Поиск фильмов и сериалов на IMDb..." autocomplete="off" />
-              <span class="spotlight-kbd">/</span>
-              <button type="button" id="spotlightClear" class="spotlight-clear ${state.searchQuery ? 'visible' : ''}" title="Очистить">✕</button>
-              <button type="submit" class="spotlight-submit">Найти</button>
-            </div>
-          </form>
-          ${hasChips ? `
-            <div class="query-chips">
-              ${p.targetYear ? `<button type="button" class="query-chip" id="resetYearChip">Год: ${p.targetYear} ✕</button>` : ''}
-              ${p.typeFilter ? `<button type="button" class="query-chip" id="resetTypeChip">${p.typeFilter === 'series' ? 'Только сериалы' : 'Только фильмы'} ✕</button>` : ''}
-              ${p.translatedEn && hasCyrillic(p.cleanQuery) ? `<span class="chip">IMDb запрос: ${esc(p.translatedEn)}</span>` : ''}
-            </div>
-          ` : ''}
-        </section>
+          <div class="card-title">${esc(entry.item.title)}</div>
+          <div class="card-meta">Оценка от ${esc(dateStr)}</div>
+          ${r.note ? `<div class="card-note">«${esc(r.note)}»</div>` : ''}
+          <div class="orphan-actions">
+            <button type="button" class="orphan-btn rebind" data-rebind-id="${esc(entry.id)}">Найти и привязать</button>
+            <button type="button" class="orphan-btn del" data-delete-orphan-id="${esc(entry.id)}" title="Удалить оценку">✕</button>
+          </div>
+        </article>
       `;
     }
-
-    function renderMain() {
-      const main = document.getElementById('appMain');
-      if (state.route === 'movie') { renderDetailPage(main); return; }
-      if (state.route === 'profile') { renderProfilePage(main); return; }
-      if (state.route === 'cloud') { renderCloudPage(main); return; }
-      if (state.route === 'add') { renderAddMoviePage(main); return; }
-
-      const rawQ = state.searchQuery.trim();
-
-      if (rawQ && ['catalog', 'movies', 'series'].includes(state.route)) {
-        const parsed = state.parsedSearch?.cleanQuery ? state.parsedSearch : parseSearchQuery(rawQ);
-        const q = parsed.cleanQuery.toLowerCase();
-        const enQ = (parsed.translatedEn || '').toLowerCase();
-
-        let localMatches = [...Object.values(state.customFilms), ...BUILTIN_CATALOG].filter((m) => {
-          const tRu = (m.title || '').toLowerCase();
-          const tEn = (m.originalTitle || '').toLowerCase();
-          const genres = (m.genres || []).map((g) => g.toLowerCase());
-          const textMatch = (q && (tRu.includes(q) || tEn.includes(q) || genres.some((g) => g.includes(q)))) ||
-                            (enQ && (tEn.includes(enQ) || tRu.includes(enQ)));
-          if (!textMatch) return false;
-          if (parsed.typeFilter && m.type !== parsed.typeFilter) return false;
-          return true;
-        });
-
-        if (parsed.targetYear) {
-          localMatches.sort((a, b) => (a.year === parsed.targetYear ? -1 : 0) - (b.year === parsed.targetYear ? -1 : 0));
-        }
-
-        const localIds = new Set(localMatches.map((m) => m.id));
-        const remote = state.searchResults.filter((m) => !localIds.has(m.id));
-        const imdbSearchTerm = parsed.translatedEn || parsed.cleanQuery || rawQ;
-
-        main.innerHTML = `
-          ${renderHero()}
-          ${localMatches.length ? `
-            <div class="section-head"><h2 class="section-title">В каталоге <span class="badge-count">${localMatches.length}</span></h2></div>
-            <div class="grid" style="margin-bottom:36px;">${localMatches.map(renderMovieCard).join('')}</div>
-          ` : ''}
-
-          <div class="section-head">
-            <div>
-              <h2 class="section-title">Результаты IMDb</h2>
-              <p class="section-sub">${state.isSearching ? 'Переводим и ищем в базе IMDb...' : `Найдено: ${remote.length}`}</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="pill-btn" target="_blank" rel="noopener" href="https://www.imdb.com/find/?q=${encodeURIComponent(imdbSearchTerm)}">Открыть поиск на IMDb ↗</a>
-            </div>
-          </div>
-
-          ${state.isSearching
-            ? `<div class="bento-card" style="text-align:center;color:var(--text-secondary);">Загрузка результатов IMDb...</div>`
-            : remote.length
-              ? `<div class="grid">${remote.map(renderMovieCard).join('')}</div>`
-              : `<div class="bento-card" style="text-align:center;color:var(--text-secondary);">Ничего не найдено. Попробуйте уточнить название или добавьте фильм на странице <a href="#/add" style="color:var(--accent);font-weight:700;">«+ Добавить фильм»</a>.</div>`
-          }
-        `;
-        bindListEvents();
-        return;
-      }
-
+// ... existing code ...
       if (state.route === 'ratings') {
-        const all = getAllMovies();
-        let rated = getActiveRatingsEntries()
-          .map(([id, data]) => {
-            const item = all.find((m) => m.id === id) || state.customFilms[id];
-            return item ? { item, data } : null;
-          })
-          .filter(Boolean);
+        const allRated = getActiveRatingItems();
+        const totalCount = allRated.length;
+        const avg = totalCount ? Math.round(allRated.reduce((s, x) => s + x.data.score, 0) / totalCount) : 0;
+        const fav = totalCount ? [...allRated].sort((a, b) => b.data.score - a.data.score)[0] : null;
+        const orphanCount = allRated.filter((x) => x.isOrphan).length;
 
-        const totalCount = rated.length;
-        const avg = totalCount ? Math.round(rated.reduce((s, x) => s + x.data.score, 0) / totalCount) : 0;
-        const fav = totalCount ? [...rated].sort((a, b) => b.data.score - a.data.score)[0] : null;
-
-        if (state.myFilter !== 'all') rated = rated.filter((x) => x.item.type === state.myFilter);
+        let rated = [...allRated];
+        if (state.myFilter !== 'all') {
+          rated = rated.filter((x) => !x.isOrphan && x.item.type === state.myFilter);
+        }
         rated.sort((a, b) => {
           if (state.mySort === 'asc') return a.data.score - b.data.score;
           if (state.mySort === 'recent') return (b.data.updatedAt || 0) - (a.data.updatedAt || 0);
@@ -3032,15 +532,21 @@ service cloud.firestore {
             </div>
           </div>
 
+          ${orphanCount > 0 ? `
+            <div class="alert-box info" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <span>Обнаружено оценок со старыми ID из прошлой версии: <strong>${orphanCount}</strong>. Нажмите <strong>«Найти и привязать»</strong> на карточке, чтобы перенести оценку на фильм из IMDb.</span>
+            </div>
+          ` : ''}
+
           <div class="stats-grid">
             <div class="stat-card"><div class="stat-label">Всего оценено</div><div class="stat-val">${totalCount}</div></div>
             <div class="stat-card"><div class="stat-label">Средний балл</div><div class="stat-val" style="color:var(--accent);">${avg} <span style="font-size:15px;color:var(--text-tertiary);">/ 100</span></div></div>
-            <div class="stat-card"><div class="stat-label">Любимый фильм</div><div class="stat-val" style="font-size:20px;color:var(--imdb);">${fav ? esc(fav.item.title) : '—'}</div></div>
+            <div class="stat-card"><div class="stat-label">Любимый тайтл</div><div class="stat-val" style="font-size:20px;color:var(--imdb);">${fav ? esc(fav.item.title) : '—'}</div></div>
           </div>
 
           <div class="section-head">
             <div class="chip-row">
-              <button class="pill-btn ${state.myFilter === 'all' ? 'primary' : ''}" data-my-filter="all">Все</button>
+              <button class="pill-btn ${state.myFilter === 'all' ? 'primary' : ''}" data-my-filter="all">Все (${totalCount})</button>
               <button class="pill-btn ${state.myFilter === 'movie' ? 'primary' : ''}" data-my-filter="movie">Фильмы</button>
               <button class="pill-btn ${state.myFilter === 'series' ? 'primary' : ''}" data-my-filter="series">Сериалы</button>
             </div>
@@ -3053,7 +559,7 @@ service cloud.firestore {
           </div>
 
           ${rated.length
-            ? `<div class="grid">${rated.map((x) => renderMovieCard(x.item)).join('')}</div>`
+            ? `<div class="grid">${rated.map((x) => x.isOrphan ? renderOrphanRatingCard(x) : renderMovieCard(x.item)).join('')}</div>`
             : `<div class="bento-card" style="text-align:center;padding:48px 20px;">
                  <h3 style="font-size:20px;margin-bottom:8px;">Пока нет оценённых фильмов</h3>
                  <p style="color:var(--text-secondary);margin-bottom:20px;">Откройте любой фильм и поставьте оценку от 0 до 100 баллов.</p>
@@ -3066,7 +572,28 @@ service cloud.firestore {
         document.querySelectorAll('[data-my-sort]').forEach((b) => { b.onclick = () => { state.mySort = b.dataset.mySort; renderMain(); }; });
         document.getElementById('exportJsonBtn')?.addEventListener('click', exportBackup);
         document.getElementById('importJsonInput')?.addEventListener('change', importBackup);
+
+        document.querySelectorAll('[data-rebind-id]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openRebindModal(btn.dataset.rebindId);
+          };
+        });
+
+        document.querySelectorAll('[data-delete-orphan-id]').forEach((btn) => {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            const oldId = btn.dataset.deleteOrphanId;
+            state.ratings[oldId] = { deleted: true, updatedAt: Date.now() };
+            await persistState();
+            renderMain();
+            showToast('Старая оценка удалена', 'var(--warning)');
+          };
+        });
+
         bindCardClicks();
+        hydrateImdbPosters(rated.filter((x) => !x.isOrphan).map((x) => x.item));
+        recoverLegacyImdbRatings();
         return;
       }
 
@@ -3086,184 +613,19 @@ service cloud.firestore {
         <div class="grid">${list.map(renderMovieCard).join('')}</div>
       `;
       bindListEvents();
+      hydrateImdbPosters(list);
     }
 
     // -------------------------------------------------------------------------
     // PAGE: MOVIE / SERIES DETAIL (#/movie/<id>)
     // -------------------------------------------------------------------------
     function renderDetailPage(main) {
-      const item = getAllMovies().find((m) => m.id === state.selectedId);
+      const fromRatings = getActiveRatingItems().find((x) => x.id === state.selectedId && !x.isOrphan)?.item;
+      const item = getAllMovies().find((m) => m.id === state.selectedId) || fromRatings;
       if (!item) { navigate('#/'); return; }
 
-      const saved = state.ratings[item.id] && !state.ratings[item.id].deleted ? state.ratings[item.id] : null;
-      const score = saved ? saved.score : 85;
-      const note = saved ? saved.note || '' : '';
-      const meta = getScoreMeta(score);
-      const imdbUrl = item.imdbId ? `https://www.imdb.com/title/${item.imdbId}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(item.originalTitle || item.title)}`;
-      const backdropUrl = getPosterChain(item)[0] || '';
-
-      main.innerHTML = `
-        <a href="${esc(state.lastListHash)}" class="back-btn">← Назад</a>
-        <div class="bento-grid">
-          <section class="bento-card span-12">
-            ${backdropUrl ? `<div class="detail-backdrop" style="background-image:url('${esc(backdropUrl)}');"></div>` : ''}
-            <div class="detail-hero">
-              <div class="poster-wrap" style="margin-bottom:0;">
-                ${renderPosterHtml(item)}
-              </div>
-              <div>
-                <div class="chip-row">
-                  <span class="chip">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
-                  <span class="chip">${esc(item.year)}</span>
-                  ${item.duration ? `<span class="chip">${esc(item.duration)}</span>` : ''}
-                  ${(item.genres || []).map((g) => `<span class="chip">${esc(g)}</span>`).join('')}
-                </div>
-                <h1 class="detail-title">${esc(item.title)}</h1>
-                ${item.originalTitle ? `<div class="detail-orig">${esc(item.originalTitle)}</div>` : ''}
-
-                <div class="rating-boxes">
-                  ${item.imdbRating ? `<div class="rating-box"><span class="rating-box-label">IMDb</span><span class="rating-box-val" style="color:var(--imdb);">${Number(item.imdbRating).toFixed(1)}</span></div>` : ''}
-                  ${saved ? `<div class="rating-box" style="border-color:${meta.color};"><span class="rating-box-label">Ваша оценка</span><span class="rating-box-val" style="color:${meta.color};">${saved.score}</span><span style="font-size:12px;color:var(--text-tertiary);">/100</span></div>` : ''}
-                </div>
-
-                <div class="ext-links">
-                  <a class="ext-link imdb" href="${imdbUrl}" target="_blank" rel="noopener">Открыть на IMDb ↗</a>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="bento-card span-12">
-            <div class="score-header">
-              <div>
-                <h2 class="bento-title" style="margin-bottom:4px;">Ваша оценка (0–100)</h2>
-                <p style="font-size:13px;color:var(--text-secondary);">Автоматически сохраняется и синхронизируется с вашим аккаунтом</p>
-              </div>
-              <div class="score-pill" id="liveScorePill" style="border-color:${meta.color};">
-                <span class="score-big" id="liveScoreVal" style="color:${meta.color};">${score}</span>
-                <div>
-                  <div style="font-size:11px;color:var(--text-tertiary);font-weight:700;">ИЗ 100</div>
-                  <div id="liveScoreLabel" style="font-size:13px;font-weight:700;">${meta.label}</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="slider-row">
-              <input id="scoreSlider" type="range" min="0" max="100" value="${score}" class="apple-slider" style="--slider-color:${meta.color};" />
-              <input id="scoreNum" type="number" min="0" max="100" value="${score}" class="num-input" />
-            </div>
-
-            <div class="presets-row">
-              ${[100, 90, 80, 70, 50, 25].map((v) => `<button type="button" class="preset-btn" data-preset="${v}">${v} баллов</button>`).join('')}
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="scoreNote">Личная заметка</label>
-              <textarea id="scoreNote" rows="2" class="textarea-input" placeholder="Ваши впечатления от просмотра...">${esc(note)}</textarea>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button id="saveScoreBtn" class="pill-btn primary">Сохранить оценку</button>
-              ${saved ? `<button id="deleteScoreBtn" class="pill-btn" style="color:var(--danger);">Удалить оценку</button>` : ''}
-            </div>
-          </section>
-
-          <section class="bento-card span-7">
-            <h2 class="bento-title">О фильме</h2>
-            <p style="font-size:15px;color:var(--text-secondary);line-height:1.65;">${esc(item.plot || 'Описание отсутствует.')}</p>
-            <div class="spec-list" style="margin-top:16px;">
-              <div class="spec-row"><span class="spec-label">Год производства</span><span class="spec-val">${esc(item.year)}</span></div>
-              <div class="spec-row"><span class="spec-label">Страна</span><span class="spec-val">${esc(item.country || '—')}</span></div>
-              <div class="spec-row"><span class="spec-label">Длительность</span><span class="spec-val">${esc(item.duration || '—')}</span></div>
-              <div class="spec-row"><span class="spec-label">Жанры</span><span class="spec-val">${esc((item.genres || []).join(', ') || '—')}</span></div>
-            </div>
-          </section>
-
-          <section class="bento-card span-5">
-            <h2 class="bento-title">Создатели <span class="badge-count">${(item.crew || []).length}</span></h2>
-            <div class="crew-grid">
-              ${(item.crew || []).map((c, idx) => `
-                <a class="crew-tile" id="crew-tile-${idx}" href="https://www.imdb.com/find/?q=${encodeURIComponent(c.enName || c.name)}" target="_blank" rel="noopener">
-                  <div class="crew-photo-box loading" id="crew-photo-${idx}"></div>
-                  <div style="min-width:0;">
-                    <div class="crew-role-tag">${esc(c.role)}</div>
-                    <div class="person-name">${esc(c.name)}</div>
-                  </div>
-                </a>
-              `).join('')}
-            </div>
-          </section>
-
-          <section class="bento-card span-12">
-            <h2 class="bento-title">Актёры и роли <span class="badge-count">${(item.cast || []).length}</span></h2>
-            <div class="people-grid">
-              ${(item.cast || []).map((a, idx) => `
-                <a class="person-tile" id="cast-tile-${idx}" href="https://www.imdb.com/find/?q=${encodeURIComponent(a.enName || a.name)}" target="_blank" rel="noopener">
-                  <div class="person-photo-box loading" id="cast-photo-${idx}"></div>
-                  <div class="person-info">
-                    <div class="person-name">${esc(a.name)}</div>
-                    <div class="person-role">${esc(a.role || 'Актёр')}</div>
-                  </div>
-                </a>
-              `).join('')}
-            </div>
-          </section>
-        </div>
-      `;
-
-      const currentDetailId = item.id;
-      (item.cast || []).forEach(async (a, idx) => {
-        const res = await fetchImdbPersonPhoto(a.enName || a.name);
-        if (state.route !== 'movie' || state.selectedId !== currentDetailId) return;
-        const box = document.getElementById(`cast-photo-${idx}`);
-        const link = document.getElementById(`cast-tile-${idx}`);
-        if (!box) return;
-        box.classList.remove('loading');
-        if (res.nmId && link) link.href = `https://www.imdb.com/name/${res.nmId}/`;
-        if (res.photo) {
-          box.innerHTML = `<img src="${esc(res.photo)}" alt="${esc(a.name)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentElement.innerHTML='<div class=person-initials>${esc(getInitials(a.name))}</div>'" />`;
-        } else {
-          box.innerHTML = `<div class="person-initials">${esc(getInitials(a.name))}</div>`;
-        }
-      });
-
-      (item.crew || []).forEach(async (c, idx) => {
-        const res = await fetchImdbPersonPhoto(c.enName || c.name);
-        if (state.route !== 'movie' || state.selectedId !== currentDetailId) return;
-        const box = document.getElementById(`crew-photo-${idx}`);
-        const link = document.getElementById(`crew-tile-${idx}`);
-        if (!box) return;
-        box.classList.remove('loading');
-        if (res.nmId && link) link.href = `https://www.imdb.com/name/${res.nmId}/`;
-        if (res.photo) {
-          box.innerHTML = `<img src="${esc(res.photo)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentElement.innerHTML='<div class=person-initials style=font-size:16px>${esc(getInitials(c.name))}</div>'" />`;
-        } else {
-          box.innerHTML = `<div class="person-initials" style="font-size:16px;">${esc(getInitials(c.name))}</div>`;
-        }
-      });
-
-      const slider = document.getElementById('scoreSlider');
-      const num = document.getElementById('scoreNum');
-      const pill = document.getElementById('liveScorePill');
-      const valEl = document.getElementById('liveScoreVal');
-      const lblEl = document.getElementById('liveScoreLabel');
-
-      function syncSlider(v) {
-        const c = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
-        const m = getScoreMeta(c);
-        slider.value = c;
-        num.value = c;
-        slider.style.setProperty('--slider-color', m.color);
-        pill.style.borderColor = m.color;
-        valEl.style.color = m.color;
-        valEl.textContent = c;
-        lblEl.textContent = m.label;
-      }
-
-      slider.oninput = (e) => syncSlider(e.target.value);
-      num.oninput = (e) => { if (e.target.value !== '') syncSlider(e.target.value); };
-      document.querySelectorAll('[data-preset]').forEach((b) => { b.onclick = () => syncSlider(b.dataset.preset); });
-
+      hydrateImdbPosters([item]);
+// ... existing code ...
       document.getElementById('saveScoreBtn').onclick = () => {
         const finalScore = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
         const noteVal = document.getElementById('scoreNote').value.trim();
@@ -3273,7 +635,8 @@ service cloud.firestore {
           score: finalScore,
           note: noteVal,
           deleted: false,
-          updatedAt: now
+          updatedAt: now,
+          meta: buildRatingMetaSnapshot(item)
         };
 
         const isBuiltin = BUILTIN_CATALOG.some((b) => b.id === item.id);
@@ -3285,803 +648,158 @@ service cloud.firestore {
         showToast(`Оценка ${finalScore}/100 сохранена`);
         renderMain();
       };
-
-      document.getElementById('deleteScoreBtn')?.addEventListener('click', () => {
-        state.ratings[item.id] = { deleted: true, updatedAt: Date.now() };
-        persistState();
-        showToast('Оценка удалена', 'var(--warning)');
-        renderMain();
-      });
-    }
-
-    // -------------------------------------------------------------------------
-    // PAGE: PROFILE SETTINGS (#/profile) — DEDICATED FULL PAGE
-    // -------------------------------------------------------------------------
-    function compressAvatarToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Некорректный формат изображения'));
-          img.onload = () => {
-            const size = 160;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderProfilePage(main) {
-      if (!state.draftProfile) {
-        state.draftProfile = { nickname: state.profile?.nickname || '', avatar: state.profile?.avatar || '' };
-      }
-
-      const draft = state.draftProfile;
-      const previewName = draft.nickname.trim() || state.user?.displayName || (state.user?.email ? state.user.email.split('@')[0] : '') || 'Киноман';
-      let previewEff = { displayName: previewName, avatarType: 'initials', avatarValue: getInitials(previewName), presetObj: null };
-      if (draft.avatar.startsWith('preset:')) {
-        const found = AVATAR_PRESETS.find((p) => p.id === draft.avatar.slice(7));
-        if (found) previewEff = { displayName: previewName, avatarType: 'preset', avatarValue: '', presetObj: found };
-      } else if (draft.avatar.trim()) {
-        previewEff = { displayName: previewName, avatarType: 'image', avatarValue: draft.avatar.trim(), presetObj: null };
-      } else if (state.user?.photoURL) {
-        previewEff = { displayName: previewName, avatarType: 'image', avatarValue: state.user.photoURL, presetObj: null };
-      }
-
-      const urlInputVal = draft.avatar && !draft.avatar.startsWith('preset:') && !draft.avatar.startsWith('data:') ? draft.avatar : '';
-      const statusLabel = state.syncStatus === 'synced' ? 'Синхронизировано'
-        : state.syncStatus === 'syncing' ? 'Синхронизация...'
-        : state.syncStatus === 'error' ? 'Ошибка синхронизации'
-        : 'Локальный режим';
-
-      main.innerHTML = `
-        <div class="page-narrow">
-          <a href="${esc(state.lastListHash)}" class="back-btn">← Назад</a>
-          <div class="page-header">
-            <h1 class="page-title">Настройки профиля</h1>
-            <p class="page-subtitle">Измените никнейм, аватар и параметры аккаунта Kinoshki</p>
-          </div>
-
-          <!-- Bento 1: Avatar -->
-          <section class="bento-card">
-            <h2 class="bento-title">Аватар</h2>
-            <div class="profile-hero-edit">
-              <label class="profile-avatar-xl" for="avatarFileInput" title="Нажмите, чтобы загрузить фото">
-                ${renderAvatarInner(previewEff)}
-              </label>
-              <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
-              <div id="profilePreviewName" style="margin-top:12px;font-size:22px;font-weight:800;letter-spacing:-0.02em;">${esc(previewName)}</div>
-              <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
-                ${state.user ? esc(state.user.email || state.user.displayName) : 'Локальный профиль'}
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;">
-                <label for="avatarFileInput" class="pill-btn" style="cursor:pointer;">Загрузить фото с устройства</label>
-                ${draft.avatar ? `<button type="button" id="resetAvatarBtn" class="pill-btn">Сбросить аватар</button>` : ''}
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Готовые Apple-аватары</label>
-              <div class="avatar-presets-grid">
-                ${AVATAR_PRESETS.map((p) => `
-                  <button type="button" class="avatar-preset-item ${draft.avatar === 'preset:' + p.id ? 'selected' : ''}"
-                          data-avatar-preset="${p.id}" style="background:${p.bg};" title="Выбрать аватар">
-                    ${p.emoji}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="avatarUrlInput">Или прямая ссылка (URL) на изображение</label>
-              <div style="display:flex;gap:8px;">
-                <input id="avatarUrlInput" type="url" class="text-input" value="${esc(urlInputVal)}" placeholder="https://example.com/avatar.jpg" />
-                <button type="button" id="applyAvatarUrlBtn" class="pill-btn">Применить</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- Bento 2: Personal Info -->
-          <section class="bento-card">
-            <h2 class="bento-title">Личные данные</h2>
-            <div class="form-group">
-              <label class="form-label" for="profileNickInput">Никнейм</label>
-              <input id="profileNickInput" type="text" maxlength="32" class="text-input" value="${esc(draft.nickname)}" placeholder="Введите ваш никнейм..." />
-            </div>
-
-            ${state.user ? `
-              <div class="ios-group">
-                <div class="ios-group-row">
-                  <span style="color:var(--text-secondary);">Электронная почта</span>
-                  <strong>${esc(state.user.email || '—')}</strong>
-                </div>
-                <div class="ios-group-row">
-                  <span style="color:var(--text-secondary);">UID аккаунта</span>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <code>${esc(state.user.uid.slice(0, 10))}…</code>
-                    <button type="button" id="copyUidBtn" class="pill-btn" style="padding:4px 10px;font-size:12px;">Копировать</button>
-                  </div>
-                </div>
-              </div>
-            ` : ''}
-
-            <button type="button" id="saveProfileBtn" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
-              Сохранить изменения
-            </button>
-          </section>
-
-          <!-- Bento 3: Account & Cloud Link -->
-          <section class="bento-card">
-            <h2 class="bento-title">Аккаунт и облако</h2>
-            <div class="ios-group">
-              <div class="ios-group-row">
-                <span style="color:var(--text-secondary);">Статус синхронизации</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
-                  <span class="sync-dot ${state.syncStatus}"></span>${statusLabel}
-                </span>
-              </div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;">
-              <a href="#/cloud" class="pill-btn">Перейти в настройку облака →</a>
-              ${state.user
-                ? `<button type="button" id="signOutBtn" class="pill-btn" style="color:var(--danger);">Выйти из аккаунта</button>`
-                : `<button type="button" id="openAuthModalBtn" class="pill-btn primary">Войти через Google / Email</button>`
-              }
-            </div>
-          </section>
-        </div>
-      `;
-
-      document.getElementById('profileNickInput').oninput = (e) => {
-        state.draftProfile.nickname = e.target.value;
-        const liveName = e.target.value.trim() || state.user?.displayName || (state.user?.email ? state.user.email.split('@')[0] : '') || 'Киноман';
-        document.getElementById('profilePreviewName').textContent = liveName;
-      };
-
-      document.getElementById('avatarFileInput').onchange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const dataUrl = await compressAvatarToDataUrl(file);
-          state.draftProfile.avatar = dataUrl;
-          renderProfilePage(main);
-          showToast('Фото загружено и сжато');
-        } catch (err) {
-          showToast(err.message || 'Ошибка загрузки фото', 'var(--danger)');
-        }
-      };
-
-      document.querySelectorAll('[data-avatar-preset]').forEach((btn) => {
-        btn.onclick = () => {
-          state.draftProfile.avatar = 'preset:' + btn.dataset.avatarPreset;
-          renderProfilePage(main);
-        };
-      });
-
-      document.getElementById('applyAvatarUrlBtn').onclick = () => {
-        const url = document.getElementById('avatarUrlInput').value.trim();
-        if (!url) return showToast('Введите ссылку на изображение', 'var(--warning)');
-        state.draftProfile.avatar = url;
-        renderProfilePage(main);
-      };
-
-      document.getElementById('resetAvatarBtn')?.addEventListener('click', () => {
-        state.draftProfile.avatar = '';
-        renderProfilePage(main);
-      });
-
-      document.getElementById('copyUidBtn')?.addEventListener('click', () => {
-        if (state.user?.uid) copyText(state.user.uid, 'UID скопирован');
-      });
-
-      document.getElementById('saveProfileBtn').onclick = async () => {
-        const nick = document.getElementById('profileNickInput').value.trim();
-        state.profile = {
-          nickname: nick,
-          avatar: state.draftProfile.avatar || '',
-          updatedAt: Date.now()
-        };
-        await persistState();
-        showToast('Профиль сохранён');
-      };
-
-      document.getElementById('signOutBtn')?.addEventListener('click', () => signOutCloud());
-      document.getElementById('openAuthModalBtn')?.addEventListener('click', () => openAuthModal());
-    }
-
-    // -------------------------------------------------------------------------
-    // PAGE: CLOUD SETTINGS (#/cloud) — DEDICATED FULL PAGE
-    // -------------------------------------------------------------------------
-    function parseLooseConfig(text) {
-      const cleaned = text.trim()
-        .replace(/^const\s+firebaseConfig\s*=\s*/i, '')
-        .replace(/;\s*$/, '')
-        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-        .replace(/'/g, '"')
-        .replace(/,\s*}/g, '}');
-      return JSON.parse(cleaned);
-    }
-
-    function renderCloudPage(main) {
-      const localCount = getActiveRatingsEntries().length;
-      const existingSaved = readLS(KEYS.FB_CONFIG, null);
-      const configText = existingSaved ? JSON.stringify(existingSaved, null, 2) : '';
-      const statusLabel = state.syncStatus === 'synced' ? 'Синхронизировано'
-        : state.syncStatus === 'syncing' ? 'Синхронизация...'
-        : state.syncStatus === 'error' ? 'Ошибка синхронизации'
-        : 'Локальный режим';
-
-      main.innerHTML = `
-        <div class="page-narrow">
-          <a href="${esc(state.lastListHash)}" class="back-btn">← Назад</a>
-          <div class="page-header">
-            <h1 class="page-title">Настройка облака</h1>
-            <p class="page-subtitle">Синхронизация профиля и оценок между компьютером и телефоном через бесплатный Firebase</p>
-          </div>
-
-          <!-- Bento 1: Sync Status -->
-          <section class="bento-card">
-            <h2 class="bento-title">Статус синхронизации</h2>
-            ${state.syncStatus === 'error' ? `<div class="alert-box error"><strong>Ошибка Firestore:</strong> ${esc(state.syncErrorText)}</div>` : ''}
-
-            <div class="ios-group">
-              <div class="ios-group-row">
-                <span style="color:var(--text-secondary);">Состояние</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
-                  <span class="sync-dot ${state.syncStatus}"></span>${statusLabel}
-                </span>
-              </div>
-              <div class="ios-group-row">
-                <span style="color:var(--text-secondary);">Аккаунт</span>
-                <strong>${state.user ? esc(state.user.email || state.user.displayName) : 'Не выполнен вход'}</strong>
-              </div>
-              <div class="ios-group-row">
-                <span style="color:var(--text-secondary);">Оценки</span>
-                <strong>Локально: ${localCount}${state.user ? ` • В облаке: ${state.cloudRatingsCount}` : ''}</strong>
-              </div>
-              ${state.lastSyncAt ? `
-                <div class="ios-group-row">
-                  <span style="color:var(--text-secondary);">Последняя синхронизация</span>
-                  <span>${state.lastSyncAt.toLocaleTimeString('ru-RU')}</span>
-                </div>
-              ` : ''}
-            </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              ${state.user
-                ? `<button type="button" id="forceSyncBtn" class="pill-btn primary">Синхронизировать сейчас</button>`
-                : `<button type="button" id="openAuthFromCloudBtn" class="pill-btn primary">Войти через Google / Email</button>`
-              }
-              <button type="button" id="copyMobileLinkBtn" class="pill-btn">Ссылка для телефона</button>
-            </div>
-          </section>
-
-          <!-- Bento 2: Firebase Configuration -->
-          <section class="bento-card">
-            <h2 class="bento-title">Подключение бесплатного Firebase (Spark)</h2>
-            <ol class="steps-list">
-              <li>Создайте бесплатный проект на <strong>console.firebase.google.com</strong> и добавьте веб-приложение (&lt;/&gt;).</li>
-              <li>В <strong>Authentication → Sign-in method</strong> включите <strong>Google</strong> и <strong>Email/Password</strong>, а в <strong>Authorized domains</strong> добавьте домен вашего сайта.</li>
-              <li>Создайте базу <strong>Firestore Database</strong> и вставьте эти правила во вкладку <strong>Rules</strong>:</li>
-            </ol>
-
-            <div class="code-box">${esc(FIRESTORE_RULES_SNIPPET)}</div>
-            <div style="margin-bottom:18px;">
-              <button type="button" id="copyRulesBtn" class="pill-btn">Скопировать правила Firestore</button>
-            </div>
-
-            <div id="cloudSetupAlert"></div>
-            <div class="form-group">
-              <label class="form-label" for="firebaseConfigInput">Объект firebaseConfig (JSON или JS-код)</label>
-              <textarea id="firebaseConfigInput" class="textarea-input" rows="7" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "my-app.firebaseapp.com",
-  "projectId": "my-app",
-  "storageBucket": "my-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'>${esc(configText)}</textarea>
-            </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
-              <button type="button" id="copySnippetBtn" class="pill-btn">Код для index.html</button>
-              <button type="button" id="clearCloudConfigBtn" class="pill-btn" style="color:var(--danger);">Сбросить настройки</button>
-              <button type="button" id="saveCloudConfigBtn" class="pill-btn primary">Сохранить и подключить</button>
-            </div>
-          </section>
-        </div>
-      `;
-
-      document.getElementById('forceSyncBtn')?.addEventListener('click', () => syncNow(false));
-      document.getElementById('openAuthFromCloudBtn')?.addEventListener('click', () => openAuthModal());
-      document.getElementById('copyRulesBtn').onclick = () => copyText(FIRESTORE_RULES_SNIPPET, 'Правила Firestore скопированы!');
-
-      document.getElementById('saveCloudConfigBtn').onclick = async () => {
-        const raw = document.getElementById('firebaseConfigInput').value;
-        const alertEl = document.getElementById('cloudSetupAlert');
-        try {
-          const parsed = parseLooseConfig(raw);
-          if (!parsed.apiKey || !parsed.projectId) throw new Error('Отсутствуют поля apiKey или projectId');
-          writeLS(KEYS.FB_CONFIG, parsed);
-          alertEl.innerHTML = `<div class="alert-box success">Конфигурация сохранена! Подключаем Firebase...</div>`;
-          await initFirebaseAsync();
-          if (!state.user) openAuthModal();
-        } catch (err) {
-          alertEl.innerHTML = `<div class="alert-box error">Неверный формат firebaseConfig: ${esc(err.message)}</div>`;
-        }
-      };
-
-      document.getElementById('clearCloudConfigBtn').onclick = () => {
-        localStorage.removeItem(KEYS.FB_CONFIG);
-        document.getElementById('firebaseConfigInput').value = '';
-        state.fbConfigured = false;
-        state.fbReady = false;
-        setSyncStatus('local');
-        showToast('Настройки облака сброшены', 'var(--warning)');
-      };
-
-      document.getElementById('copySnippetBtn').onclick = () => {
-        const raw = document.getElementById('firebaseConfigInput').value.trim();
-        if (!raw) return showToast('Сначала вставьте firebaseConfig', 'var(--warning)');
-        copyText(`const CUSTOM_FIREBASE_CONFIG = ${raw};`, 'Код скопирован для вставки в index.html!');
-      };
-
-      document.getElementById('copyMobileLinkBtn').onclick = () => {
-        const raw = document.getElementById('firebaseConfigInput').value.trim();
-        if (!raw) return showToast('Сначала вставьте firebaseConfig', 'var(--warning)');
-        try {
-          const parsed = parseLooseConfig(raw);
-          const url = `${location.origin}${location.pathname}#fb=${encodeURIComponent(btoa(JSON.stringify(parsed)))}`;
-          copyText(url, 'Ссылка для телефона скопирована! Откройте её на телефоне.');
-        } catch {
-          showToast('Проверьте формат firebaseConfig', 'var(--danger)');
-        }
-      };
-    }
-
-    // -------------------------------------------------------------------------
-    // PAGE: ADD MOVIE (#/add) — DEDICATED FULL PAGE WITH LIVE PREVIEW
-    // -------------------------------------------------------------------------
-    function renderAddMoviePage(main) {
-      const d = state.addDraft;
-
-      function buildPreviewObj() {
-        return {
-          id: 'preview',
-          imdbId: d.imdbId.trim(),
-          posterUrl: d.posterUrl.trim(),
-          title: d.title.trim() || 'Название фильма',
-          originalTitle: d.originalTitle.trim(),
-          year: Number(d.year) || 2024,
-          type: d.type,
-          genres: d.genres.split(',').map((s) => s.trim()).filter(Boolean),
-          imdbRating: 0,
-          colors: ['#1e1b4b', '#0a84ff', '#30d158']
-        };
-      }
-
-      main.innerHTML = `
-        <div class="page-wide">
-          <a href="${esc(state.lastListHash)}" class="back-btn">← Назад</a>
-          <div class="page-header">
-            <h1 class="page-title">Добавить фильм или сериал</h1>
-            <p class="page-subtitle">Создайте собственную карточку фильма с обложкой, актёрами и начальной оценкой</p>
-          </div>
-
-          <div class="add-layout">
-            <form id="addMovieForm" class="bento-card">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-                <div class="form-group">
-                  <label class="form-label" for="addTitle">Название на русском *</label>
-                  <input id="addTitle" required class="text-input" value="${esc(d.title)}" placeholder="Например: Довод" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="addOrig">Оригинальное название</label>
-                  <input id="addOrig" class="text-input" value="${esc(d.originalTitle)}" placeholder="Tenet" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="addYear">Год выхода *</label>
-                  <input id="addYear" type="number" required value="${esc(d.year)}" min="1900" max="2035" class="text-input" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="addType">Тип</label>
-                  <select id="addType" class="text-input">
-                    <option value="movie" ${d.type === 'movie' ? 'selected' : ''}>Фильм</option>
-                    <option value="series" ${d.type === 'series' ? 'selected' : ''}>Сериал</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="addDuration">Длительность / Сезоны</label>
-                  <input id="addDuration" class="text-input" value="${esc(d.duration)}" placeholder="150 мин. или 2 сезона" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="addImdbId">IMDb ID (необязательно)</label>
-                  <input id="addImdbId" class="text-input" value="${esc(d.imdbId)}" placeholder="tt6723592" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="addPosterUrl">Ссылка на обложку (URL)</label>
-                <input id="addPosterUrl" type="url" class="text-input" value="${esc(d.posterUrl)}" placeholder="https://m.media-amazon.com/images/..." />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="addGenres">Жанры (через запятую)</label>
-                <input id="addGenres" class="text-input" value="${esc(d.genres)}" placeholder="Фантастика, Триллер, Боевик" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="addPlot">Описание сюжета</label>
-                <textarea id="addPlot" rows="3" class="textarea-input" placeholder="Краткое описание фильма...">${esc(d.plot)}</textarea>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="addCast">Актёры (через запятую, формат «Имя — Роль»)</label>
-                <input id="addCast" class="text-input" value="${esc(d.cast)}" placeholder="John David Washington — Протагонист, Robert Pattinson — Нил" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="addCrew">Создатели (формат «Режиссёр: Christopher Nolan»)</label>
-                <input id="addCrew" class="text-input" value="${esc(d.crew)}" placeholder="Режиссёр: Christopher Nolan, Композитор: Ludwig Goransson" />
-              </div>
-
-              <div class="bento-card" style="background:var(--surface-2);padding:16px;margin-bottom:18px;">
-                <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer;">
-                  <input id="addUseRating" type="checkbox" ${d.useInitialRating ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent);" />
-                  <span>Сразу поставить оценку: <span id="addScoreLabel" style="color:var(--accent);">${d.initialScore}</span> / 100</span>
-                </label>
-                <div id="addSliderBox" style="margin-top:12px;display:${d.useInitialRating ? 'block' : 'none'};">
-                  <input id="addScoreSlider" type="range" min="0" max="100" value="${d.initialScore}" class="apple-slider" />
-                </div>
-              </div>
-
-              <div style="display:flex;justify-content:flex-end;gap:10px;">
-                <a href="${esc(state.lastListHash)}" class="pill-btn">Отмена</a>
-                <button type="submit" class="pill-btn primary">Добавить фильм</button>
-              </div>
-            </form>
-
-            <!-- Live Preview Card -->
-            <div class="add-preview-sticky">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">
-                Предпросмотр карточки
-              </div>
-              <div id="addPreviewContainer">
-                ${renderMovieCard(buildPreviewObj())}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const updatePreview = () => {
-        const previewContainer = document.getElementById('addPreviewContainer');
-        if (previewContainer) {
-          previewContainer.innerHTML = renderMovieCard(buildPreviewObj());
-        }
-      };
-
-      document.getElementById('addTitle').oninput = (e) => { d.title = e.target.value; updatePreview(); };
-      document.getElementById('addOrig').oninput = (e) => { d.originalTitle = e.target.value; updatePreview(); };
-      document.getElementById('addYear').oninput = (e) => { d.year = e.target.value; updatePreview(); };
-      document.getElementById('addType').onchange = (e) => { d.type = e.target.value; updatePreview(); };
-      document.getElementById('addDuration').oninput = (e) => { d.duration = e.target.value; };
-      document.getElementById('addImdbId').oninput = (e) => { d.imdbId = e.target.value; };
-      document.getElementById('addPosterUrl').oninput = (e) => { d.posterUrl = e.target.value; updatePreview(); };
-      document.getElementById('addGenres').oninput = (e) => { d.genres = e.target.value; updatePreview(); };
-      document.getElementById('addPlot').oninput = (e) => { d.plot = e.target.value; };
-      document.getElementById('addCast').oninput = (e) => { d.cast = e.target.value; };
-      document.getElementById('addCrew').oninput = (e) => { d.crew = e.target.value; };
-
-      document.getElementById('addUseRating').onchange = (e) => {
-        d.useInitialRating = e.target.checked;
-        document.getElementById('addSliderBox').style.display = d.useInitialRating ? 'block' : 'none';
-      };
-
-      document.getElementById('addScoreSlider').oninput = (e) => {
-        d.initialScore = Number(e.target.value);
-        document.getElementById('addScoreLabel').textContent = d.initialScore;
-      };
-
-      document.getElementById('addMovieForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const title = d.title.trim();
-        if (!title) return;
-
-        const now = Date.now();
-        const castRaw = d.cast.split(',').map((s) => s.trim()).filter(Boolean);
-        const crewRaw = d.crew.split(',').map((s) => s.trim()).filter(Boolean);
-        const movieId = 'custom-' + now;
-
-        const movie = {
-          id: movieId,
-          imdbId: d.imdbId.trim(),
-          posterUrl: d.posterUrl.trim(),
-          title,
-          originalTitle: d.originalTitle.trim(),
-          year: Number(d.year) || 2024,
-          type: d.type,
-          genres: d.genres.split(',').map((s) => s.trim()).filter(Boolean),
-          plot: d.plot.trim() || 'Добавлено пользователем вручную.',
-          imdbRating: 0,
-          country: 'Личная база',
-          duration: d.duration.trim() || '—',
-          colors: ['#1e1b4b', '#0a84ff', '#30d158'],
-          cast: castRaw.map((s) => { const [n, r] = s.split('—'); return { name: n.trim(), enName: n.trim(), role: (r || 'В ролях').trim() }; }),
-          crew: crewRaw.map((s) => { const [r, n] = s.split(':'); return n ? { role: r.trim(), name: n.trim(), enName: n.trim() } : { role: 'Создатель', name: r.trim(), enName: r.trim() }; }),
-          updatedAt: now
-        };
-
+// ... existing code ...
         state.customFilms[movieId] = movie;
         if (d.useInitialRating) {
           state.ratings[movieId] = {
             score: Math.max(0, Math.min(100, Math.round(Number(d.initialScore) || 0))),
             note: '',
             deleted: false,
-            updatedAt: now
+            updatedAt: now,
+            meta: buildRatingMetaSnapshot(movie)
           };
         }
 
         // Reset draft
-        state.addDraft = {
-          title: '', originalTitle: '', year: 2024, type: 'movie', genres: '',
-          duration: '', imdbId: '', posterUrl: '', crew: '', cast: '', plot: '',
-          useInitialRating: false, initialScore: 85
-        };
+// ... existing code ...
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.remove('open');
+      state.rebindState = null;
+    }
 
-        await persistState();
-        showToast(`«${title}» добавлен в базу`);
-        navigate(`#/movie/${encodeURIComponent(movieId)}`);
+    // Quick IMDb Rebind Modal for Legacy / Orphan Ratings
+    function openRebindModal(oldId) {
+      const rec = state.ratings[oldId];
+      if (!rec || rec.deleted) return;
+      state.rebindState = {
+        oldId,
+        score: rec.score,
+        note: rec.note || '',
+        updatedAt: rec.updatedAt || Date.now(),
+        query: '',
+        results: [...BUILTIN_CATALOG],
+        searching: false
       };
-    }
-
-    function bindListEvents() {
-      const form = document.getElementById('spotlightForm');
-      const input = document.getElementById('spotlightInput');
-      const clear = document.getElementById('spotlightClear');
-      if (form && input) {
-        form.onsubmit = (e) => { e.preventDefault(); runSearch(input.value); };
-        input.oninput = () => { clear.classList.toggle('visible', input.value.trim().length > 0); };
-        clear.onclick = () => { input.value = ''; runSearch(''); };
-      }
-      document.getElementById('resetYearChip')?.addEventListener('click', () => {
-        state.ignoreYearFilter = true;
-        runSearch(state.searchQuery, true);
-      });
-      document.getElementById('resetTypeChip')?.addEventListener('click', () => {
-        state.ignoreTypeFilter = true;
-        runSearch(state.searchQuery, true);
-      });
-      bindCardClicks();
-    }
-
-    function bindCardClicks() {
-      document.querySelectorAll('.movie-card[data-open-id]').forEach((card) => {
-        card.onclick = () => {
-          const id = card.dataset.openId;
-          if (id === 'preview') return;
-          navigate(`#/movie/${encodeURIComponent(id)}`);
-        };
-      });
-    }
-
-    // =========================================================================
-    // 9. AUTH MODAL (GOOGLE + EMAIL/PASSWORD)
-    // =========================================================================
-    function translateAuthError(err) {
-      const code = err?.code || '';
-      if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(code)) return 'Неверная почта или пароль.';
-      if (code === 'auth/email-already-in-use') return 'Эта почта уже зарегистрирована. Перейдите на вкладку «Вход».';
-      if (code === 'auth/weak-password') return 'Пароль должен быть не короче 6 символов.';
-      if (code === 'auth/unauthorized-domain') return `Домен «${location.hostname}» не добавлен в Firebase Console → Authentication → Settings → Authorized domains.`;
-      if (code === 'auth/popup-closed-by-user') return 'Окно входа Google было закрыто.';
-      return err?.message || 'Ошибка входа.';
-    }
-
-    function openAuthModal() {
-      state.authError = '';
-      state.authInfo = '';
-      renderAuthModalBody();
+      renderRebindModalBody();
       document.getElementById('authModal')?.classList.add('open');
     }
 
-    function closeAuthModal() {
-      document.getElementById('authModal')?.classList.remove('open');
-    }
+    function renderRebindModalBody() {
+      const rb = state.rebindState;
+      if (!rb) return;
+      const modalTitleEl = document.querySelector('#authModal .modal-title');
+      if (modalTitleEl) modalTitleEl.textContent = 'Привязать оценку к IMDb';
 
-    function renderAuthModalBody() {
       const body = document.getElementById('authModalBody');
-      if (!state.fbConfigured || !state.fbReady) {
-        body.innerHTML = `
-          <div class="alert-box info">
-            <strong>Облако Firebase ещё не подключено</strong><br/>
-            Сначала укажите конфигурацию вашего бесплатного проекта Firebase, чтобы войти через Google или Email.
-          </div>
-          <a href="#/cloud" id="goCloudFromAuthBtn" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
-            Перейти в настройку облака →
-          </a>
-        `;
-        document.getElementById('goCloudFromAuthBtn').onclick = () => closeAuthModal();
-        return;
-      }
-
       body.innerHTML = `
-        ${state.authError ? `<div class="alert-box error">${esc(state.authError)}</div>` : ''}
-        ${state.authInfo ? `<div class="alert-box success">${esc(state.authInfo)}</div>` : ''}
-
-        <button id="googleSignInBtn" class="google-btn">
-          <svg width="18" height="18" viewBox="0 0 48 48">
-            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
-            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
-          </svg>
-          <span>Войти через Google</span>
-        </button>
-
-        <div class="divider">или по почте и паролю</div>
-
-        <div class="segmented">
-          <button type="button" class="seg-btn ${state.authTab === 'login' ? 'active' : ''}" id="tabLogin">Вход</button>
-          <button type="button" class="seg-btn ${state.authTab === 'register' ? 'active' : ''}" id="tabRegister">Регистрация</button>
+        <div class="alert-box info">
+          Перенос оценки <strong>${rb.score} / 100</strong>${rb.note ? ` («${esc(rb.note)}»)` : ''} со старого ID <code>${esc(rb.oldId)}</code>.
         </div>
-
-        <form id="emailAuthForm">
-          <div class="form-group">
-            <label class="form-label" for="authEmail">Электронная почта</label>
-            <input id="authEmail" type="email" required class="text-input" placeholder="name@example.com" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="authPass">Пароль</label>
-            <input id="authPass" type="password" required minlength="6" class="text-input" placeholder="Минимум 6 символов" />
-          </div>
-          <button type="submit" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
-            ${state.authTab === 'login' ? 'Войти' : 'Создать аккаунт'}
-          </button>
+        <form id="rebindSearchForm" style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="rebindQueryInput" type="text" class="text-input" value="${esc(rb.query)}" placeholder="Введите название фильма или сериала..." autocomplete="off" />
+          <button type="submit" class="pill-btn primary">Найти</button>
         </form>
-
-        <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px;">
-          <button id="forgotPassBtn" style="color:var(--accent);font-weight:600;">Забыли пароль?</button>
-          <a href="#/cloud" id="openCloudLinkFromAuth" style="color:var(--text-tertiary);">Настройки Firebase</a>
+        <div id="rebindResultsList" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${rb.searching
+            ? `<div style="text-align:center;padding:24px;color:var(--text-secondary);">Поиск в базе IMDb...</div>`
+            : rb.results.length
+              ? rb.results.map((m) => `
+                  <button type="button" class="crew-tile" data-pick-rebind-id="${esc(m.id)}" style="text-align:left;width:100%;">
+                    <div style="width:40px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--surface);">
+                      ${renderPosterHtml(m)}
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div class="person-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.title)}</div>
+                      <div class="person-role">${esc(m.originalTitle || '')} • ${esc(m.year)} • ${m.type === 'series' ? 'Сериал' : 'Фильм'}</div>
+                    </div>
+                    <span class="pill-btn primary" style="padding:5px 10px;font-size:12px;">Выбрать</span>
+                  </button>
+                `).join('')
+              : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">Ничего не найдено. Попробуйте другое название.</div>`
+          }
         </div>
       `;
 
-      document.getElementById('tabLogin').onclick = () => { state.authTab = 'login'; state.authError = ''; renderAuthModalBody(); };
-      document.getElementById('tabRegister').onclick = () => { state.authTab = 'register'; state.authError = ''; renderAuthModalBody(); };
-      document.getElementById('openCloudLinkFromAuth').onclick = () => closeAuthModal();
+      const inp = document.getElementById('rebindQueryInput');
+      if (inp) inp.focus();
 
-      document.getElementById('googleSignInBtn').onclick = async () => {
-        state.authError = '';
-        const provider = new fb.modAuth.GoogleAuthProvider();
-        try {
-          await fb.modAuth.signInWithPopup(fb.auth, provider);
-          closeAuthModal();
-          showToast('Вход через Google выполнен');
-        } catch (err) {
-          if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-            await fb.modAuth.signInWithRedirect(fb.auth, provider);
-          } else {
-            state.authError = translateAuthError(err);
-            renderAuthModalBody();
-          }
-        }
-      };
-
-      document.getElementById('emailAuthForm').onsubmit = async (e) => {
+      document.getElementById('rebindSearchForm').onsubmit = async (e) => {
         e.preventDefault();
-        state.authError = '';
-        state.authInfo = '';
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPass').value;
-        try {
-          if (state.authTab === 'login') {
-            await fb.modAuth.signInWithEmailAndPassword(fb.auth, email, pass);
-            closeAuthModal();
-            showToast('Добро пожаловать!');
-          } else {
-            await fb.modAuth.createUserWithEmailAndPassword(fb.auth, email, pass);
-            closeAuthModal();
-            showToast('Аккаунт создан!');
+        const q = inp.value.trim();
+        rb.query = q;
+        if (!q) {
+          rb.results = [...BUILTIN_CATALOG];
+          renderRebindModalBody();
+          return;
+        }
+        rb.searching = true;
+        renderRebindModalBody();
+
+        const parsed = parseSearchQuery(q);
+        const isRu = hasCyrillic(parsed.cleanQuery);
+        const enQ = isRu ? await translateText(parsed.cleanQuery, 'ru', 'en') : parsed.cleanQuery;
+        const local = [...Object.values(state.customFilms), ...BUILTIN_CATALOG].filter((m) =>
+          (m.title || '').toLowerCase().includes(parsed.cleanQuery.toLowerCase()) ||
+          (m.originalTitle || '').toLowerCase().includes(enQ.toLowerCase())
+        );
+        const remote = await imdbMovieSearch(enQ, parsed.targetYear, parsed.typeFilter);
+        if (isRu && remote.length) {
+          await Promise.all(remote.slice(0, 5).map(async (item) => {
+            const ruT = await translateText(item.originalTitle, 'en', 'ru');
+            if (ruT && ruT.toLowerCase() !== item.originalTitle.toLowerCase()) item.title = ruT;
+          }));
+        }
+        const map = new Map();
+        [...local, ...remote].forEach((m) => map.set(m.id, m));
+        rb.results = Array.from(map.values());
+        rb.searching = false;
+        renderRebindModalBody();
+      };
+
+      document.querySelectorAll('[data-pick-rebind-id]').forEach((btn) => {
+        btn.onclick = async () => {
+          const targetId = btn.dataset.pickRebindId;
+          const targetMovie = rb.results.find((m) => m.id === targetId);
+          if (!targetMovie) return;
+          const now = Date.now();
+
+          // Save rating under new IMDb movie ID with full metadata snapshot
+          state.ratings[targetId] = {
+            score: rb.score,
+            note: rb.note,
+            deleted: false,
+            updatedAt: rb.updatedAt || now,
+            meta: buildRatingMetaSnapshot(targetMovie)
+          };
+
+          const isBuiltin = BUILTIN_CATALOG.some((b) => b.id === targetId);
+          if (!isBuiltin) {
+            state.customFilms[targetId] = { ...targetMovie, updatedAt: now };
           }
-        } catch (err) {
-          state.authError = translateAuthError(err);
-          renderAuthModalBody();
-        }
-      };
 
-      document.getElementById('forgotPassBtn').onclick = async () => {
-        const email = document.getElementById('authEmail')?.value.trim();
-        if (!email) { state.authError = 'Введите почту в поле выше.'; renderAuthModalBody(); return; }
-        try {
-          await fb.modAuth.sendPasswordResetEmail(fb.auth, email);
-          state.authInfo = `Письмо для сброса пароля отправлено на ${email}.`;
-          renderAuthModalBody();
-        } catch (err) {
-          state.authError = translateAuthError(err);
-          renderAuthModalBody();
-        }
-      };
-    }
+          // Mark legacy ID as deleted (tombstone)
+          state.ratings[rb.oldId] = { deleted: true, updatedAt: now };
 
-    // =========================================================================
-    // 10. BACKUP & BOOTSTRAP
-    // =========================================================================
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify({
-        ratings: state.ratings,
-        customFilms: state.customFilms,
-        profile: state.profile,
-        exportedAt: new Date().toISOString()
-      }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'kinoshki-backup.json';
-      a.click();
-      showToast('Файл резервной копии скачан');
-    }
-
-    function importBackup(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          const merged = mergeStates(
-            { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
-            { ratings: data.ratings || {}, customFilms: data.customFilms || {}, profile: data.profile || {} }
-          );
-          state.ratings = merged.ratings;
-          state.customFilms = merged.customFilms;
-          state.profile = merged.profile;
-          persistState();
-          renderMain();
-          showToast('Оценки импортированы и синхронизированы');
-        } catch {
-          showToast('Ошибка чтения JSON', 'var(--danger)');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function initApp() {
-      applyTheme(state.theme);
-      updateBadges();
-      renderAuthHeader();
-
-      window.addEventListener('hashchange', syncRouteFromHash);
-      syncRouteFromHash();
-
-      document.addEventListener('keydown', (e) => {
-        if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
-            !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-          e.preventDefault();
-          const inp = document.getElementById('spotlightInput');
-          if (inp) { inp.focus(); inp.select(); }
-        }
-        if (e.key === 'Escape') {
           closeAuthModal();
-        }
+          const modalTitle = document.querySelector('#authModal .modal-title');
+          if (modalTitle) modalTitle.textContent = 'Вход в аккаунт Kinoshki';
+
+          await persistState();
+          renderMain();
+          showToast(`Оценка перенесена на «${targetMovie.title}»`);
+        };
       });
+    }
 
-      document.getElementById('closeAuthModalBtn').onclick = () => closeAuthModal();
-      document.getElementById('authModal').onclick = (e) => {
-        if (e.target.id === 'authModal') closeAuthModal();
-      };
-
+    function renderAuthModalBody() {
+      const modalTitleEl = document.querySelector('#authModal .modal-title');
+      if (modalTitleEl) modalTitleEl.textContent = 'Вход в аккаунт Kinoshki';
+      const body = document.getElementById('authModalBody');
+<!-- ... existing code ... -->
       document.getElementById('themeToggleBtn').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
 
+      window.kbPosterFallback = kbPosterFallback;
+      recoverLegacyImdbRatings();
       initFirebaseAsync();
     }
 
