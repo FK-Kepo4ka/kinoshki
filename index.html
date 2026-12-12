@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINOSHKI — Каталог фильмов и сериалов, оценки 0–100 и облако</title>
+  <title>KINOSHKI</title>
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
   <meta id="dynamicThemeColor" name="theme-color" content="#061419" />
   <style>
@@ -2325,7 +2325,14 @@
       if (!item || !item.id || hydratingPosters.has(item.id) || state.posterCache[item.id]) return null;
       hydratingPosters.add(item.id);
       try {
-        const queries = [`${item.title} (${item.type === 'series' ? 'сериал' : 'фильм'})`, item.title, item.originalTitle].filter(Boolean);
+        const isAnim = (item.genres || []).some(g => /мультфильм|аниме/i.test(g));
+        const queries = [
+          item.wikiPageTitle,
+          isAnim ? `${item.title} (мультфильм)` : '',
+          `${item.title} (${item.type === 'series' ? 'сериал' : 'фильм'})`,
+          item.title,
+          item.originalTitle
+        ].filter(Boolean);
         for (const q of queries) {
           const url = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
           const res = await fetch(url);
@@ -2488,44 +2495,53 @@
           }
         }
 
-        // 2. Free open fallback: Russian Wikipedia ("В ролях" / "Роли дублировали") + Wikidata P161
+        // 2. Free open fallback: Russian Wikipedia ("В ролях" / "Роли дублировали")
         if (cast.length < 15) {
-          const q = `${item.title} (${item.type === 'series' ? 'сериал' : 'фильм'})`;
-          const searchRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`);
-          if (searchRes.ok) {
-            const sData = await searchRes.json();
-            const pageTitle = sData?.query?.search?.[0]?.title;
-            if (pageTitle) {
-              const parseRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=wikitext&format=json&origin=*`);
-              if (parseRes.ok) {
-                const pData = await parseRes.json();
-                const wt = pData?.parse?.wikitext?.['*'] || '';
-                const castSecMatch = wt.match(/==\s*В ролях\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
-                if (castSecMatch) {
-                  const lines = castSecMatch[1].split('\n');
-                  lines.forEach(line => {
-                    if (cast.length >= 50) return;
-                    const m = line.match(/^\*\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*[—–-]\s*(.+)/);
-                    if (m) {
-                      const actorName = (m[2] || m[1]).replace(/<[^>]+>/g, '').trim();
-                      const roleName = m[3].replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2').replace(/<[^>]+>|\{\{[^}]+\}\}/g, '').replace(/''/g, '').trim();
-                      if (actorName && actorName.length > 2) cast.push({ name: actorName, role: roleName.slice(0, 60) || 'Актёр' });
-                    }
-                  });
-                }
-                const dubSecMatch = wt.match(/==\s*(?:Роли дублировали|Русский дубляж|Озвучивание)\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
-                if (dubSecMatch) {
-                  const lines = dubSecMatch[1].split('\n');
-                  lines.forEach(line => {
-                    if (dubCast.length >= 50) return;
-                    const m = line.match(/^\*\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*[—–-]\s*(.+)/);
-                    if (m) {
-                      const dubName = (m[2] || m[1]).replace(/<[^>]+>/g, '').trim();
-                      const roleName = m[3].replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2').replace(/<[^>]+>|\{\{[^}]+\}\}/g, '').replace(/''/g, '').trim();
-                      if (dubName && dubName.length > 2) dubCast.push({ name: dubName, role: roleName.slice(0, 50) || 'Персонаж', dubsFor: 'Русский дубляж' });
-                    }
-                  });
-                }
+          let pageTitle = item.wikiPageTitle || '';
+          if (!pageTitle) {
+            const isAnim = (item.genres || []).some(g => /мультфильм|аниме/i.test(g));
+            const mediaHint = item.type === 'series'
+              ? '(сериал OR мультсериал)'
+              : isAnim ? '(мультфильм OR фильм)' : '(фильм OR мультфильм)';
+            const q = `${item.title} ${item.year || ''} ${mediaHint}`.trim();
+            const searchRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`);
+            if (searchRes.ok) {
+              const sData = await searchRes.json();
+              const hits = sData?.query?.search || [];
+              const nonFranchise = hits.find(h => !/\((?:франшиза|медиафраншиза|значения|игра|саундтрек)/i.test(h.title || ''));
+              pageTitle = (nonFranchise || hits[0])?.title || '';
+            }
+          }
+          if (pageTitle) {
+            const parseRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=wikitext&format=json&origin=*`);
+            if (parseRes.ok) {
+              const pData = await parseRes.json();
+              const wt = pData?.parse?.wikitext?.['*'] || '';
+              const castSecMatch = wt.match(/==\s*(?:В ролях|Роли озвучивали)\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
+              if (castSecMatch) {
+                const lines = castSecMatch[1].split('\n');
+                lines.forEach(line => {
+                  if (cast.length >= 50) return;
+                  const m = line.match(/^\*\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*[—–-]\s*(.+)/);
+                  if (m) {
+                    const actorName = (m[2] || m[1]).replace(/<[^>]+>/g, '').trim();
+                    const roleName = m[3].replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2').replace(/<[^>]+>|\{\{[^}]+\}\}/g, '').replace(/''/g, '').trim();
+                    if (actorName && actorName.length > 2) cast.push({ name: actorName, role: roleName.slice(0, 60) || 'Актёр' });
+                  }
+                });
+              }
+              const dubSecMatch = wt.match(/==\s*(?:Роли дублировали|Русский дубляж|Озвучивание)\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
+              if (dubSecMatch) {
+                const lines = dubSecMatch[1].split('\n');
+                lines.forEach(line => {
+                  if (dubCast.length >= 50) return;
+                  const m = line.match(/^\*\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*[—–-]\s*(.+)/);
+                  if (m) {
+                    const dubName = (m[2] || m[1]).replace(/<[^>]+>/g, '').trim();
+                    const roleName = m[3].replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2').replace(/<[^>]+>|\{\{[^}]+\}\}/g, '').replace(/''/g, '').trim();
+                    if (dubName && dubName.length > 2) dubCast.push({ name: dubName, role: roleName.slice(0, 50) || 'Персонаж', dubsFor: 'Русский дубляж' });
+                  }
+                });
               }
             }
           }
@@ -2558,6 +2574,60 @@
       return { cleanQuery: text, year };
     }
 
+    function normalizeRuSearch(str) {
+      return String(str || '').toLowerCase().replace(/ё/g, 'е').trim();
+    }
+
+    const WIKIDATA_BLOCKED_P31 = new Set([
+      'Q196600',   // media franchise
+      'Q24856',    // film series
+      'Q7725310',  // series of creative works
+      'Q7889',     // video game
+      'Q7058673',  // video game series
+      'Q24672043', // soundtrack album
+      'Q217199',   // soundtrack
+      'Q482994',   // album
+      'Q95074',    // fictional character
+      'Q15632617', // fictional human
+      'Q15773347', // film character
+      'Q4167410',  // Wikimedia disambiguation page
+      'Q13406463', // Wikimedia list article
+      'Q21191270', // television series episode
+      'Q3464665',  // television series season
+      'Q5'         // human
+    ]);
+
+    const WIKIDATA_ALLOWED_P31 = new Set([
+      'Q11424',     // film
+      'Q202866',    // animated film
+      'Q29168811',  // animated feature film
+      'Q5398426',   // television series
+      'Q581714',    // animated series
+      'Q117467246', // animated television series
+      'Q1259759',   // miniseries
+      'Q20650540',  // anime film
+      'Q63952888',  // anime television series
+      'Q24862',     // short film
+      'Q17517379',  // animated short film
+      'Q506240',    // television film
+      'Q229390',    // 3D film
+      'Q24869',     // feature film
+      'Q1107',      // anime
+      'Q526877'     // web series
+    ]);
+
+    const WIKIDATA_SERIES_P31 = new Set([
+      'Q5398426', 'Q581714', 'Q117467246', 'Q1259759', 'Q63952888', 'Q526877'
+    ]);
+
+    const WIKIDATA_ANIM_P31 = new Set([
+      'Q202866', 'Q29168811', 'Q581714', 'Q117467246', 'Q17517379'
+    ]);
+
+    const WIKIDATA_ANIME_P31 = new Set([
+      'Q20650540', 'Q63952888', 'Q1107'
+    ]);
+
     async function fetchRemoteMoviesByQuery(rawQuery) {
       const { cleanQuery, year } = parseSearchQuery(rawQuery);
       if (!cleanQuery || cleanQuery.length < 2) return [];
@@ -2583,40 +2653,129 @@
             });
           }
         }
-        const wikiQuery = `${cleanQuery} ${year || ''} фильм сериал мультфильм`.trim();
-        const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiQuery)}&gsrlimit=8&prop=pageimages|extracts|pageprops&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
-        const wRes = await fetch(wikiUrl);
-        if (wRes.ok) {
-          const wData = await wRes.json();
-          const pages = wData?.query?.pages ? Object.values(wData.query.pages) : [];
-          const qids = pages.map(p => p.pageprops?.wikibase_item).filter(Boolean);
-          let wdEntities = {};
-          if (qids.length) {
-            try {
-              const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join('|')}&props=claims|labels&languages=ru|en&format=json&origin=*`);
-              if (wdRes.ok) wdEntities = (await wdRes.json()).entities || {};
-            } catch (e) {}
-          }
-          pages.forEach(p => {
-            const titleClean = p.title.replace(/\s*\((фильм|сериал|мультфильм|аниме)[^)]*\)/gi, '').trim();
-            const ent = p.pageprops?.wikibase_item ? wdEntities[p.pageprops.wikibase_item] : null;
-            const kpId = ent?.claims?.P2603?.[0]?.mainsnak?.datavalue?.value ? Number(ent.claims.P2603[0].mainsnak.datavalue.value) : null;
-            const origLabel = ent?.labels?.en?.value || '';
-            const pubDate = ent?.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time || '';
-            const extractedYear = pubDate ? Number(pubDate.slice(1, 5)) : (year || '');
-            const isSeries = /сериал|мультсериал/i.test(p.title + ' ' + (p.extract || ''));
-            const isEn = /американск|британск|США|Великобритани/i.test(p.extract || '');
-            const id = kpId ? `kp-${kpId}` : `wiki-${p.pageid}`;
-            if (!results.some(r => r.id === id)) {
-              results.push({
-                id, kpId, title: titleClean, originalTitle: origLabel, type: isSeries ? 'series' : 'movie',
-                year: extractedYear, kpRating: 0, country: isEn ? 'США / Великобритания' : '', duration: isSeries ? 'Сериал' : '',
-                genres: [isSeries ? 'Сериал' : 'Фильм'], isEnglish: isEn, posterUrl: p.thumbnail?.source || '',
-                colors: ['#0f2942', '#2563eb', '#10b981'], plot: p.extract || 'Найдено в русской энциклопедии кино.', cast: [], dubCast: [], crew: []
-              });
-            }
+
+        // Важно: в поиске Википедии слова через пробел работают как И (AND),
+        // поэтому используем оператор OR + отдельный прямой поиск по названию,
+        // чтобы находились именно отдельные мультфильмы, фильмы и сериалы, а не только статьи про франшизы.
+        const orQuery = `${cleanQuery} ${year || ''} (мультфильм OR фильм OR сериал OR мультсериал OR аниме)`.trim();
+        const directQuery = `${cleanQuery} ${year || ''}`.trim();
+        const buildWikiUrl = (q, limit) =>
+          `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${limit}&prop=pageimages|extracts|pageprops&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+
+        const [resOr, resDirect] = await Promise.all([
+          fetch(buildWikiUrl(orQuery, 15)).catch(() => null),
+          fetch(buildWikiUrl(directQuery, 12)).catch(() => null)
+        ]);
+
+        const pagesMap = new Map();
+        const collectPages = async (res) => {
+          if (!res || !res.ok) return;
+          const data = await res.json();
+          const list = data?.query?.pages ? Object.values(data.query.pages) : [];
+          list.sort((a, b) => (a.index || 999) - (b.index || 999));
+          list.forEach(p => {
+            if (p && p.pageid && !pagesMap.has(p.pageid)) pagesMap.set(p.pageid, p);
           });
+        };
+        await collectPages(resDirect);
+        await collectPages(resOr);
+
+        const pages = Array.from(pagesMap.values());
+        const qids = Array.from(new Set(pages.map(p => p.pageprops?.wikibase_item).filter(Boolean))).slice(0, 50);
+        let wdEntities = {};
+        if (qids.length) {
+          try {
+            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join('|')}&props=claims|labels&languages=ru|en&format=json&origin=*`);
+            if (wdRes.ok) wdEntities = (await wdRes.json()).entities || {};
+          } catch (e) {}
         }
+
+        const wikiCandidates = [];
+        pages.forEach(p => {
+          const rawTitle = String(p.title || '');
+          const extract = String(p.extract || '');
+          const firstSentence = (extract.split(/(?<=[.!?])\s+/)[0] || extract).slice(0, 260);
+
+          // Отсеиваем статьи про франшизы, списки, игры, саундтреки, персонажей и значения
+          if (/\((?:франшиза|медиафраншиза|серия фильмов|серия мультфильмов|серия игр|значения|саундтрек|альбом|песня|игра|компьютерная игра|видеоигра|персонаж|книга|роман|комикс|манга|мюзикл|аттракцион|сезон|эпизод)[^)]*\)/i.test(rawTitle)) return;
+          if (/^(?:Список|Категория:|Шаблон:|Персонажи|Вселенная)/i.test(rawTitle)) return;
+          if (/[—–-]\s*[^.]{0,90}(?:медиафраншиза|франшиза|серия (?:фильмов|мультфильмов|игр|книг)|компьютерная игра|видеоигра|саундтрек|музыкальный альбом|вымышленный персонаж|главный герой)/i.test(firstSentence)) return;
+
+          const ent = p.pageprops?.wikibase_item ? wdEntities[p.pageprops.wikibase_item] : null;
+          const p31Ids = (ent?.claims?.P31 || []).map(c => c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
+          const kpId = ent?.claims?.P2603?.[0]?.mainsnak?.datavalue?.value ? Number(ent.claims.P2603[0].mainsnak.datavalue.value) : null;
+
+          const isBlockedByWd = p31Ids.some(id => WIKIDATA_BLOCKED_P31.has(id));
+          const isAllowedByWd = p31Ids.some(id => WIKIDATA_ALLOWED_P31.has(id));
+          if (isBlockedByWd && !isAllowedByWd) return;
+
+          const titleHasMediaTag = /\((?:фильм|мультфильм|сериал|мультсериал|телесериал|мини-сериал|аниме|короткометражн)[^)]*\)/i.test(rawTitle);
+          const introLooksLikeMedia = /(?:мультфильм|анимационн\S* фильм|художественн\S* фильм|короткометражн\S* (?:фильм|мультфильм)|фильм|кинокартина|телесериал|мультсериал|мини-сериал|веб-сериал|сериал|аниме)/i.test(firstSentence);
+
+          if (!isAllowedByWd && !kpId && !titleHasMediaTag && !introLooksLikeMedia) return;
+
+          const titleClean = rawTitle.replace(/\s*\((?:фильм|сериал|мультфильм|мультсериал|телесериал|мини-сериал|аниме)[^)]*\)/gi, '').trim();
+          const origLabel = ent?.labels?.en?.value || '';
+          const pubDate = ent?.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time || '';
+          const titleYearMatch = rawTitle.match(/\b(19\d{2}|20\d{2})\b/);
+          const introYearMatch = firstSentence.match(/\b(19\d{2}|20\d{2})\s*(?:года|г\.)/i);
+          const extractedYear = pubDate
+            ? Number(pubDate.slice(1, 5))
+            : (titleYearMatch ? Number(titleYearMatch[1]) : (introYearMatch ? Number(introYearMatch[1]) : (year || '')));
+
+          // Тип определяем по Wikidata P31, заголовку и первому предложению (чтобы упоминание спин-оффа в конце описания не превращало фильм в сериал)
+          const isSeries =
+            p31Ids.some(id => WIKIDATA_SERIES_P31.has(id)) ||
+            /\((?:сериал|мультсериал|телесериал|мини-сериал)/i.test(rawTitle) ||
+            /(?:телесериал|мультсериал|мини-сериал|веб-сериал|анимационный сериал|сериал)/i.test(firstSentence);
+
+          const isCartoon =
+            p31Ids.some(id => WIKIDATA_ANIM_P31.has(id)) ||
+            /мультфильм|мультсериал|анимационн/i.test(rawTitle + ' ' + firstSentence);
+
+          const isAnime =
+            p31Ids.some(id => WIKIDATA_ANIME_P31.has(id)) ||
+            /аниме/i.test(rawTitle + ' ' + firstSentence);
+
+          const isEn = /американск|британск|США|Великобритани|Pixar|Disney|DreamWorks|Warner Bros|Universal|Netflix|HBO/i.test(extract);
+          const id = kpId ? `kp-${kpId}` : `wiki-${p.pageid}`;
+
+          const genres = [];
+          if (isAnime) genres.push('Аниме');
+          if (isCartoon) genres.push('Мультфильм');
+          if (!genres.length) genres.push(isSeries ? 'Сериал' : 'Фильм');
+
+          if (!results.some(r => r.id === id) && !wikiCandidates.some(r => r.id === id)) {
+            wikiCandidates.push({
+              id, kpId, title: titleClean, originalTitle: origLabel, wikiPageTitle: rawTitle,
+              type: isSeries ? 'series' : 'movie',
+              year: extractedYear, kpRating: 0, country: isEn ? 'США / Великобритания' : '', duration: isSeries ? 'Сериал' : '',
+              genres, isEnglish: isEn, posterUrl: p.thumbnail?.source || '',
+              colors: ['#0f2942', '#2563eb', '#10b981'], plot: extract || 'Найдено в русской энциклопедии кино.', cast: [], dubCast: [], crew: []
+            });
+          }
+        });
+
+        // Сортируем найденные в Википедии тайтлы: точные совпадения и части серии — первыми
+        const qNorm = normalizeRuSearch(cleanQuery);
+        wikiCandidates.sort((a, b) => {
+          const scoreItem = (it) => {
+            const t = normalizeRuSearch(it.title);
+            let s = 0;
+            if (t === qNorm) s += 100;
+            else if (t.startsWith(qNorm)) s += 70;
+            else if (t.includes(qNorm)) s += 40;
+            if (it.kpId) s += 20;
+            if (it.posterUrl) s += 10;
+            if (it.year) s += 5;
+            return s;
+          };
+          const diff = scoreItem(b) - scoreItem(a);
+          if (diff !== 0) return diff;
+          return (Number(a.year) || 9999) - (Number(b.year) || 9999);
+        });
+
+        wikiCandidates.slice(0, 16).forEach(item => results.push(item));
       } catch (e) { console.warn('Search error:', e); }
       return results;
     }
@@ -3566,7 +3725,7 @@
     function renderCatalogView(filterType = 'all') {
       const allItems = getAllCatalogItems();
       const { cleanQuery, year } = parseSearchQuery(state.searchQuery);
-      const qLower = cleanQuery.toLowerCase();
+      const qLower = normalizeRuSearch(cleanQuery);
 
       const genresSet = new Set(['Все']);
       allItems.forEach(i => (i.genres || []).forEach(g => genresSet.add(g)));
@@ -3591,8 +3750,8 @@
             ...getCastForTitle(item).map(c => c.name),
             ...getDubCastForTitle(item).map(d => d.name),
             ...getCrewForTitle(item).map(c => c.name)
-          ].join(' ').toLowerCase();
-          return hay.includes(qLower);
+          ].join(' ');
+          return normalizeRuSearch(hay).includes(qLower);
         }
         return true;
       });
@@ -3649,7 +3808,7 @@
       const filterType = state.route === '#/movies' ? 'movie' : state.route === '#/series' ? 'series' : 'all';
       const allItems = getAllCatalogItems();
       const { cleanQuery, year } = parseSearchQuery(state.searchQuery);
-      const qLower = cleanQuery.toLowerCase();
+      const qLower = normalizeRuSearch(cleanQuery);
 
       const filtered = allItems.filter(item => {
         if (filterType === 'movie' && item.type !== 'movie') return false;
@@ -3663,8 +3822,8 @@
             ...getCastForTitle(item).map(c => c.name),
             ...getDubCastForTitle(item).map(d => d.name),
             ...getCrewForTitle(item).map(c => c.name)
-          ].join(' ').toLowerCase();
-          return hay.includes(qLower);
+          ].join(' ');
+          return normalizeRuSearch(hay).includes(qLower);
         }
         return true;
       });
