@@ -1,4 +1,526 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinoshki — IMDb • Личный рейтинг 0–100</title>
+  <style>
+    /* =====================================================================
+       APPLE KEYNOTE / APPLE TV+ DESIGN TOKENS & THEME SYSTEM
+       ===================================================================== */
+    :root {
+      --bg: #000000;
+      --surface: #111113;
+      --surface-2: #1c1c1e;
+      --surface-3: #2c2c2e;
+      --glass: rgba(22, 22, 24, 0.78);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --imdb: #f5c518;
+      --imdb-fg: #121212;
+      --success: #30d158;
+      --warning: #ff9f0a;
+      --danger: #ff453a;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.65);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --transition: 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #efeff4;
+      --surface-3: #e5e5ea;
+      --glass: rgba(255, 255, 255, 0.82);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.18);
+      --text: #1d1d1f;
+      --text-secondary: #515154;
+      --text-tertiary: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       FROSTED GLASS STICKY HEADER
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0a84ff, #5e5ce6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .pill-btn.danger {
+      color: var(--danger);
+      background: rgba(255, 69, 58, 0.12);
+      border-color: rgba(255, 69, 58, 0.25);
+    }
+
+    .pill-btn.danger:hover {
+      background: rgba(255, 69, 58, 0.2);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+    }
+
+    .status-dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.syncing { background: var(--warning); }
+    .status-dot.error { background: var(--danger); }
+
+    .avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #0a84ff, #30d158);
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mobile-nav {
+      display: none;
+      overflow-x: auto;
+      padding: 8px 16px 10px;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) {
+      .nav-tabs { display: none; }
+      .mobile-nav { display: flex; }
+      .hide-mobile { display: none; }
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & HERO SPOTLIGHT SEARCH
+       ===================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      animation: fadeUp 0.28s ease-out;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 26px 16px 34px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(10, 132, 255, 0.12);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .spotlight-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 6px 8px 6px 18px;
+      box-shadow: var(--shadow-md);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .spotlight-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.18), var(--shadow-md);
+    }
+
+    .spotlight-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      padding: 12px 10px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .spotlight-clear {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+      font-size: 13px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(10, 132, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(10, 132, 255, 0.3);
+    }
+
+    /* =====================================================================
+       SECTION HEADERS & MOVIE GRID
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .movie-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-badge-type {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .card-badge-score {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 9px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-ratings-row {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-rating.imdb {
+      background: var(--imdb);
+      color: var(--imdb-fg);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0 4px 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0 4px 4px;
+    }
+
     .card-note {
       margin: 4px 4px 2px;
       padding: 6px 8px;
@@ -78,9 +600,807 @@
     }
 
     /* =====================================================================
-       BENTO CARDS & DETAIL PAGE
+       BENTO CARDS, DETAIL PAGE & SUB-PAGES
        ===================================================================== */
-<!-- ... existing code ... -->
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bento-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .detail-poster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+    }
+
+    .detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Rating 0-100 Control */
+    .rating-box {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .rating-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .score-pill-large {
+      font-size: 28px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .score-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 8px;
+      cursor: pointer;
+      margin: 8px 0 14px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* People Grid (Cast & Crew with IMDb Portraits) */
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .crew-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+
+    .crew-tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .person-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #2c2c2e, #3a3a3c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .person-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .person-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .person-role {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .text-input, .text-area, .select-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .text-input:focus, .text-area:focus, .select-input:focus {
+      border-color: var(--accent);
+    }
+
+    .text-area {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .alert-box {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .alert-box.info {
+      background: rgba(10, 132, 255, 0.12);
+      border: 1px solid rgba(10, 132, 255, 0.28);
+      color: var(--text);
+    }
+
+    .alert-box.warn {
+      background: rgba(255, 159, 10, 0.12);
+      border: 1px solid rgba(255, 159, 10, 0.3);
+      color: var(--text);
+    }
+
+    .alert-box.err {
+      background: rgba(255, 69, 58, 0.12);
+      border: 1px solid rgba(255, 69, 58, 0.3);
+      color: var(--danger);
+    }
+
+    .code-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text-secondary);
+    }
+
+    /* Avatar Preset Picker */
+    .avatar-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .avatar-preset-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .avatar-preset-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .avatar-preset-btn.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+    }
+
+    /* =====================================================================
+       MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 120;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY FROSTED GLASS HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#/catalog" class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Kinoshki</div>
+          <div class="brand-sub">IMDb • Личный рейтинг • Облако</div>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Основная навигация">
+        <a href="#/catalog" class="nav-tab" data-nav="catalog">Каталог</a>
+        <a href="#/movies" class="nav-tab" data-nav="movies">Фильмы</a>
+        <a href="#/series" class="nav-tab" data-nav="series">Сериалы</a>
+        <a href="#/ratings" class="nav-tab" data-nav="ratings">
+          Мои оценки <span id="navCountDesktop" class="badge-count">0</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#/add" class="pill-btn" data-nav="add">+ <span class="hide-mobile">Добавить фильм</span></a>
+        <a href="#/cloud" class="pill-btn" data-nav="cloud">
+          <span id="cloudDot" class="status-dot"></span>
+          <span class="hide-mobile">Облако</span>
+        </a>
+        <button id="themeToggleBtn" class="pill-btn" type="button" title="Переключить тему">🌓</button>
+        <button id="accountBtn" class="pill-btn" type="button">
+          <span id="headerAvatar" class="avatar-circle">K</span>
+          <span id="headerUserName">Войти</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Мобильная навигация">
+      <a href="#/catalog" class="nav-tab" data-nav="catalog">Каталог</a>
+      <a href="#/movies" class="nav-tab" data-nav="movies">Фильмы</a>
+      <a href="#/series" class="nav-tab" data-nav="series">Сериалы</a>
+      <a href="#/ratings" class="nav-tab" data-nav="ratings">Мои оценки <span id="navCountMobile" class="badge-count">0</span></a>
+    </nav>
+  </header>
+
+  <!-- MAIN DYNAMIC CONTAINER -->
+  <main id="mainContent" class="container"></main>
+
+  <footer class="footer">
+    © 2026 Kinoshki — Поиск по базе IMDb, портреты актёров и облачная синхронизация оценок от 0 до 100.
+  </footer>
+
+  <!-- AUTH & REBIND MODAL -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title">Вход в аккаунт Kinoshki</h2>
+        <button id="closeAuthModalBtn" class="pill-btn" type="button" style="padding:6px 10px;">✕</button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN CATALOG (24 MOVIES & SERIES WITH VERIFIED IMDb IDs & POSTERS)
+    // =========================================================================
+    const BUILTIN_CATALOG = [
+      {
+        id: 'imdb-tt0816692', imdbId: 'tt0816692', title: 'Интерстеллар', originalTitle: 'Interstellar',
+        type: 'movie', year: 2014, imdbRating: 8.7, country: 'США, Великобритания', duration: '169 мин',
+        genres: ['Фантастика', 'Драма', 'Приключения'], colors: ['#0b132b', '#1c2541', '#3a86ff'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Когда засуха, пыльные бури и вымирание растений приводят человечество к продовольственному кризису, коллектив исследователей и учёных отправляется сквозь червоточину в путешествие, чтобы превзойти прежние ограничения для космических путешествий человека.',
+        cast: [
+          { name: 'Мэттью Макконахи', enName: 'Matthew McConaughey', role: 'Купер' },
+          { name: 'Энн Хэтэуэй', enName: 'Anne Hathaway', role: 'Амелия Бренд' },
+          { name: 'Джессика Честейн', enName: 'Jessica Chastain', role: 'Мёрф' },
+          { name: 'Майкл Кейн', enName: 'Michael Caine', role: 'Профессор Бренд' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
+          { role: 'Сценарист', name: 'Джонатан Нолан', enName: 'Jonathan Nolan' },
+          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
+        ]
+      },
+      {
+        id: 'imdb-tt1375666', imdbId: 'tt1375666', title: 'Начало', originalTitle: 'Inception',
+        type: 'movie', year: 2010, imdbRating: 8.8, country: 'США, Великобритания', duration: '148 мин',
+        genres: ['Фантастика', 'Боевик', 'Триллер'], colors: ['#102a43', '#334e68', '#00b4d8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_UX500_.jpg',
+        plot: 'Кобб — талантливый вор, лучший из лучших в опасном искусстве извлечения: он крадёт ценные секреты из глубин подсознания во время сна, когда человеческий разум наиболее уязвим.',
+        cast: [
+          { name: 'Леонардо ДиКаприо', enName: 'Leonardo DiCaprio', role: 'Доминик Кобб' },
+          { name: 'Джозеф Гордон-Левитт', enName: 'Joseph Gordon-Levitt', role: 'Артур' },
+          { name: 'Эллиот Пейдж', enName: 'Elliot Page', role: 'Ариадна' },
+          { name: 'Том Харди', enName: 'Tom Hardy', role: 'Имс' }
+        ],
+        crew: [
+          { role: 'Режиссёр и сценарист', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
+          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
+        ]
+      },
+      {
+        id: 'imdb-tt15398776', imdbId: 'tt15398776', title: 'Оппенгеймер', originalTitle: 'Oppenheimer',
+        type: 'movie', year: 2023, imdbRating: 8.3, country: 'США, Великобритания', duration: '180 мин',
+        genres: ['Биография', 'Драма', 'История'], colors: ['#2b0902', '#9a3412', '#f97316'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'История жизни американского физика-теоретика Роберта Оппенгеймера, который во время Второй мировой войны руководил Манхэттенским проектом по разработке первого ядерного оружия.',
+        cast: [
+          { name: 'Киллиан Мёрфи', enName: 'Cillian Murphy', role: 'Роберт Оппенгеймер' },
+          { name: 'Эмили Блант', enName: 'Emily Blunt', role: 'Китти Оппенгеймер' },
+          { name: 'Мэтт Дэймон', enName: 'Matt Damon', role: 'Лесли Гровс' },
+          { name: 'Роберт Дауни мл.', enName: 'Robert Downey Jr.', role: 'Льюис Штраус' }
+        ],
+        crew: [
+          { role: 'Режиссёр и сценарист', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
+          { role: 'Композитор', name: 'Людвиг Йоранссон', enName: 'Ludwig Goransson' }
+        ]
+      },
+      {
+        id: 'imdb-tt15239678', imdbId: 'tt15239678', title: 'Дюна: Часть вторая', originalTitle: 'Dune: Part Two',
+        type: 'movie', year: 2024, imdbRating: 8.5, country: 'США, Канада', duration: '166 мин',
+        genres: ['Фантастика', 'Боевик', 'Драма'], colors: ['#451a03', '#b45309', '#f59e0b'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGJhXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Герцог Пол Атрейдес присоединяется к фременам, чтобы стать Муад’Дибом, одновременно пытаясь остановить наступление разрушительной священной войны.',
+        cast: [
+          { name: 'Тимоти Шаламе', enName: 'Timothee Chalamet', role: 'Пол Атрейдес' },
+          { name: 'Зендея', enName: 'Zendaya', role: 'Чани' },
+          { name: 'Ребекка Фергюсон', enName: 'Rebecca Ferguson', role: 'Леди Джессика' },
+          { name: 'Остин Батлер', enName: 'Austin Butler', role: 'Фейд-Раута' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Дени Вильнёв', enName: 'Denis Villeneuve' },
+          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
+        ]
+      },
+      {
+        id: 'imdb-tt0111161', imdbId: 'tt0111161', title: 'Побег из Шоушенка', originalTitle: 'The Shawshank Redemption',
+        type: 'movie', year: 1994, imdbRating: 9.3, country: 'США', duration: '142 мин',
+        genres: ['Драма'], colors: ['#1e293b', '#475569', '#94a3b8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMDAyY2FhYjctNDc5OS00MDNlLThiMGUtY2UxYWVkNGY2ZjljXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Бухгалтер Энди Дюфрейн обвинён в убийстве собственной жены и её любовника. Оказавшись в тюрьме Шоушенк, он сталкивается с жестокостью и беззаконием, но не теряет надежды.',
+        cast: [
+          { name: 'Тим Роббинс', enName: 'Tim Robbins', role: 'Энди Дюфрейн' },
+          { name: 'Морган Фриман', enName: 'Morgan Freeman', role: 'Эллис Бойд «Рэд» Реддинг' },
+          { name: 'Боб Гантон', enName: 'Bob Gunton', role: 'Начальник Нортон' }
+        ],
+        crew: [
+          { role: 'Режиссёр и сценарист', name: 'Фрэнк Дарабонт', enName: 'Frank Darabont' },
+          { role: 'Автор романа', name: 'Стивен Кинг', enName: 'Stephen King' }
+        ]
+      },
+      {
+        id: 'imdb-tt0468569', imdbId: 'tt0468569', title: 'Темный рыцарь', originalTitle: 'The Dark Knight',
+        type: 'movie', year: 2008, imdbRating: 9.0, country: 'США, Великобритания', duration: '152 мин',
+        genres: ['Боевик', 'Криминал', 'Драма'], colors: ['#090d16', '#1e293b', '#38bdf8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_UX500_.jpg',
+        plot: 'Бэтмен поднимает ставки в войне с криминалом. С помощью лейтенанта Джима Гордона и прокурора Харви Дента он намерен очистить улицы Готэма от преступности, но сталкивается с Джокером.',
+        cast: [
+          { name: 'Кристиан Бэйл', enName: 'Christian Bale', role: 'Брюс Уэйн / Бэтмен' },
+          { name: 'Хит Леджер', enName: 'Heath Ledger', role: 'Джокер' },
+          { name: 'Аарон Экхарт', enName: 'Aaron Eckhart', role: 'Харви Дент' },
+          { name: 'Гэри Олдман', enName: 'Gary Oldman', role: 'Джим Гордон' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Кристофер Нолан', enName: 'Christopher Nolan' },
+          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
+        ]
+      },
+      {
+        id: 'imdb-tt0137523', imdbId: 'tt0137523', title: 'Бойцовский клуб', originalTitle: 'Fight Club',
+        type: 'movie', year: 1999, imdbRating: 8.8, country: 'США, Германия', duration: '139 мин',
+        genres: ['Драма', 'Триллер'], colors: ['#3b0764', '#be185d', '#f43f5e'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjBiMjI1Y2M5XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Сотрудник страховой компании страдает хронической бессонницей и отчаянно пытается вырваться из мучительно скучной жизни. Однажды он встречает Тайлера Дёрдена, харизматичного торговца мылом.',
+        cast: [
+          { name: 'Эдвард Нортон', enName: 'Edward Norton', role: 'Рассказчик' },
+          { name: 'Брэд Питт', enName: 'Brad Pitt', role: 'Тайлер Дёрден' },
+          { name: 'Хелена Бонем Картер', enName: 'Helena Bonham Carter', role: 'Марла Сингер' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Дэвид Финчер', enName: 'David Fincher' },
+          { role: 'Автор романа', name: 'Чак Паланик', enName: 'Chuck Palahniuk' }
+        ]
+      },
+      {
+        id: 'imdb-tt0109830', imdbId: 'tt0109830', title: 'Форрест Гамп', originalTitle: 'Forrest Gump',
+        type: 'movie', year: 1994, imdbRating: 8.8, country: 'США', duration: '142 мин',
+        genres: ['Драма', 'Мелодрама'], colors: ['#1d4ed8', '#0284c7', '#38bdf8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNDYwNzVjMTItZmU5YS00YjQ5LTljYjgtMjY2NDVmYWMyNWFmXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'От лица главного героя Форреста Гампа, простодушного человека с благородным и открытым сердцем, рассказывается история его необыкновенной жизни на фоне ключевых событий XX века.',
+        cast: [
+          { name: 'Том Хэнкс', enName: 'Tom Hanks', role: 'Форрест Гамп' },
+          { name: 'Робин Райт', enName: 'Robin Wright', role: 'Дженни Карран' },
+          { name: 'Гэри Синиз', enName: 'Gary Sinise', role: 'Лейтенант Дэн Тейлор' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Роберт Земекис', enName: 'Robert Zemeckis' },
+          { role: 'Композитор', name: 'Алан Сильвестри', enName: 'Alan Silvestri' }
+        ]
+      },
+      {
+        id: 'imdb-tt0133093', imdbId: 'tt0133093', title: 'Матрица', originalTitle: 'The Matrix',
+        type: 'movie', year: 1999, imdbRating: 8.7, country: 'США, Австралия', duration: '136 мин',
+        genres: ['Фантастика', 'Боевик'], colors: ['#022c22', '#065f46', '#10b981'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Жизнь Томаса Андерсона разделена на две части: днём он самый обычный офисный работник, а ночью превращается в хакера по имени Нео, которому предстоит узнать правду о реальности.',
+        cast: [
+          { name: 'Киану Ривз', enName: 'Keanu Reeves', role: 'Нео' },
+          { name: 'Лоренс Фишбёрн', enName: 'Laurence Fishburne', role: 'Морфеус' },
+          { name: 'Кэрри-Энн Мосс', enName: 'Carrie-Anne Moss', role: 'Тринити' },
+          { name: 'Хьюго Уивинг', enName: 'Hugo Weaving', role: 'Агент Смит' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Лана Вачовски', enName: 'Lana Wachowski' },
+          { role: 'Режиссёр', name: 'Лилли Вачовски', enName: 'Lilly Wachowski' }
+        ]
+      },
+      {
+        id: 'imdb-tt6751668', imdbId: 'tt6751668', title: 'Паразиты', originalTitle: 'Parasite',
+        type: 'movie', year: 2019, imdbRating: 8.5, country: 'Южная Корея', duration: '132 мин',
+        genres: ['Триллер', 'Драма', 'Комедия'], colors: ['#14532d', '#15803d', '#84cc16'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Обычное корейское семейство Кимов жизнь не балует. Однажды старшему сыну предлагают поработать репетитором у дочери в богатой семье Пак, и у него созревает план трудоустройства всей родни.',
+        cast: [
+          { name: 'Сон Кан-хо', enName: 'Song Kang-ho', role: 'Ки Тхэк' },
+          { name: 'Ли Сон-гюн', enName: 'Lee Sun-kyun', role: 'Пак Тон Ик' },
+          { name: 'Чо Ё-джон', enName: 'Cho Yeo-jeong', role: 'Ён Гё' },
+          { name: 'Чхве У-щик', enName: 'Choi Woo-shik', role: 'Ки У' }
+        ],
+        crew: [
+          { role: 'Режиссёр и сценарист', name: 'Пон Джун-хо', enName: 'Bong Joon Ho' }
+        ]
+      },
+      {
+        id: 'imdb-tt0245429', imdbId: 'tt0245429', title: 'Унесённые призраками', originalTitle: 'Spirited Away',
+        type: 'movie', year: 2001, imdbRating: 8.6, country: 'Япония', duration: '125 мин',
+        genres: ['Аниме', 'Мультфильм', 'Фэнтези'], colors: ['#4c1d95', '#7c3aed', '#ec4899'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTEyNmEwOWUtYzkyOC00ZTQ4LTllZmUtMjk0Y2YwOGUzYjRiXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Тихиро с мамой и папой переезжают в новый дом. Заблудившись по дороге, они оказываются в странном пустынном городе, где их ждёт великолепный пир и встреча с миром духов.',
+        cast: [
+          { name: 'Руми Хиираги', enName: 'Rumi Hiiragi', role: 'Тихиро (голос)' },
+          { name: 'Мию Ирино', enName: 'Miyu Irino', role: 'Хаку (голос)' },
+          { name: 'Мари Нацуки', enName: 'Mari Natsuki', role: 'Юбаба (голос)' }
+        ],
+        crew: [
+          { role: 'Режиссёр и сценарист', name: 'Хаяо Миядзаки', enName: 'Hayao Miyazaki' },
+          { role: 'Композитор', name: 'Дзё Хисаиси', enName: 'Joe Hisaishi' }
+        ]
+      },
+      {
+        id: 'imdb-tt9362722', imdbId: 'tt9362722', title: 'Человек-паук: Паутина вселенных', originalTitle: 'Spider-Man: Across the Spider-Verse',
+        type: 'movie', year: 2023, imdbRating: 8.5, country: 'США', duration: '140 мин',
+        genres: ['Мультфильм', 'Фантастика', 'Боевик'], colors: ['#7f1d1d', '#dc2626', '#3b82f6'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNThiZjA3MjItZGY5Ni00ZmJhLWEwN2EtOTBlYTA4Y2E0M2ZmXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Майлз Моралес отправляется в путешествие по мультивселенной вместе с Гвен Стейси и новой командой Людей-пауков, чтобы защитить само её существование.',
+        cast: [
+          { name: 'Шамик Мур', enName: 'Shameik Moore', role: 'Майлз Моралес (голос)' },
+          { name: 'Хейли Стайнфелд', enName: 'Hailee Steinfeld', role: 'Гвен Стейси (голос)' },
+          { name: 'Оскар Айзек', enName: 'Oscar Isaac', role: 'Мигель О’Хара (голос)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Жуакин Душ Сантуш', enName: 'Joaquim Dos Santos' },
+          { role: 'Сценарист и продюсер', name: 'Фил Лорд', enName: 'Phil Lord' }
+        ]
+      },
+      {
+        id: 'imdb-tt0435761', imdbId: 'tt0435761', title: 'История игрушек 3', originalTitle: 'Toy Story 3',
+        type: 'movie', year: 2010, imdbRating: 8.3, country: 'США', duration: '103 мин',
+        genres: ['Мультфильм', 'Комедия', 'Приключения'], colors: ['#1d4ed8', '#eab308', '#ef4444'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTgxOTY4Mjc0MF5BMl5BanBnXkFtZTcwNTA4MDQyMw@@._V1_UX500_.jpg',
+        plot: 'Энди готовится отправиться в колледж, а Вуди, Базз Лайтер и остальные игрушки по ошибке попадают в детский сад «Солнышко», откуда им предстоит совершить дерзкий побег.',
+        cast: [
+          { name: 'Том Хэнкс', enName: 'Tom Hanks', role: 'Вуди (голос)' },
+          { name: 'Тим Аллен', enName: 'Tim Allen', role: 'Базз Лайтер (голос)' },
+          { name: 'Джоан Кьюсак', enName: 'Joan Cusack', role: 'Джесси (голос)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Ли Анкрич', enName: 'Lee Unkrich' },
+          { role: 'Композитор', name: 'Рэнди Ньюман', enName: 'Randy Newman' }
+        ]
+      },
+      {
+        id: 'imdb-tt3874544', imdbId: 'tt3874544', title: 'Босс-молокосос', originalTitle: 'The Boss Baby',
+        type: 'movie', year: 2017, imdbRating: 6.3, country: 'США', duration: '97 мин',
+        genres: ['Мультфильм', 'Комедия', 'Семейный'], colors: ['#0f172a', '#0284c7', '#38bdf8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTg5MzUxNzgxNV5BMl5BanBnXkFtZTgwMTM2NzQ3MjI@._V1_UX500_.jpg',
+        plot: 'Семилетний Тим начинает ревновать родителей к новому младшему брату, который носит деловой костюм, ходит с портфелем и на самом деле является тайным агентом корпорации «БебиКорп».',
+        cast: [
+          { name: 'Алек Болдуин', enName: 'Alec Baldwin', role: 'Босс-молокосос (голос)' },
+          { name: 'Стив Бушеми', enName: 'Steve Buscemi', role: 'Фрэнсис Фрэнсис (голос)' },
+          { name: 'Тоби Магуайр', enName: 'Tobey Maguire', role: 'Взрослый Тим (голос)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Том МакГрат', enName: 'Tom McGrath' },
+          { role: 'Композитор', name: 'Ханс Циммер', enName: 'Hans Zimmer' }
+        ]
+      },
+      {
+        id: 'imdb-tt2224026', imdbId: 'tt2224026', title: 'Дом', originalTitle: 'Home',
+        type: 'movie', year: 2015, imdbRating: 6.5, country: 'США', duration: '94 мин',
+        genres: ['Мультфильм', 'Фантастика', 'Комедия'], colors: ['#4c1d95', '#9333ea', '#38bdf8'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjExOTQ4MDMyMV5BMl5BanBnXkFtZTgwMTE3NDM2MzE@._V1_UX500_.jpg',
+        plot: 'Захватив Землю, инопланетная раса бувов немедленно принимается за её благоустройство. Только находчивая девочка Дар и изгнанный соплеменниками був по имени О могут спасти планету.',
+        cast: [
+          { name: 'Джим Парсонс', enName: 'Jim Parsons', role: 'О (голос)' },
+          { name: 'Рианна', enName: 'Rihanna', role: 'Дар (голос)' },
+          { name: 'Стив Мартин', enName: 'Steve Martin', role: 'Капитан Смек (голос)' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Тим Джонсон', enName: 'Tim Johnson' }
+        ]
+      },
+      {
+        id: 'imdb-tt0075148', imdbId: 'tt0075148', title: 'Рокки', originalTitle: 'Rocky',
+        type: 'movie', year: 1976, imdbRating: 8.1, country: 'США', duration: '120 мин',
+        genres: ['Драма', 'Спорт'], colors: ['#18181b', '#52525b', '#eab308'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTBkMjg2MjYtYTZjOS00ODQ0LTg0MDEtM2FiNmJmOGU1NGEwXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Малоизвестный филадельфийский боксёр Рокки Бальбоа неожиданно получает шанс сразиться за титул чемпиона мира в тяжёлом весе против непобедимого Аполло Крида.',
+        cast: [
+          { name: 'Сильвестр Сталлоне', enName: 'Sylvester Stallone', role: 'Рокки Бальбоа' },
+          { name: 'Талия Шайр', enName: 'Talia Shire', role: 'Адрианна' },
+          { name: 'Карл Уэзерс', enName: 'Carl Weathers', role: 'Аполло Крид' }
+        ],
+        crew: [
+          { role: 'Режиссёр', name: 'Джон Г. Эвилдсен', enName: 'John G. Avildsen' },
+          { role: 'Сценарист', name: 'Сильвестр Сталлоне', enName: 'Sylvester Stallone' }
+        ]
+      },
+      {
+        id: 'imdb-tt0903747', imdbId: 'tt0903747', title: 'Во все тяжкие', originalTitle: 'Breaking Bad',
+        type: 'series', year: 2008, imdbRating: 9.5, country: 'США', duration: '5 сезонов',
+        genres: ['Криминал', 'Драма', 'Триллер'], colors: ['#052e16', '#15803d', '#eab308'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'Школьный учитель химии Уолтер Уайт узнаёт, что болен неоперабельным раком лёгких. Чтобы обеспечить финансовое будущее семьи, он начинает производить метамфетамин вместе с бывшим учеником.',
+        cast: [
+          { name: 'Брайан Крэнстон', enName: 'Bryan Cranston', role: 'Уолтер Уайт' },
+          { name: 'Аарон Пол', enName: 'Aaron Paul', role: 'Джесси Пинкман' },
+          { name: 'Анна Ганн', enName: 'Anna Gunn', role: 'Скайлер Уайт' },
+          { name: 'Боб Оденкёрк', enName: 'Bob Odenkirk', role: 'Сол Гудман' }
+        ],
+        crew: [
+          { role: 'Создатель', name: 'Винс Гиллиган', enName: 'Vince Gilligan' }
+        ]
+      },
+      {
+        id: 'imdb-tt0944947', imdbId: 'tt0944947', title: 'Игра престолов', originalTitle: 'Game of Thrones',
+        type: 'series', year: 2011, imdbRating: 9.2, country: 'США, Великобритания', duration: '8 сезонов',
+        genres: ['Фэнтези', 'Драма', 'Приключения'], colors: ['#111827', '#374151', '#d97706'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMTNhMDJmNmYtNDQ5OS00ODdlLWE0ZDAtZTgyYTIwNDY3OTU3XkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'К концу подходит время благоденствия, и лето, длившееся почти десятилетие, угасает. Вокруг средоточия власти Семи королевств — Железного трона — зреет заговор.',
+        cast: [
+          { name: 'Эмилия Кларк', enName: 'Emilia Clarke', role: 'Дейенерис Таргариен' },
+          { name: 'Кит Харингтон', enName: 'Kit Harington', role: 'Джон Сноу' },
+          { name: 'Питер Динклэйдж', enName: 'Peter Dinklage', role: 'Тирион Ланнистер' },
+          { name: 'Лина Хиди', enName: 'Lena Headey', role: 'Серсея Ланнистер' }
+        ],
+        crew: [
+          { role: 'Создатель', name: 'Дэвид Бениофф', enName: 'David Benioff' },
+          { role: 'Создатель', name: 'Д. Б. Уайсс', enName: 'D.B. Weiss' }
+        ]
+      },
+      {
+        id: 'imdb-tt4574334', imdbId: 'tt4574334', title: 'Очень странные дела', originalTitle: 'Stranger Things',
+        type: 'series', year: 2016, imdbRating: 8.7, country: 'США', duration: '5 сезонов',
+        genres: ['Фантастика', 'Ужасы', 'Драма'], colors: ['#450a0a', '#b91c1c', '#1e3a8a'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BMjg2NmM0MTEtYWY2Yy00NmFlLTllNTMtMjVkZjEwMGVlNzdjXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: '1980-е годы, тихий провинциальный американский городок Хоукинс. Благоприятное течение местной жизни нарушает загадочное исчезновение подростка по имени Уилл.',
+        cast: [
+          { name: 'Милли Бобби Браун', enName: 'Millie Bobby Brown', role: 'Одиннадцать' },
+          { name: 'Финн Вулфхард', enName: 'Finn Wolfhard', role: 'Майк Уилер' },
+          { name: 'Вайнона Райдер', enName: 'Winona Ryder', role: 'Джойс Байерс' },
+          { name: 'Дэвид Харбор', enName: 'David Harbour', role: 'Джим Хоппер' }
+        ],
+        crew: [
+          { role: 'Создатель', name: 'Мэтт Даффер', enName: 'Matt Duffer' },
+          { role: 'Создатель', name: 'Росс Даффер', enName: 'Ross Duffer' }
+        ]
+      },
+      {
+        id: 'imdb-tt7366338', imdbId: 'tt7366338', title: 'Чернобыль', originalTitle: 'Chernobyl',
+        type: 'series', year: 2019, imdbRating: 9.3, country: 'США, Великобритания', duration: '1 сезон',
+        genres: ['Драма', 'История', 'Триллер'], colors: ['#18181b', '#3f3f46', '#a3e635'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BNTdkN2QwMDItMDVhNS00ZjFiLWEzNTctMzY5ODQzYWNkMDllXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: '26 апреля 1986 года на Чернобыльской АЭС происходит взрыв реактора. Учёный Валерий Легасов и зампред Совета министров Борис Щербина пытаются локализовать катастрофу.',
+        cast: [
+          { name: 'Джаред Харрис', enName: 'Jared Harris', role: 'Валерий Легасов' },
+          { name: 'Стеллан Скарсгард', enName: 'Stellan Skarsgard', role: 'Борис Щербина' },
+          { name: 'Эмили Уотсон', enName: 'Emily Watson', role: 'Ульяна Хомюк' }
+        ],
+        crew: [
+          { role: 'Создатель и сценарист', name: 'Крэйг Мэйзин', enName: 'Craig Mazin' },
+          { role: 'Режиссёр', name: 'Йохан Ренк', enName: 'Johan Renck' }
+        ]
+      },
+      {
+        id: 'imdb-tt11126994', imdbId: 'tt11126994', title: 'Аркейн', originalTitle: 'Arcane',
+        type: 'series', year: 2021, imdbRating: 9.0, country: 'США, Франция', duration: '2 сезона',
+        genres: ['Мультфильм', 'Фантастика', 'Боевик'], colors: ['#1e1b4b', '#be185d', '#06b6d4'],
+        imdbPoster: 'https://m.media-amazon.com/images/M/MV5BYjA2NzhlMDItNWRmZC00MzRjLWE3ZjAtZjBlZDAwOWY2ODdjXkEyXkFqcGc@._V1_UX500_.jpg',
+        plot: 'История разворачивается в утопическом краю Пилтовер и жестоком подземном мире Заун и рассказывает о становлении двух легендарных чемпионов и о силе, которая разведёт их по разные стороны баррикад.',
+        cast: [
+          { name: 'Хейли Стайнфелд', enName: 'Hailee Steinfeld', role: 'Вай (голос)' },
+          { name: 'Элла Пернелл', enName: 'Ella Purnell', role: 'Джинкс (голос)' },
+          { name: 'Кевин Алехандро', enName: 'Kevin Alejandro', role: 'Джейс (голос)' }
+        ],
         crew: [
           { role: 'Создатель', name: 'Кристиан Линке', enName: 'Christian Linke' },
           { role: 'Создатель', name: 'Алекс Йи', enName: 'Alex Yee' }
@@ -141,6 +1461,83 @@
     ];
 
     // =========================================================================
+    // 2. RU -> EN DICTIONARY (130+ POPULAR MOVIES, ANIMATION & SERIES)
+    // =========================================================================
+    const RU_EN_DICT = {
+      'интерстеллар': 'interstellar', 'начало': 'inception', 'оппенгеймер': 'oppenheimer',
+      'дюна': 'dune', 'дюна 2': 'dune part two', 'дюна часть вторая': 'dune part two',
+      'побег из шоушенка': 'the shawshank redemption', 'темный рыцарь': 'the dark knight', 'тёмный рыцарь': 'the dark knight',
+      'бойцовский клуб': 'fight club', 'форрест гамп': 'forrest gump', 'матрица': 'the matrix',
+      'паразиты': 'parasite', 'унесенные призраками': 'spirited away', 'унесённые призраками': 'spirited away',
+      'человек паук': 'spider man', 'человек-паук': 'spider man', 'паутина вселенных': 'across the spider verse',
+      'история игрушек': 'toy story', 'история игрушек 3': 'toy story 3',
+      'босс молокосос': 'the boss baby', 'босс-молокосос': 'the boss baby',
+      'дом': 'home', 'рокки': 'rocky', 'во все тяжкие': 'breaking bad',
+      'игра престолов': 'game of thrones', 'очень странные дела': 'stranger things',
+      'чернобыль': 'chernobyl', 'аркейн': 'arcane', 'одни из нас': 'the last of us',
+      'пацаны': 'the boys', 'разделение': 'severance', 'остров проклятых': 'shutter island',
+      'волк с уолл стрит': 'the wolf of wall street', 'волк с уолл-стрит': 'the wolf of wall street',
+      'престиж': 'the prestige', 'джокер': 'joker', 'гладиатор': 'gladiator',
+      'зеленая миля': 'the green mile', 'зелёная миля': 'the green mile',
+      'список шиндлера': 'schindlers list', 'криминальное чтиво': 'pulp fiction',
+      'крестный отец': 'the godfather', 'крёстный отец': 'the godfather',
+      'властелин колец': 'the lord of the rings', 'хоббит': 'the hobbit',
+      'гарри поттер': 'harry potter', 'звездные войны': 'star wars', 'звёздные войны': 'star wars',
+      'мстители': 'the avengers', 'железный человек': 'iron man', 'стражи галактики': 'guardians of the galaxy',
+      'бэтмен': 'the batman', 'супермен': 'superman', 'дэдпул': 'deadpool',
+      'титаник': 'titanic', 'аватар': 'avatar', 'терминатор': 'the terminator',
+      'чужой': 'alien', 'бегущий по лезвию': 'blade runner', 'бегущий по лезвию 2049': 'blade runner 2049',
+      'назад в будущее': 'back to the future', 'парк юрского периода': 'jurassic park',
+      'пираты карибского моря': 'pirates of the caribbean', 'шрек': 'shrek',
+      'кунг фу панда': 'kung fu panda', 'кунг-фу панда': 'kung fu panda',
+      'как приручить дракона': 'how to train your dragon', 'головоломка': 'inside out',
+      'тайна коко': 'coco', 'душа': 'soul', 'вверх': 'up', 'валли': 'wall e', 'валл-и': 'wall e',
+      'рататуй': 'ratatouille', 'корпорация монстров': 'monsters inc', 'в поисках немо': 'finding nemo',
+      'суперсемейка': 'the incredibles', 'холодное сердце': 'frozen', 'моана': 'moana',
+      'зверополис': 'zootopia', 'гадкий я': 'despicable me', 'миньоны': 'minions',
+      'ледниковый период': 'ice age', 'мадагаскар': 'madagascar', 'король лев': 'the lion king',
+      'аладдин': 'aladdin', 'красавица и чудовище': 'beauty and the beast', 'мулан': 'mulan',
+      'одержимость': 'whiplash', 'ла ла ленд': 'la la land', 'ла-ла ленд': 'la la land',
+      '1+1': 'the intouchables', 'неприкасаемые': 'the intouchables',
+      'достать ножи': 'knives out', 'джентльмены': 'the gentlemen', 'большой куш': 'snatch',
+      'карты деньги два ствола': 'lock stock and two smoking barrels', 'омерзительная восьмерка': 'the hateful eight',
+      'бесславные ублюдки': 'inglourious basterds', 'джанго освобожденный': 'django unchained',
+      'убить билла': 'kill bill', 'отступники': 'the departed', 'славные парни': 'goodfellas',
+      'лицо со шрамом': 'scarface', 'таксист': 'taxi driver', 'сияние': 'the shining',
+      'заводной апельсин': 'a clockwork orange', 'космическая одиссея': '2001 a space odyssey',
+      'шоу трумана': 'the truman show', 'вечное сияние чистого разума': 'eternal sunshine of the spotless mind',
+      'реквием по мечте': 'requiem for a dream', 'господин никто': 'mr nobody',
+      'эффект бабочки': 'the butterfly effect', 'донни дарко': 'donnie darko',
+      'шерлок': 'sherlock', 'доктор хаус': 'house md', 'офис': 'the office',
+      'друзья': 'friends', 'теория большого взрыва': 'the big bang theory',
+      'как я встретил вашу маму': 'how i met your mother', 'клиника': 'scrubs',
+      'сверхъестественное': 'supernatural', 'ходячие мертвецы': 'the walking dead',
+      'острые козырьки': 'peaky blinders', 'настоящий детектив': 'true detective',
+      'фарго': 'fargo', 'лучше звоните солу': 'better call saul', 'сопрано': 'the sopranos',
+      'прослушка': 'the wire', 'черное зеркало': 'black mirror', 'чёрное зеркало': 'black mirror',
+      'мир дикого запада': 'westworld', 'ведьмак': 'the witcher', 'мандалорец': 'the mandalorian',
+      'дом дракона': 'house of the dragon', 'андор': 'andor', 'фоллаут': 'fallout',
+      'сёнгу': 'shogun', 'сёгун': 'shogun', 'медведь': 'the bear', 'наследники': 'succession',
+      'тед лассо': 'ted lasso', 'рик и морти': 'rick and morty', 'гравити фолз': 'gravity falls',
+      'аватар легенда об аанге': 'avatar the last airbender', 'атака титанов': 'attack on titan',
+      'тетрадь смерти': 'death note', 'наруто': 'naruto', 'ван пис': 'one piece',
+      'клинок рассекающий демонов': 'demon slayer', 'магическая битва': 'jujutsu kaisen',
+      'человек бензопила': 'chainsaw man', 'игра в кальмара': 'squid game',
+      'бумажный дом': 'money heist', 'тьма': 'dark', 'уэнсдей': 'wednesday'
+    };
+
+    const AVATAR_PRESETS = [
+      { id: 'p1', emoji: '🎬', bg: 'linear-gradient(135deg, #0a84ff, #5e5ce6)' },
+      { id: 'p2', emoji: '🍿', bg: 'linear-gradient(135deg, #ff9f0a, #ff375f)' },
+      { id: 'p3', emoji: '🚀', bg: 'linear-gradient(135deg, #30d158, #0a84ff)' },
+      { id: 'p4', emoji: '🎭', bg: 'linear-gradient(135deg, #bf5af2, #ff2d55)' },
+      { id: 'p5', emoji: '🦊', bg: 'linear-gradient(135deg, #ff6b00, #f5c518)' },
+      { id: 'p6', emoji: '🛸', bg: 'linear-gradient(135deg, #32ade6, #5856d6)' },
+      { id: 'p7', emoji: '👑', bg: 'linear-gradient(135deg, #f5c518, #ff9f0a)' },
+      { id: 'p8', emoji: '🎧', bg: 'linear-gradient(135deg, #1c1c1e, #48484a)' }
+    ];
+
+    // =========================================================================
     // 3. LOCAL STORAGE, STATE & HASH ROUTING
     // =========================================================================
     const KEYS = {
@@ -153,19 +1550,271 @@
       POSTER_CACHE: 'kinoshki_imdb_posters_v1',
       TRANSLATE_CACHE: 'kinobaza_ru_translate_v1'
     };
-// ... existing code ...
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeLS(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    const state = {
+      route: 'catalog',
+      selectedId: null,
+      theme: localStorage.getItem(KEYS.THEME) || 'dark',
+      ratings: readLS(KEYS.RATINGS, {}),
+      customFilms: readLS(KEYS.CUSTOM_FILMS, {}),
+      profile: readLS(KEYS.PROFILE, { nickname: '', avatar: '', updatedAt: 0 }),
+      fbConfig: readLS(KEYS.FB_CONFIG, null),
       peopleCache: readLS(KEYS.PEOPLE_CACHE, {}),
       posterCache: readLS(KEYS.POSTER_CACHE, {}),
       translateCache: readLS(KEYS.TRANSLATE_CACHE, {}),
-      // Rebind modal state for orphan/legacy ratings
-      rebindState: null, // { oldId, score, note, updatedAt, query, results, searching }
+      // Search state
+      searchQuery: '',
+      searchResults: [],
+      isSearching: false,
+      searchMeta: null,
+      // My Ratings filters
+      myFilter: 'all',
+      mySort: 'desc',
+      // Add Film draft
+      addDraft: {
+        title: '', originalTitle: '', type: 'movie', year: 2025,
+        country: 'США', duration: '120 мин', genres: 'Драма, Фантастика',
+        posterUrl: '', imdbId: '', plot: '', cast: '', crew: '',
+        useInitialRating: false, initialScore: 80
+      },
+      // Rebind modal state
+      rebindState: null,
       // Cloud & Auth
-// ... existing code ...
+      user: null,
+      fbReady: false,
+      fbAuth: null,
+      fbDb: null,
+      fbModules: null,
+      unsubSnapshot: null,
+      syncStatus: 'local', // 'local' | 'syncing' | 'synced' | 'error'
+      syncError: '',
+      cloudRatingsCount: 0,
+      lastSyncAt: null,
+      authMode: 'signin' // 'signin' | 'signup' | 'reset'
+    };
+
+    // =========================================================================
+    // 4. UTILITIES, ESCAPING, SVG FALLBACK & POSTER HYDRATION
+    // =========================================================================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, borderColor) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = borderColor || 'var(--border-strong)';
+      el.classList.add('show');
+      clearTimeout(window.__kbToastTimer);
+      window.__kbToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function getScoreMeta(score) {
+      const s = Number(score) || 0;
+      if (s >= 85) return { bg: '#30d158', fg: '#000000', label: 'Шедевр' };
+      if (s >= 70) return { bg: '#32d74b', fg: '#000000', label: 'Отлично' };
+      if (s >= 50) return { bg: '#ff9f0a', fg: '#000000', label: 'Неплохо' };
+      return { bg: '#ff453a', fg: '#ffffff', label: 'Слабо' };
+    }
+
+    function makeSvgPoster(item) {
+      const c = item.colors || ['#1e1b4b', '#0a84ff', '#30d158'];
+      const title = esc((item.title || 'Kinoshki').slice(0, 28));
+      const orig = esc((item.originalTitle || '').slice(0, 30));
+      const year = esc(item.year || '');
+      return `
+        <svg viewBox="0 0 300 450" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="g-${esc(item.id)}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${esc(c[0])}"/>
+              <stop offset="55%" stop-color="${esc(c[1])}"/>
+              <stop offset="100%" stop-color="${esc(c[2])}"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="450" fill="url(#g-${esc(item.id)})"/>
+          <circle cx="240" cy="80" r="95" fill="rgba(255,255,255,0.08)"/>
+          <circle cx="60" cy="390" r="110" fill="rgba(0,0,0,0.22)"/>
+          <text x="150" y="210" fill="#ffffff" font-family="-apple-system,sans-serif" font-size="22" font-weight="800" text-anchor="middle">${title}</text>
+          <text x="150" y="242" fill="rgba(255,255,255,0.78)" font-family="-apple-system,sans-serif" font-size="13" font-weight="500" text-anchor="middle">${orig}</text>
+          <text x="150" y="274" fill="rgba(255,255,255,0.6)" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" text-anchor="middle">${year}</text>
+        </svg>
+      `;
+    }
+
+    function getPosterChain(item) {
+      const urls = [];
+      const cachedByImdb = item.imdbId ? state.posterCache[item.imdbId] : '';
+      const cachedById = item.id ? state.posterCache[item.id] : '';
+      if (cachedByImdb) urls.push(cachedByImdb);
+      if (cachedById && !urls.includes(cachedById)) urls.push(cachedById);
+      if (item.posterUrl && !urls.includes(item.posterUrl)) urls.push(item.posterUrl);
+      if (item.imdbPoster && !urls.includes(item.imdbPoster)) urls.push(item.imdbPoster);
+      return urls;
+    }
+
+    const hydratingPosterIds = new Set();
+
+    async function fetchImdbPosterUrl(item) {
+      if (!item) return '';
+      const cacheKey = item.imdbId || item.id;
+      if (cacheKey && state.posterCache[cacheKey]) return state.posterCache[cacheKey];
+
+      const query = item.imdbId || item.originalTitle || item.title;
+      if (!query) return '';
+
+      const list = await imdbV3Request(query);
+      let match = null;
+      if (item.imdbId) {
+        match = list.find((x) => x.id === item.imdbId && x.i && x.i[0]);
+      }
+      if (!match) {
+        match = list.find((x) => x.id && x.id.startsWith('tt') && x.i && x.i[0]);
+      }
+
+      if (match && match.i && match.i[0]) {
+        const cleanUrl = match.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg');
+        if (item.imdbId) state.posterCache[item.imdbId] = cleanUrl;
+        if (item.id) state.posterCache[item.id] = cleanUrl;
+        writeLS(KEYS.POSTER_CACHE, state.posterCache);
+        return cleanUrl;
+      }
+      return '';
+    }
+
+    function applyHydratedPosterToDom(itemId, url) {
+      if (!url) return;
+      document.querySelectorAll('[data-poster-item-id]').forEach((wrap) => {
+        if (wrap.dataset.posterItemId !== itemId) return;
+        const img = wrap.querySelector('img');
+        const svgBox = wrap.querySelector('.svg-poster-fallback');
+        if (img) {
+          img.src = url;
+          img.style.display = 'block';
+          if (svgBox) svgBox.style.display = 'none';
+        } else {
+          wrap.insertAdjacentHTML('afterbegin', `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;animation:fadeUp 0.25s ease-out;" />`);
+          if (svgBox) svgBox.style.display = 'none';
+        }
+      });
+    }
+
+    function hydrateImdbPosters(items) {
+      (items || []).forEach(async (item) => {
+        if (!item || !item.id) return;
+        const cacheKey = item.imdbId || item.id;
+        if (state.posterCache[cacheKey]) return;
+        if (hydratingPosterIds.has(item.id)) return;
+        hydratingPosterIds.add(item.id);
+        try {
+          const url = await fetchImdbPosterUrl(item);
+          if (url) {
+            item.imdbPoster = url;
+            if (state.customFilms[item.id]) {
+              state.customFilms[item.id].imdbPoster = url;
+              state.customFilms[item.id].posterUrl = url;
+              writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+            }
+            if (state.ratings[item.id]?.meta) {
+              state.ratings[item.id].meta.poster = url;
+              writeLS(KEYS.RATINGS, state.ratings);
+            }
+            applyHydratedPosterToDom(item.id, url);
+          }
+        } finally {
+          hydratingPosterIds.delete(item.id);
+        }
+      });
+    }
+
+    async function handlePosterImgError(img) {
+      const chain = (img.dataset.fallbacks || '').split('|').filter(Boolean);
+      const next = chain.shift();
+      if (next) {
+        img.dataset.fallbacks = chain.join('|');
+        img.src = next;
+        return;
+      }
+
+      const itemId = img.dataset.itemId;
+      if (itemId && !img.dataset.imdbRetried) {
+        img.dataset.imdbRetried = '1';
+        const item = getAllMovies().find((m) => m.id === itemId) ||
+                     getActiveRatingItems().find((x) => x.id === itemId)?.item;
+        if (item) {
+          if (item.imdbId) delete state.posterCache[item.imdbId];
+          delete state.posterCache[item.id];
+          const freshUrl = await fetchImdbPosterUrl(item);
+          if (freshUrl && freshUrl !== img.src) {
+            img.src = freshUrl;
+            return;
+          }
+        }
+      }
+
+      img.style.display = 'none';
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
+    }
+
+    // Global capturing listener for all <img> load errors (posters & portraits)
+    document.addEventListener('error', (e) => {
+      const target = e.target;
+      if (!target || target.tagName !== 'IMG') return;
+      if (target.dataset.role === 'poster') {
+        handlePosterImgError(target);
+      } else if (target.dataset.role === 'portrait') {
+        target.style.display = 'none';
+      }
+    }, true);
+
+    function renderPosterHtml(item) {
+      const chain = getPosterChain(item);
+      if (!chain.length) {
+        return `<div class="svg-poster-fallback" style="width:100%;height:100%;">${makeSvgPoster(item)}</div>`;
+      }
+      const first = chain.shift();
+      return `
+        <img src="${esc(first)}" data-role="poster" data-item-id="${esc(item.id)}" data-fallbacks="${esc(chain.join('|'))}"
+             alt="${esc(item.title)}" referrerpolicy="no-referrer" loading="lazy" />
+        <div class="svg-poster-fallback" style="display:none;width:100%;height:100%;">${makeSvgPoster(item)}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. UNIFIED RATINGS SOURCE OF TRUTH & LEGACY ID RECOVERY
+    // =========================================================================
+    function getAllMovies() {
+      const map = new Map();
+      Object.values(state.customFilms).forEach((m) => { if (m && m.id) map.set(m.id, m); });
+      BUILTIN_CATALOG.forEach((m) => { if (!map.has(m.id)) map.set(m.id, m); });
+      state.searchResults.forEach((m) => { if (m && m.id && !map.has(m.id)) map.set(m.id, m); });
+      return Array.from(map.values());
+    }
+
     function getActiveRatingsEntries() {
       return Object.entries(state.ratings).filter(([, r]) => r && !r.deleted && typeof r.score === 'number');
     }
 
-    // Unified single source of truth for header counter, stats & "My Ratings" grid
     function getActiveRatingItems() {
       const catalogMap = new Map();
       BUILTIN_CATALOG.forEach((m) => catalogMap.set(m.id, m));
@@ -200,7 +1849,6 @@
           return { id, item, data, isOrphan: false };
         }
 
-        // Legacy/orphan record whose metadata hasn't been resolved yet
         const extractedImdb = id.startsWith('imdb-tt') ? id.slice(5) : (/^tt\d+$/.test(id) ? id : '');
         return {
           id,
@@ -242,7 +1890,6 @@
       };
     }
 
-    // Automatically recover legacy imdb-tt... / tt... ratings via IMDb suggestion JSONP
     const resolvingLegacyIds = new Set();
     async function recoverLegacyImdbRatings() {
       const orphans = getActiveRatingItems().filter((x) => x.isOrphan && x.extractedImdb && !resolvingLegacyIds.has(x.id));
@@ -294,155 +1941,509 @@
         renderMain();
       }
     }
-// ... existing code ...
-    // IMDb Poster Chain (Cached IMDb URL -> Custom URL -> Builtin IMDb URL -> SVG Fallback)
-    function getPosterChain(item) {
-      const urls = [];
-      const cachedByImdb = item.imdbId ? state.posterCache[item.imdbId] : '';
-      const cachedById = item.id ? state.posterCache[item.id] : '';
-      if (cachedByImdb) urls.push(cachedByImdb);
-      if (cachedById && !urls.includes(cachedById)) urls.push(cachedById);
-      if (item.posterUrl && !urls.includes(item.posterUrl)) urls.push(item.posterUrl);
-      if (item.imdbPoster && !urls.includes(item.imdbPoster)) urls.push(item.imdbPoster);
-      return urls;
+
+    // =========================================================================
+    // 6. SMART QUERY PARSER, RU<->EN TRANSLATION & IMDb JSONP SEARCH
+    // =========================================================================
+    function hasCyrillic(str) {
+      return /[а-яё]/i.test(str || '');
     }
 
-    const hydratingPosterIds = new Set();
+    function parseSearchQuery(raw) {
+      let text = String(raw || '').trim();
+      let targetYear = null;
+      let typeFilter = null;
 
-    async function fetchImdbPosterUrl(item) {
-      if (!item) return '';
-      const cacheKey = item.imdbId || item.id;
-      if (cacheKey && state.posterCache[cacheKey]) return state.posterCache[cacheKey];
-
-      const query = item.imdbId || item.originalTitle || item.title;
-      if (!query) return '';
-
-      const list = await imdbV3Request(query);
-      let match = null;
-      if (item.imdbId) {
-        match = list.find((x) => x.id === item.imdbId && x.i && x.i[0]);
-      }
-      if (!match) {
-        match = list.find((x) => x.id && x.id.startsWith('tt') && x.i && x.i[0]);
+      // Extract 4-digit year (1920..2035)
+      const yearMatch = text.match(/(?:^|\s|\()(19\d{2}|20[0-3]\d)(?:\)|$|\s)/);
+      if (yearMatch) {
+        targetYear = Number(yearMatch[1]);
+        text = text.replace(yearMatch[0], ' ');
       }
 
-      if (match && match.i && match.i[0]) {
-        const cleanUrl = match.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg');
-        if (item.imdbId) state.posterCache[item.imdbId] = cleanUrl;
-        if (item.id) state.posterCache[item.id] = cleanUrl;
-        writeLS(KEYS.POSTER_CACHE, state.posterCache);
-        return cleanUrl;
-      }
-      return '';
+      // Detect type keywords & strip filler words
+      if (/\b(сериал|series|tv\s*show)\b/i.test(text)) typeFilter = 'series';
+      if (/\b(фильм|мультик|мультфильм|кино|movie|film|cartoon)\b/i.test(text)) typeFilter = 'movie';
+
+      const cleanQuery = text
+        .replace(/\b(мультик|мультфильм|фильм|сериал|кино|смотреть|онлайн|movie|film|series|cartoon)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return {
+        raw: String(raw || '').trim(),
+        cleanQuery: cleanQuery || String(raw || '').trim(),
+        targetYear,
+        typeFilter
+      };
     }
 
-    function applyHydratedPosterToDom(itemId, url) {
-      if (!url) return;
-      document.querySelectorAll(`[data-poster-item-id="${CSS.escape(itemId)}"]`).forEach((wrap) => {
-        const img = wrap.querySelector('img');
-        const svgBox = wrap.querySelector('.svg-poster-fallback');
-        if (img) {
-          img.src = url;
-          img.style.display = 'block';
-          if (svgBox) svgBox.style.display = 'none';
-        } else {
-          wrap.insertAdjacentHTML(
-            'afterbegin',
-            `<img src="${esc(url)}" data-item-id="${esc(itemId)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="if(window.kbPosterFallback){window.kbPosterFallback(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';}" style="width:100%;height:100%;object-fit:cover;display:block;animation:fadeUp 0.25s ease-out;" />`
-          );
-          if (svgBox) svgBox.style.display = 'none';
-        }
-      });
-    }
+    async function translateText(text, fromLang, toLang) {
+      const clean = String(text || '').trim();
+      if (!clean) return clean;
+      const lower = clean.toLowerCase();
 
-    // Background poster hydrator & cache for catalog and "My Ratings"
-    function hydrateImdbPosters(items) {
-      (items || []).forEach(async (item) => {
-        if (!item || !item.id) return;
-        const cacheKey = item.imdbId || item.id;
-        if (state.posterCache[cacheKey]) return;
-        if (hydratingPosterIds.has(item.id)) return;
-        hydratingPosterIds.add(item.id);
-        try {
-          const url = await fetchImdbPosterUrl(item);
-          if (url) {
-            item.imdbPoster = url;
-            if (state.customFilms[item.id]) {
-              state.customFilms[item.id].imdbPoster = url;
-              state.customFilms[item.id].posterUrl = url;
-              writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
-            }
-            if (state.ratings[item.id]?.meta) {
-              state.ratings[item.id].meta.poster = url;
-              writeLS(KEYS.RATINGS, state.ratings);
-            }
-            applyHydratedPosterToDom(item.id, url);
+      if (fromLang === 'ru' && toLang === 'en' && RU_EN_DICT[lower]) {
+        return RU_EN_DICT[lower];
+      }
+
+      const cacheKey = `${fromLang}:${toLang}:${lower}`;
+      if (state.translateCache[cacheKey]) return state.translateCache[cacheKey];
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${fromLang}|${toLang}`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const translated = data?.responseData?.translatedText;
+          if (translated && typeof translated === 'string') {
+            const normalized = translated.replace(/[.!?]+$/, '').trim();
+            state.translateCache[cacheKey] = normalized;
+            writeLS(KEYS.TRANSLATE_CACHE, state.translateCache);
+            return normalized;
           }
-        } finally {
-          hydratingPosterIds.delete(item.id);
         }
+      } catch (_) {}
+
+      return clean;
+    }
+
+    function imdbV3Request(query) {
+      return new Promise((resolve) => {
+        const q = String(query || '').trim();
+        if (!q) { resolve([]); return; }
+        const slug = encodeURIComponent(q.toLowerCase());
+        const cbName = `imdbCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve([]);
+        }, 4500);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          cleanup();
+          resolve(Array.isArray(data?.d) ? data.d : []);
+        };
+
+        script.src = `https://v3.sg.media-imdb.com/suggestion/x/${slug}.json?callback=${cbName}`;
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          resolve([]);
+        };
+        document.head.appendChild(script);
       });
     }
 
-    // Hoisted fallback handler so it is available before any <img> onerror fires
-    async function kbPosterFallback(img) {
-      if (!img) return;
-      const chain = (img.dataset.fallbacks || '').split('|').filter(Boolean);
-      const next = chain.shift();
-      if (next) {
-        img.dataset.fallbacks = chain.join('|');
-        img.src = next;
+    async function imdbMovieSearch(enQuery, targetYear, typeFilter) {
+      const base = String(enQuery || '').trim();
+      if (!base) return [];
+
+      const queries = new Set([base]);
+      const noThe = base.replace(/^the\s+/i, '').trim();
+      if (noThe && noThe.toLowerCase() !== base.toLowerCase()) {
+        queries.add(noThe);
+      } else if (!/^the\s+/i.test(base)) {
+        queries.add(`the ${base}`);
+      }
+      if (targetYear) {
+        queries.add(`${base} ${targetYear}`);
+      }
+
+      const batches = await Promise.all(Array.from(queries).map((q) => imdbV3Request(q)));
+      const rawMap = new Map();
+      batches.flat().forEach((item) => {
+        if (item && item.id && item.id.startsWith('tt') && item.l && !rawMap.has(item.id)) {
+          rawMap.set(item.id, item);
+        }
+      });
+
+      const normTarget = noThe.toLowerCase();
+      const scored = [];
+
+      rawMap.forEach((item) => {
+        const isSeries = /tvseries|tvminiseries|tv series|tv mini/i.test(String(item.qid || item.q || ''));
+        const itemType = isSeries ? 'series' : 'movie';
+        if (typeFilter && itemType !== typeFilter) return;
+
+        let score = 0;
+        const titleLower = String(item.l || '').toLowerCase();
+        const titleNoThe = titleLower.replace(/^the\s+/i, '').trim();
+
+        if (targetYear && Number(item.y) === Number(targetYear)) {
+          score += 200;
+        } else if (targetYear && item.y && Math.abs(Number(item.y) - Number(targetYear)) === 1) {
+          score += 60;
+        }
+
+        if (titleLower === base.toLowerCase() || titleNoThe === normTarget) {
+          score += 120;
+        } else if (titleLower.startsWith(base.toLowerCase()) || titleNoThe.startsWith(normTarget)) {
+          score += 60;
+        } else if (titleLower.includes(normTarget)) {
+          score += 25;
+        }
+
+        if (item.rank) {
+          score += Math.max(0, 40 - Math.log10(Number(item.rank) + 1) * 10);
+        }
+        if (item.i && item.i[0]) score += 15;
+
+        const actors = (item.s || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const poster = item.i && item.i[0] ? item.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX500_.jpg') : '';
+        if (poster) {
+          state.posterCache[item.id] = poster;
+        }
+
+        scored.push({
+          score,
+          movie: {
+            id: `imdb-${item.id}`,
+            imdbId: item.id,
+            title: item.l,
+            originalTitle: item.l,
+            type: itemType,
+            year: Number(item.y) || 2024,
+            imdbRating: 0,
+            imdbPoster: poster,
+            posterUrl: poster,
+            genres: [isSeries ? 'Сериал IMDb' : 'Фильм IMDb'],
+            country: 'IMDb',
+            duration: '—',
+            plot: `Загружено из базы IMDb (${item.id}). В главных ролях: ${item.s || 'информация уточняется'}.`,
+            cast: actors.map((a) => ({ name: a, enName: a, role: 'В ролях' })),
+            crew: [{ role: 'Источник', name: 'База IMDb', enName: '' }],
+            colors: ['#1e1b4b', '#0a84ff', '#30d158']
+          }
+        });
+      });
+
+      writeLS(KEYS.POSTER_CACHE, state.posterCache);
+      scored.sort((a, b) => b.score - a.score);
+      return scored.map((s) => s.movie);
+    }
+
+    async function fetchPersonPortrait(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return null;
+      const key = clean.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(state.peopleCache, key)) {
+        return state.peopleCache[key];
+      }
+      const list = await imdbV3Request(clean);
+      const person = list.find((x) => x.id && x.id.startsWith('nm') && x.i && x.i[0]) ||
+                     list.find((x) => x.id && x.id.startsWith('nm'));
+      const result = person ? {
+        nmId: person.id,
+        photo: person.i && person.i[0] ? person.i[0].replace(/\._V1_.*\.jpg$/i, '._V1_UX240_.jpg') : ''
+      } : null;
+      state.peopleCache[key] = result;
+      writeLS(KEYS.PEOPLE_CACHE, state.peopleCache);
+      return result;
+    }
+
+    async function executeSearch(rawQuery, overrideOpts) {
+      state.searchQuery = rawQuery;
+      const q = String(rawQuery || '').trim();
+      if (!q) {
+        state.searchResults = [];
+        state.searchMeta = null;
+        state.isSearching = false;
+        renderMain();
         return;
       }
 
-      // If all static URLs failed, try fetching fresh poster from IMDb v3 JSONP once
-      const itemId = img.dataset.itemId;
-      if (itemId && !img.dataset.imdbRetried) {
-        img.dataset.imdbRetried = '1';
-        try {
-          const allMovies = typeof getAllMovies === 'function' ? getAllMovies() : BUILTIN_CATALOG;
-          const item = allMovies.find((m) => m.id === itemId) ||
-                       getActiveRatingItems().find((x) => x.id === itemId)?.item;
-          if (item && typeof fetchImdbPosterUrl === 'function') {
-            if (item.imdbId && state.posterCache) delete state.posterCache[item.imdbId];
-            if (state.posterCache) delete state.posterCache[item.id];
-            const freshUrl = await fetchImdbPosterUrl(item);
-            if (freshUrl && freshUrl !== img.src) {
-              img.src = freshUrl;
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn('Poster fallback lookup skipped:', err);
-        }
+      const parsed = parseSearchQuery(q);
+      if (overrideOpts && Object.prototype.hasOwnProperty.call(overrideOpts, 'targetYear')) {
+        parsed.targetYear = overrideOpts.targetYear;
+      }
+      if (overrideOpts && Object.prototype.hasOwnProperty.call(overrideOpts, 'typeFilter')) {
+        parsed.typeFilter = overrideOpts.typeFilter;
       }
 
-      img.style.display = 'none';
-      if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
-    }
-    window.kbPosterFallback = kbPosterFallback;
+      state.isSearching = true;
+      state.searchMeta = parsed;
+      renderMain();
 
-    function renderPosterHtml(item) {
-      const chain = getPosterChain(item);
-      if (!chain.length) return `<div class="svg-poster-fallback" style="width:100%;height:100%;">${makeSvgPoster(item)}</div>`;
-      const first = chain.shift();
-      return `
-        <img src="${esc(first)}" data-item-id="${esc(item.id)}" data-fallbacks="${esc(chain.join('|'))}" alt="${esc(item.title)}"
-             referrerpolicy="no-referrer" loading="lazy"
-             onerror="if(window.kbPosterFallback){window.kbPosterFallback(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';}" />
-        <div class="svg-poster-fallback" style="display:none;width:100%;height:100%;">${makeSvgPoster(item)}</div>
-      `;
+      const isRu = hasCyrillic(parsed.cleanQuery);
+      const enQuery = isRu ? await translateText(parsed.cleanQuery, 'ru', 'en') : parsed.cleanQuery;
+      parsed.enQuery = enQuery;
+
+      const localMatches = getAllMovies().filter((m) => {
+        if (parsed.typeFilter && m.type !== parsed.typeFilter) return false;
+        if (parsed.targetYear && Number(m.year) !== Number(parsed.targetYear)) return false;
+        const t = (m.title || '').toLowerCase();
+        const o = (m.originalTitle || '').toLowerCase();
+        return t.includes(parsed.cleanQuery.toLowerCase()) ||
+               o.includes(parsed.cleanQuery.toLowerCase()) ||
+               o.includes(enQuery.toLowerCase());
+      });
+
+      const remoteResults = await imdbMovieSearch(enQuery, parsed.targetYear, parsed.typeFilter);
+
+      if (isRu && remoteResults.length) {
+        await Promise.all(remoteResults.slice(0, 6).map(async (item) => {
+          const ruTitle = await translateText(item.originalTitle, 'en', 'ru');
+          if (ruTitle && ruTitle.toLowerCase() !== item.originalTitle.toLowerCase()) {
+            item.title = ruTitle;
+          }
+        }));
+      }
+
+      const combined = new Map();
+      localMatches.forEach((m) => combined.set(m.id, m));
+      remoteResults.forEach((m) => {
+        if (!combined.has(m.id)) combined.set(m.id, m);
+      });
+
+      state.searchResults = Array.from(combined.values());
+      state.isSearching = false;
+      renderMain();
     }
-// ... existing code ...
+
+    // =========================================================================
+    // 7. FIREBASE AUTH & FIRESTORE REAL-TIME SYNC
+    // =========================================================================
+    function sanitizeForFirestore(obj) {
+      return JSON.parse(JSON.stringify(obj === undefined ? null : obj));
+    }
+
+    function setSyncStatus(status, errMsg) {
+      state.syncStatus = status;
+      state.syncError = errMsg || '';
+      const dot = document.getElementById('cloudDot');
+      if (dot) {
+        dot.className = 'status-dot' + (
+          status === 'synced' ? ' online' :
+          status === 'syncing' ? ' syncing' :
+          status === 'error' ? ' error' : ''
+        );
+      }
+    }
+
+    function checkUrlHashForFirebaseConfig() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/[#&]fb=([A-Za-z0-9\-_]+)/);
+      if (!match) return;
+      try {
+        const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(escape(atob(b64)));
+        const cfg = JSON.parse(json);
+        if (cfg && cfg.apiKey && cfg.projectId) {
+          state.fbConfig = cfg;
+          writeLS(KEYS.FB_CONFIG, cfg);
+          window.location.hash = '#/cloud';
+          showToast('Настройки облака импортированы из ссылки!');
+        }
+      } catch (_) {}
+    }
+
+    async function initFirebaseAsync() {
+      if (!state.fbConfig || !state.fbConfig.apiKey || !state.fbConfig.projectId) {
+        setSyncStatus('local');
+        return;
+      }
+
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]);
+
+        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(state.fbConfig);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+
+        state.fbAuth = auth;
+        state.fbDb = db;
+        state.fbModules = { authMod, fsMod };
+        state.fbReady = true;
+
+        authMod.getRedirectResult(auth).catch(() => {});
+
+        authMod.onAuthStateChanged(auth, (user) => {
+          state.user = user || null;
+          updateHeaderAccountUI();
+          if (state.unsubSnapshot) {
+            state.unsubSnapshot();
+            state.unsubSnapshot = null;
+          }
+          if (user) {
+            subscribeToUserCloudDoc(user);
+          } else {
+            setSyncStatus('local');
+            renderMain();
+          }
+        });
+      } catch (err) {
+        setSyncStatus('error', err.message || 'Ошибка загрузки Firebase SDK');
+      }
+    }
+
+    function subscribeToUserCloudDoc(user) {
+      if (!state.fbReady || !user) return;
+      const { fsMod } = state.fbModules;
+      const docRef = fsMod.doc(state.fbDb, 'kinobaza_users', user.uid);
+      setSyncStatus('syncing');
+
+      state.unsubSnapshot = fsMod.onSnapshot(docRef, async (snap) => {
+        try {
+          const remote = snap.exists() ? snap.data() : {};
+          const remoteRatings = remote.ratings || {};
+          const remoteCustom = remote.customFilms || {};
+          const remoteProfile = remote.profile || {};
+
+          let needPush = !snap.exists();
+
+          // Merge ratings by updatedAt timestamp
+          const mergedRatings = { ...state.ratings };
+          Object.entries(remoteRatings).forEach(([id, rRec]) => {
+            const lRec = mergedRatings[id];
+            if (!lRec || (rRec.updatedAt || 0) > (lRec.updatedAt || 0)) {
+              mergedRatings[id] = rRec;
+            } else if ((lRec.updatedAt || 0) > (rRec.updatedAt || 0)) {
+              needPush = true;
+            }
+          });
+          Object.entries(state.ratings).forEach(([id, lRec]) => {
+            if (!remoteRatings[id] && !lRec.deleted) needPush = true;
+          });
+
+          // Merge custom films
+          const mergedCustom = { ...state.customFilms };
+          Object.entries(remoteCustom).forEach(([id, rFilm]) => {
+            const lFilm = mergedCustom[id];
+            if (!lFilm || (rFilm.updatedAt || 0) > (lFilm.updatedAt || 0)) {
+              mergedCustom[id] = rFilm;
+            } else if ((lFilm.updatedAt || 0) > (rFilm.updatedAt || 0)) {
+              needPush = true;
+            }
+          });
+          Object.keys(state.customFilms).forEach((id) => {
+            if (!remoteCustom[id]) needPush = true;
+          });
+
+          // Merge profile (nickname & avatar)
+          if ((remoteProfile.updatedAt || 0) > (state.profile.updatedAt || 0)) {
+            state.profile = {
+              nickname: remoteProfile.nickname || state.profile.nickname,
+              avatar: remoteProfile.avatar || state.profile.avatar,
+              updatedAt: remoteProfile.updatedAt
+            };
+            writeLS(KEYS.PROFILE, state.profile);
+          } else if ((state.profile.updatedAt || 0) > (remoteProfile.updatedAt || 0)) {
+            needPush = true;
+          }
+
+          state.ratings = mergedRatings;
+          state.customFilms = mergedCustom;
+          writeLS(KEYS.RATINGS, state.ratings);
+          writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+
+          state.cloudRatingsCount = Object.values(remoteRatings).filter((r) => r && !r.deleted && typeof r.score === 'number').length;
+          state.lastSyncAt = new Date();
+          updateBadges();
+          updateHeaderAccountUI();
+          setSyncStatus('synced');
+
+          if (needPush) {
+            await pushStateToCloud(true);
+          }
+
+          recoverLegacyImdbRatings();
+          renderMain();
+        } catch (err) {
+          setSyncStatus('error', err.message || 'Ошибка синхронизации');
+        }
+      }, (err) => {
+        setSyncStatus('error', err.code || err.message || 'permission-denied');
+        renderMain();
+      });
+    }
+
+    async function pushStateToCloud(silent) {
+      if (!state.fbReady || !state.user) return;
+      const { fsMod } = state.fbModules;
+      setSyncStatus('syncing');
+      try {
+        const docRef = fsMod.doc(state.fbDb, 'kinobaza_users', state.user.uid);
+        const payload = sanitizeForFirestore({
+          email: state.user.email || '',
+          ratings: state.ratings,
+          customFilms: state.customFilms,
+          profile: state.profile,
+          updatedAt: Date.now()
+        });
+        await fsMod.setDoc(docRef, payload, { merge: true });
         state.cloudRatingsCount = getActiveRatingItems().length;
         state.lastSyncAt = new Date();
-        updateBadges();
         setSyncStatus('synced');
-        recoverLegacyImdbRatings();
-        renderMain();
-        if (!silent) showToast('Синхронизация завершена!');
+        if (!silent) showToast('Данные синхронизированы в облаке!');
       } catch (err) {
-// ... existing code ...
+        setSyncStatus('error', err.code || err.message || 'Ошибка записи в Firestore');
+        if (!silent) showToast('Ошибка облака: ' + (err.code || err.message), 'var(--danger)');
+      }
+    }
+
+    async function persistState() {
+      writeLS(KEYS.RATINGS, state.ratings);
+      writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+      writeLS(KEYS.PROFILE, state.profile);
+      updateBadges();
+      updateHeaderAccountUI();
+      if (state.fbReady && state.user) {
+        await pushStateToCloud(true);
+      }
+    }
+
+    // =========================================================================
+    // 8. PROFILE, HEADER UI & HASH ROUTER
+    // =========================================================================
+    function getDisplayName() {
+      if (state.profile.nickname && state.profile.nickname.trim()) {
+        return state.profile.nickname.trim();
+      }
+      if (state.user) {
+        return state.user.displayName || (state.user.email ? state.user.email.split('@')[0] : 'Пользователь');
+      }
+      return 'Гость';
+    }
+
+    function renderAvatarInner(sizePx) {
+      const av = state.profile.avatar || (state.user && state.user.photoURL) || '';
+      const preset = AVATAR_PRESETS.find((p) => p.id === av);
+      if (preset) {
+        return `<span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${preset.bg};font-size:${Math.round(sizePx * 0.52)}px;">${preset.emoji}</span>`;
+      }
+      if (av && (av.startsWith('http') || av.startsWith('data:image/'))) {
+        return `<img src="${esc(av)}" alt="Avatar" referrerpolicy="no-referrer" />`;
+      }
+      const letter = getDisplayName().charAt(0).toUpperCase() || 'K';
+      return `<span>${esc(letter)}</span>`;
+    }
+
+    function updateHeaderAccountUI() {
+      const nameEl = document.getElementById('headerUserName');
+      const avEl = document.getElementById('headerAvatar');
+      if (!nameEl || !avEl) return;
+      nameEl.textContent = state.user ? getDisplayName() : 'Войти';
+      avEl.innerHTML = renderAvatarInner(24);
+    }
+
     function updateBadges() {
       const count = getActiveRatingItems().length;
       const d = document.getElementById('navCountDesktop');
@@ -450,7 +2451,69 @@
       if (d) d.textContent = count;
       if (m) m.textContent = count;
     }
-// ... existing code ...
+
+    function navigate(hash) {
+      window.location.hash = hash;
+    }
+
+    function parseHashRoute() {
+      const raw = (window.location.hash || '#/catalog').replace(/^#\/?/, '');
+      const parts = raw.split('/');
+      const head = parts[0] || 'catalog';
+
+      if (head === 'title' && parts[1]) {
+        state.route = 'detail';
+        state.selectedId = decodeURIComponent(parts.slice(1).join('/'));
+      } else if (['catalog', 'movies', 'series', 'ratings', 'profile', 'cloud', 'add'].includes(head)) {
+        state.route = head;
+        state.selectedId = null;
+      } else {
+        state.route = 'catalog';
+        state.selectedId = null;
+      }
+
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.nav === state.route);
+      });
+
+      renderMain();
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      localStorage.setItem(KEYS.THEME, state.theme);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    // =========================================================================
+    // 9. RENDERERS FOR ALL VIEWS & FULL-SCREEN PAGES
+    // =========================================================================
+    function renderHero() {
+      const m = state.searchMeta;
+      return `
+        <section class="hero">
+          <div class="hero-eyebrow">IMDb • Каталог и персональный рейтинг</div>
+          <h1 class="hero-title">Кино в вашей системе координат.</h1>
+          <p class="hero-subtitle">Ищите фильмы и сериалы на русском или английском языке, изучайте актёрский состав и ставьте точную оценку от 0 до 100.</p>
+          <form id="searchForm" class="spotlight-box">
+            <span style="color:var(--text-tertiary);font-size:17px;">🔍</span>
+            <input id="searchInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}"
+                   placeholder="Поиск фильмов и сериалов на IMDb..." autocomplete="off" />
+            ${state.searchQuery ? `<button id="clearSearchBtn" type="button" class="spotlight-clear" title="Очистить">✕</button>` : ''}
+            <button type="submit" class="pill-btn primary">Найти</button>
+          </form>
+          ${m && (m.targetYear || m.typeFilter) ? `
+            <div class="chip-row">
+              ${m.targetYear ? `<button type="button" class="filter-chip" id="dropYearFilter">Год: ${m.targetYear} ✕</button>` : ''}
+              ${m.typeFilter ? `<button type="button" class="filter-chip" id="dropTypeFilter">${m.typeFilter === 'movie' ? 'Только фильмы' : 'Только сериалы'} ✕</button>` : ''}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
     function renderMovieCard(item) {
       const r = state.ratings[item.id];
       const hasScore = r && !r.deleted && typeof r.score === 'number';
@@ -498,109 +2561,98 @@
         </article>
       `;
     }
-// ... existing code ...
+
+    function bindCardClicks() {
+      document.querySelectorAll('[data-open-id]').forEach((card) => {
+        card.onclick = () => {
+          navigate(`#/title/${encodeURIComponent(card.dataset.openId)}`);
+        };
+      });
+    }
+
+    function bindSearchEvents() {
+      const form = document.getElementById('searchForm');
+      const input = document.getElementById('searchInput');
+      if (form && input) {
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          executeSearch(input.value);
+        };
+      }
+      document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+        executeSearch('');
+      });
+      document.getElementById('dropYearFilter')?.addEventListener('click', () => {
+        executeSearch(state.searchQuery, { targetYear: null });
+      });
+      document.getElementById('dropTypeFilter')?.addEventListener('click', () => {
+        executeSearch(state.searchQuery, { typeFilter: null });
+      });
+      bindCardClicks();
+    }
+
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (!main) return;
+
+      if (state.route === 'detail') {
+        renderDetailPage(main);
+        return;
+      }
+      if (state.route === 'profile') {
+        renderProfilePage(main);
+        return;
+      }
+      if (state.route === 'cloud') {
+        renderCloudPage(main);
+        return;
+      }
+      if (state.route === 'add') {
+        renderAddMoviePage(main);
+        return;
+      }
       if (state.route === 'ratings') {
-        const allRated = getActiveRatingItems();
-        const totalCount = allRated.length;
-        const avg = totalCount ? Math.round(allRated.reduce((s, x) => s + x.data.score, 0) / totalCount) : 0;
-        const fav = totalCount ? [...allRated].sort((a, b) => b.data.score - a.data.score)[0] : null;
-        const orphanCount = allRated.filter((x) => x.isOrphan).length;
+        renderRatingsPage(main);
+        return;
+      }
 
-        let rated = [...allRated];
-        if (state.myFilter !== 'all') {
-          rated = rated.filter((x) => !x.isOrphan && x.item.type === state.myFilter);
-        }
-        rated.sort((a, b) => {
-          if (state.mySort === 'asc') return a.data.score - b.data.score;
-          if (state.mySort === 'recent') return (b.data.updatedAt || 0) - (a.data.updatedAt || 0);
-          if (state.mySort === 'title') return (a.item.title || '').localeCompare(b.item.title || '', 'ru');
-          return b.data.score - a.data.score;
-        });
-
+      // Search mode on catalog/movies/series
+      if (state.searchQuery.trim()) {
         main.innerHTML = `
+          ${renderHero()}
           <div class="section-head">
             <div>
-              <h1 class="section-title">Мои оценки</h1>
-              <p class="section-sub">${state.user ? 'Синхронизируются между ПК и телефоном' : 'Войдите в аккаунт для облачной синхронизации'}</p>
+              <h2 class="section-title">Результаты поиска <span class="badge-count">${state.searchResults.length}</span></h2>
+              <p class="section-sub">${state.isSearching ? 'Ищем в базе IMDb...' : `Запрос: «${esc(state.searchQuery)}»`}</p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button id="exportJsonBtn" class="pill-btn">Экспорт JSON</button>
-              <label class="pill-btn" style="cursor:pointer;">
-                Импорт JSON
-                <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
-              </label>
-            </div>
+            <button id="resetSearchMainBtn" class="pill-btn">Вернуться в каталог</button>
           </div>
-
-          ${orphanCount > 0 ? `
-            <div class="alert-box info" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-              <span>Обнаружено оценок со старыми ID из прошлой версии: <strong>${orphanCount}</strong>. Нажмите <strong>«Найти и привязать»</strong> на карточке, чтобы перенести оценку на фильм из IMDb.</span>
-            </div>
-          ` : ''}
-
-          <div class="stats-grid">
-            <div class="stat-card"><div class="stat-label">Всего оценено</div><div class="stat-val">${totalCount}</div></div>
-            <div class="stat-card"><div class="stat-label">Средний балл</div><div class="stat-val" style="color:var(--accent);">${avg} <span style="font-size:15px;color:var(--text-tertiary);">/ 100</span></div></div>
-            <div class="stat-card"><div class="stat-label">Любимый тайтл</div><div class="stat-val" style="font-size:20px;color:var(--imdb);">${fav ? esc(fav.item.title) : '—'}</div></div>
-          </div>
-
-          <div class="section-head">
-            <div class="chip-row">
-              <button class="pill-btn ${state.myFilter === 'all' ? 'primary' : ''}" data-my-filter="all">Все (${totalCount})</button>
-              <button class="pill-btn ${state.myFilter === 'movie' ? 'primary' : ''}" data-my-filter="movie">Фильмы</button>
-              <button class="pill-btn ${state.myFilter === 'series' ? 'primary' : ''}" data-my-filter="series">Сериалы</button>
-            </div>
-            <div class="chip-row">
-              <button class="pill-btn ${state.mySort === 'desc' ? 'primary' : ''}" data-my-sort="desc">100 → 0</button>
-              <button class="pill-btn ${state.mySort === 'asc' ? 'primary' : ''}" data-my-sort="asc">0 → 100</button>
-              <button class="pill-btn ${state.mySort === 'recent' ? 'primary' : ''}" data-my-sort="recent">По дате</button>
-              <button class="pill-btn ${state.mySort === 'title' ? 'primary' : ''}" data-my-sort="title">А–Я</button>
-            </div>
-          </div>
-
-          ${rated.length
-            ? `<div class="grid">${rated.map((x) => x.isOrphan ? renderOrphanRatingCard(x) : renderMovieCard(x.item)).join('')}</div>`
-            : `<div class="bento-card" style="text-align:center;padding:48px 20px;">
-                 <h3 style="font-size:20px;margin-bottom:8px;">Пока нет оценённых фильмов</h3>
-                 <p style="color:var(--text-secondary);margin-bottom:20px;">Откройте любой фильм и поставьте оценку от 0 до 100 баллов.</p>
-                 <a href="#/" class="pill-btn primary">Открыть каталог</a>
-               </div>`
+          ${state.isSearching
+            ? `<div class="bento-card" style="text-align:center;padding:48px 20px;color:var(--text-secondary);">Загрузка результатов из IMDb...</div>`
+            : state.searchResults.length
+              ? `<div class="grid">${state.searchResults.map(renderMovieCard).join('')}</div>`
+              : `<div class="bento-card" style="text-align:center;padding:48px 20px;">
+                   <h3 style="font-size:19px;margin-bottom:8px;">Ничего не найдено</h3>
+                   <p style="color:var(--text-secondary);margin-bottom:18px;">Попробуйте уточнить название или добавьте фильм вручную.</p>
+                   <a href="#/add" class="pill-btn primary">+ Добавить фильм</a>
+                 </div>`
           }
         `;
-
-        document.querySelectorAll('[data-my-filter]').forEach((b) => { b.onclick = () => { state.myFilter = b.dataset.myFilter; renderMain(); }; });
-        document.querySelectorAll('[data-my-sort]').forEach((b) => { b.onclick = () => { state.mySort = b.dataset.mySort; renderMain(); }; });
-        document.getElementById('exportJsonBtn')?.addEventListener('click', exportBackup);
-        document.getElementById('importJsonInput')?.addEventListener('change', importBackup);
-
-        document.querySelectorAll('[data-rebind-id]').forEach((btn) => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            openRebindModal(btn.dataset.rebindId);
-          };
-        });
-
-        document.querySelectorAll('[data-delete-orphan-id]').forEach((btn) => {
-          btn.onclick = async (e) => {
-            e.stopPropagation();
-            const oldId = btn.dataset.deleteOrphanId;
-            state.ratings[oldId] = { deleted: true, updatedAt: Date.now() };
-            await persistState();
-            renderMain();
-            showToast('Старая оценка удалена', 'var(--warning)');
-          };
-        });
-
-        bindCardClicks();
-        hydrateImdbPosters(rated.filter((x) => !x.isOrphan).map((x) => x.item));
-        recoverLegacyImdbRatings();
+        document.getElementById('resetSearchMainBtn')?.addEventListener('click', () => executeSearch(''));
+        bindSearchEvents();
+        hydrateImdbPosters(state.searchResults);
         return;
       }
 
       let list = [...Object.values(state.customFilms), ...BUILTIN_CATALOG];
       let title = 'Культовые фильмы и сериалы';
-      if (state.route === 'movies') { list = list.filter((m) => m.type === 'movie'); title = 'Фильмы'; }
-      if (state.route === 'series') { list = list.filter((m) => m.type === 'series'); title = 'Сериалы'; }
+      if (state.route === 'movies') {
+        list = list.filter((m) => m.type === 'movie');
+        title = 'Фильмы';
+      } else if (state.route === 'series') {
+        list = list.filter((m) => m.type === 'series');
+        title = 'Сериалы';
+      }
 
       main.innerHTML = `
         ${renderHero()}
@@ -612,21 +2664,290 @@
         </div>
         <div class="grid">${list.map(renderMovieCard).join('')}</div>
       `;
-      bindListEvents();
+      bindSearchEvents();
       hydrateImdbPosters(list);
     }
 
     // -------------------------------------------------------------------------
-    // PAGE: MOVIE / SERIES DETAIL (#/movie/<id>)
+    // PAGE: MY RATINGS (#/ratings)
+    // -------------------------------------------------------------------------
+    function renderRatingsPage(main) {
+      const allRated = getActiveRatingItems();
+      const totalCount = allRated.length;
+      const avg = totalCount ? Math.round(allRated.reduce((s, x) => s + x.data.score, 0) / totalCount) : 0;
+      const fav = totalCount ? [...allRated].sort((a, b) => b.data.score - a.data.score)[0] : null;
+      const orphanCount = allRated.filter((x) => x.isOrphan).length;
+
+      let rated = [...allRated];
+      if (state.myFilter !== 'all') {
+        rated = rated.filter((x) => !x.isOrphan && x.item.type === state.myFilter);
+      }
+      rated.sort((a, b) => {
+        if (state.mySort === 'asc') return a.data.score - b.data.score;
+        if (state.mySort === 'recent') return (b.data.updatedAt || 0) - (a.data.updatedAt || 0);
+        if (state.mySort === 'title') return (a.item.title || '').localeCompare(b.item.title || '', 'ru');
+        return b.data.score - a.data.score;
+      });
+
+      main.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Мои оценки</h1>
+            <p class="section-sub">${state.user ? 'Синхронизируются между ПК и телефоном' : 'Войдите в аккаунт для облачной синхронизации'}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="exportJsonBtn" class="pill-btn" type="button">Экспорт JSON</button>
+            <label class="pill-btn" style="cursor:pointer;">
+              Импорт JSON
+              <input id="importJsonInput" type="file" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        ${orphanCount > 0 ? `
+          <div class="alert-box warn">
+            Обнаружено оценок со старыми ID из прошлой версии: <strong>${orphanCount}</strong>. Нажмите <strong>«Найти и привязать»</strong> на карточке, чтобы перенести оценку на фильм из IMDb.
+          </div>
+        ` : ''}
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Всего оценено</div><div class="stat-val">${totalCount}</div></div>
+          <div class="stat-card"><div class="stat-label">Средний балл</div><div class="stat-val" style="color:var(--accent);">${avg} <span style="font-size:15px;color:var(--text-tertiary);">/ 100</span></div></div>
+          <div class="stat-card"><div class="stat-label">Любимый тайтл</div><div class="stat-val" style="font-size:20px;color:var(--imdb);">${fav ? esc(fav.item.title) : '—'}</div></div>
+        </div>
+
+        <div class="section-head">
+          <div class="chip-row" style="margin-top:0;">
+            <button class="pill-btn ${state.myFilter === 'all' ? 'primary' : ''}" data-my-filter="all">Все (${totalCount})</button>
+            <button class="pill-btn ${state.myFilter === 'movie' ? 'primary' : ''}" data-my-filter="movie">Фильмы</button>
+            <button class="pill-btn ${state.myFilter === 'series' ? 'primary' : ''}" data-my-filter="series">Сериалы</button>
+          </div>
+          <div class="chip-row" style="margin-top:0;">
+            <button class="pill-btn ${state.mySort === 'desc' ? 'primary' : ''}" data-my-sort="desc">100 → 0</button>
+            <button class="pill-btn ${state.mySort === 'asc' ? 'primary' : ''}" data-my-sort="asc">0 → 100</button>
+            <button class="pill-btn ${state.mySort === 'recent' ? 'primary' : ''}" data-my-sort="recent">По дате</button>
+            <button class="pill-btn ${state.mySort === 'title' ? 'primary' : ''}" data-my-sort="title">А–Я</button>
+          </div>
+        </div>
+
+        ${rated.length
+          ? `<div class="grid">${rated.map((x) => x.isOrphan ? renderOrphanRatingCard(x) : renderMovieCard(x.item)).join('')}</div>`
+          : `<div class="bento-card" style="text-align:center;padding:48px 20px;">
+               <h3 style="font-size:20px;margin-bottom:8px;">Пока нет оценённых фильмов</h3>
+               <p style="color:var(--text-secondary);margin-bottom:20px;">Откройте любой фильм и поставьте оценку от 0 до 100 баллов.</p>
+               <a href="#/catalog" class="pill-btn primary">Открыть каталог</a>
+             </div>`
+        }
+      `;
+
+      document.querySelectorAll('[data-my-filter]').forEach((b) => { b.onclick = () => { state.myFilter = b.dataset.myFilter; renderMain(); }; });
+      document.querySelectorAll('[data-my-sort]').forEach((b) => { b.onclick = () => { state.mySort = b.dataset.mySort; renderMain(); }; });
+      document.getElementById('exportJsonBtn')?.addEventListener('click', exportBackup);
+      document.getElementById('importJsonInput')?.addEventListener('change', importBackup);
+
+      document.querySelectorAll('[data-rebind-id]').forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openRebindModal(btn.dataset.rebindId);
+        };
+      });
+
+      document.querySelectorAll('[data-delete-orphan-id]').forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const oldId = btn.dataset.deleteOrphanId;
+          state.ratings[oldId] = { deleted: true, updatedAt: Date.now() };
+          await persistState();
+          renderMain();
+          showToast('Старая оценка удалена');
+        };
+      });
+
+      bindCardClicks();
+      hydrateImdbPosters(rated.filter((x) => !x.isOrphan).map((x) => x.item));
+      recoverLegacyImdbRatings();
+    }
+
+    // -------------------------------------------------------------------------
+    // PAGE: MOVIE / SERIES DETAIL (#/title/<id>)
     // -------------------------------------------------------------------------
     function renderDetailPage(main) {
       const fromRatings = getActiveRatingItems().find((x) => x.id === state.selectedId && !x.isOrphan)?.item;
       const item = getAllMovies().find((m) => m.id === state.selectedId) || fromRatings;
-      if (!item) { navigate('#/'); return; }
+      if (!item) {
+        navigate('#/catalog');
+        return;
+      }
 
       hydrateImdbPosters([item]);
-// ... existing code ...
-      document.getElementById('saveScoreBtn').onclick = () => {
+
+      const existing = state.ratings[item.id];
+      const hasScore = existing && !existing.deleted && typeof existing.score === 'number';
+      const currentScore = hasScore ? existing.score : 85;
+      const currentNote = hasScore ? (existing.note || '') : '';
+      const scoreMeta = getScoreMeta(currentScore);
+      const imdbUrl = item.imdbId
+        ? `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`
+        : `https://www.imdb.com/find/?q=${encodeURIComponent(item.originalTitle || item.title)}`;
+
+      const castList = Array.isArray(item.cast) ? item.cast : [];
+      const crewList = Array.isArray(item.crew) ? item.crew : [];
+
+      const renderPersonTile = (person, idx, groupPrefix) => {
+        const displayName = person.name || person.enName || 'Участник';
+        const lookupName = person.enName || person.name || '';
+        const initials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+        const personSearchUrl = `https://www.imdb.com/find/?q=${encodeURIComponent(lookupName)}`;
+        return `
+          <a href="${esc(personSearchUrl)}" target="_blank" rel="noopener noreferrer" class="crew-tile"
+             data-person-lookup="${esc(lookupName)}" id="person-${groupPrefix}-${idx}">
+            <div class="person-avatar">
+              <span>${esc(initials)}</span>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div class="person-name">${esc(displayName)}</div>
+              <div class="person-role">${esc(person.role || '')}</div>
+            </div>
+          </a>
+        `;
+      };
+
+      main.innerHTML = `
+        <div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <button id="backBtn" class="pill-btn" type="button">← Назад</button>
+          <a href="${esc(imdbUrl)}" target="_blank" rel="noopener noreferrer" class="pill-btn" style="background:var(--imdb);color:var(--imdb-fg);border:none;">
+            Открыть на IMDb ↗
+          </a>
+        </div>
+
+        <div class="detail-layout">
+          <div class="detail-poster-card">
+            <div class="poster-wrap" data-poster-item-id="${esc(item.id)}" style="margin-bottom:0;">
+              ${renderPosterHtml(item)}
+              <span class="card-badge-type">${item.type === 'series' ? 'Сериал' : 'Фильм'}</span>
+              <div class="card-ratings-row">
+                ${item.imdbRating ? `<span class="mini-rating imdb">IMDb ${Number(item.imdbRating).toFixed(1)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-stack">
+            <div class="bento-card">
+              <h1 style="font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-0.03em;line-height:1.12;margin-bottom:6px;">
+                ${esc(item.title)}
+              </h1>
+              ${item.originalTitle && item.originalTitle !== item.title ? `
+                <div style="font-size:15px;color:var(--text-secondary);margin-bottom:12px;">${esc(item.originalTitle)}</div>
+              ` : ''}
+              <div class="tag-list">
+                <span class="tag-pill">${esc(item.year)}</span>
+                ${item.country ? `<span class="tag-pill">${esc(item.country)}</span>` : ''}
+                ${item.duration ? `<span class="tag-pill">${esc(item.duration)}</span>` : ''}
+                ${(item.genres || []).map((g) => `<span class="tag-pill">${esc(g)}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- 0-100 RATING CARD -->
+            <div class="bento-card">
+              <div class="bento-title">
+                <span>Ваша оценка (0–100 баллов)</span>
+                ${hasScore ? `<span style="font-size:12px;color:var(--success);">✓ Оценено</span>` : ''}
+              </div>
+              <div class="rating-box">
+                <div class="rating-header">
+                  <div>
+                    <div id="scoreLabelText" style="font-size:15px;font-weight:700;">${scoreMeta.label}</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">Передвиньте ползунок или введите точный балл</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <input id="scoreNumeric" type="number" min="0" max="100" value="${currentScore}" class="text-input"
+                           style="width:76px;text-align:center;font-weight:800;font-size:16px;" />
+                    <div id="scoreBadgeLarge" class="score-pill-large" style="background:${scoreMeta.bg};color:${scoreMeta.fg};">
+                      ${currentScore}
+                    </div>
+                  </div>
+                </div>
+
+                <input id="scoreSlider" class="score-slider" type="range" min="0" max="100" value="${currentScore}" />
+
+                <div class="preset-row">
+                  ${[100, 95, 90, 85, 80, 70, 60, 50, 30, 0].map((v) => `
+                    <button type="button" class="preset-btn" data-preset="${v}">${v}</button>
+                  `).join('')}
+                </div>
+
+                <div class="field-group" style="margin-bottom:14px;">
+                  <label class="field-label" for="scoreNote">Личная заметка или отзыв (необязательно)</label>
+                  <textarea id="scoreNote" class="text-area" placeholder="Впечатления о фильме, любимые сцены...">${esc(currentNote)}</textarea>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button id="saveScoreBtn" type="button" class="pill-btn primary">Сохранить оценку</button>
+                  ${hasScore ? `<button id="deleteScoreBtn" type="button" class="pill-btn danger">Удалить оценку</button>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- DESCRIPTION CARD -->
+            <div class="bento-card">
+              <div class="bento-title">Описание</div>
+              <p style="font-size:15px;line-height:1.65;color:var(--text-secondary);">
+                ${esc(item.plot || 'Описание отсутствует.')}
+              </p>
+            </div>
+
+            <!-- CAST CARD -->
+            <div class="bento-card">
+              <div class="bento-title">
+                <span>Актёрский состав</span>
+                <span style="font-size:12px;color:var(--text-tertiary);">Фото с IMDb</span>
+              </div>
+              ${castList.length
+                ? `<div class="people-grid">${castList.map((p, i) => renderPersonTile(p, i, 'cast')).join('')}</div>`
+                : `<p style="font-size:14px;color:var(--text-secondary);">Список актёров не указан.</p>`
+              }
+            </div>
+
+            <!-- CREW CARD -->
+            <div class="bento-card">
+              <div class="bento-title">Создатели</div>
+              ${crewList.length
+                ? `<div class="people-grid">${crewList.map((p, i) => renderPersonTile(p, i, 'crew')).join('')}</div>`
+                : `<p style="font-size:14px;color:var(--text-secondary);">Информация о создателях не указана.</p>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('backBtn').onclick = () => {
+        if (window.history.length > 1) window.history.back();
+        else navigate('#/catalog');
+      };
+
+      const slider = document.getElementById('scoreSlider');
+      const numInput = document.getElementById('scoreNumeric');
+      const badgeLarge = document.getElementById('scoreBadgeLarge');
+      const labelText = document.getElementById('scoreLabelText');
+
+      const syncScoreUI = (val) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        slider.value = clamped;
+        numInput.value = clamped;
+        const m = getScoreMeta(clamped);
+        badgeLarge.textContent = clamped;
+        badgeLarge.style.background = m.bg;
+        badgeLarge.style.color = m.fg;
+        labelText.textContent = m.label;
+      };
+
+      slider.oninput = () => syncScoreUI(slider.value);
+      numInput.oninput = () => syncScoreUI(numInput.value);
+      document.querySelectorAll('[data-preset]').forEach((b) => {
+        b.onclick = () => syncScoreUI(b.dataset.preset);
+      });
+
+      document.getElementById('saveScoreBtn').onclick = async () => {
         const finalScore = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
         const noteVal = document.getElementById('scoreNote').value.trim();
         const now = Date.now();
@@ -644,11 +2965,536 @@
           state.customFilms[item.id] = { ...item, updatedAt: now };
         }
 
-        persistState();
+        await persistState();
         showToast(`Оценка ${finalScore}/100 сохранена`);
         renderMain();
       };
-// ... existing code ...
+
+      document.getElementById('deleteScoreBtn')?.addEventListener('click', async () => {
+        state.ratings[item.id] = { deleted: true, updatedAt: Date.now() };
+        await persistState();
+        showToast('Оценка удалена');
+        renderMain();
+      });
+
+      // Hydrate IMDb portrait photos for Cast & Crew
+      document.querySelectorAll('[data-person-lookup]').forEach(async (tile) => {
+        const lookup = tile.dataset.personLookup;
+        if (!lookup) return;
+        const info = await fetchPersonPortrait(lookup);
+        if (!info) return;
+        if (info.nmId) {
+          tile.href = `https://www.imdb.com/name/${encodeURIComponent(info.nmId)}/`;
+        }
+        if (info.photo) {
+          const av = tile.querySelector('.person-avatar');
+          if (av) {
+            av.innerHTML = `<img src="${esc(info.photo)}" data-role="portrait" alt="${esc(lookup)}" referrerpolicy="no-referrer" loading="lazy" />`;
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // PAGE: PROFILE SETTINGS (#/profile)
+    // -------------------------------------------------------------------------
+    function renderProfilePage(main) {
+      const currentAv = state.profile.avatar || '';
+      const urlValue = currentAv.startsWith('http') ? currentAv : '';
+
+      main.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Настройки профиля</h1>
+            <p class="section-sub">Персонализация аккаунта Kinoshki (синхронизируется между устройствами)</p>
+          </div>
+          <a href="#/catalog" class="pill-btn">← В каталог</a>
+        </div>
+
+        <div class="detail-layout">
+          <div class="bento-card" style="text-align:center;">
+            <div id="profilePreviewAvatar" class="avatar-circle" style="width:96px;height:96px;font-size:38px;margin:0 auto 14px;box-shadow:var(--shadow-sm);">
+              ${renderAvatarInner(96)}
+            </div>
+            <div id="profilePreviewName" style="font-size:20px;font-weight:800;margin-bottom:4px;">${esc(getDisplayName())}</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;">
+              ${state.user ? esc(state.user.email || 'Google аккаунт') : 'Локальный режим (без входа)'}
+            </div>
+            ${state.user ? `
+              <button id="profileSignOutBtn" type="button" class="pill-btn danger" style="width:100%;">Выйти из аккаунта</button>
+            ` : `
+              <button id="profileOpenAuthBtn" type="button" class="pill-btn primary" style="width:100%;">Войти в аккаунт</button>
+            `}
+          </div>
+
+          <div class="detail-stack">
+            <div class="bento-card">
+              <div class="bento-title">Никнейм и аватар</div>
+
+              <div class="field-group" style="margin-bottom:18px;">
+                <label class="field-label" for="profileNickInput">Отображаемый никнейм</label>
+                <input id="profileNickInput" class="text-input" type="text" maxlength="32"
+                       value="${esc(state.profile.nickname || getDisplayName())}" placeholder="Введите ваш никнейм..." />
+              </div>
+
+              <div class="field-group" style="margin-bottom:18px;">
+                <label class="field-label">Выберите готовый Apple-аватар</label>
+                <div class="avatar-presets">
+                  ${AVATAR_PRESETS.map((p) => `
+                    <button type="button" class="avatar-preset-btn ${currentAv === p.id ? 'selected' : ''}"
+                            data-preset-av="${p.id}" style="background:${p.bg};">${p.emoji}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:18px;">
+                <div class="field-group">
+                  <label class="field-label">Загрузить фото с устройства</label>
+                  <label class="pill-btn" style="cursor:pointer;justify-content:center;">
+                    Выбрать файл (160×160 JPEG)
+                    <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
+                  </label>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="avatarUrlInput">Или прямая ссылка на изображение</label>
+                  <input id="avatarUrlInput" class="text-input" type="url" value="${esc(urlValue)}" placeholder="https://..." />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button id="saveProfileBtn" type="button" class="pill-btn primary">Сохранить профиль</button>
+                <button id="resetAvatarBtn" type="button" class="pill-btn">Сбросить аватар</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let draftAvatar = currentAv;
+
+      const updatePreview = () => {
+        const nick = document.getElementById('profileNickInput').value.trim() || 'Kinoshki';
+        document.getElementById('profilePreviewName').textContent = nick;
+        const box = document.getElementById('profilePreviewAvatar');
+        const preset = AVATAR_PRESETS.find((p) => p.id === draftAvatar);
+        if (preset) {
+          box.innerHTML = `<span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${preset.bg};font-size:48px;">${preset.emoji}</span>`;
+        } else if (draftAvatar && (draftAvatar.startsWith('http') || draftAvatar.startsWith('data:image/'))) {
+          box.innerHTML = `<img src="${esc(draftAvatar)}" alt="Avatar" />`;
+        } else {
+          box.innerHTML = `<span>${esc(nick.charAt(0).toUpperCase())}</span>`;
+        }
+        document.querySelectorAll('[data-preset-av]').forEach((b) => {
+          b.classList.toggle('selected', b.dataset.presetAv === draftAvatar);
+        });
+      };
+
+      document.getElementById('profileNickInput').oninput = updatePreview;
+
+      document.querySelectorAll('[data-preset-av]').forEach((btn) => {
+        btn.onclick = () => {
+          draftAvatar = btn.dataset.presetAv;
+          document.getElementById('avatarUrlInput').value = '';
+          updatePreview();
+        };
+      });
+
+      document.getElementById('avatarUrlInput').oninput = (e) => {
+        const val = e.target.value.trim();
+        if (val) {
+          draftAvatar = val;
+          updatePreview();
+        }
+      };
+
+      document.getElementById('avatarFileInput').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 160, 160);
+            draftAvatar = canvas.toDataURL('image/jpeg', 0.84);
+            document.getElementById('avatarUrlInput').value = '';
+            updatePreview();
+            showToast('Фото подготовлено! Нажмите «Сохранить профиль»');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById('resetAvatarBtn').onclick = () => {
+        draftAvatar = '';
+        document.getElementById('avatarUrlInput').value = '';
+        updatePreview();
+      };
+
+      document.getElementById('saveProfileBtn').onclick = async () => {
+        const nick = document.getElementById('profileNickInput').value.trim();
+        state.profile = {
+          nickname: nick,
+          avatar: draftAvatar,
+          updatedAt: Date.now()
+        };
+        await persistState();
+        showToast('Профиль сохранён');
+        renderMain();
+      };
+
+      document.getElementById('profileSignOutBtn')?.addEventListener('click', async () => {
+        if (state.fbReady && state.fbAuth) {
+          await state.fbModules.authMod.signOut(state.fbAuth);
+          showToast('Вы вышли из аккаунта');
+        }
+      });
+
+      document.getElementById('profileOpenAuthBtn')?.addEventListener('click', openAuthModal);
+    }
+
+    // -------------------------------------------------------------------------
+    // PAGE: CLOUD SETTINGS (#/cloud)
+    // -------------------------------------------------------------------------
+    function renderCloudPage(main) {
+      const localCount = getActiveRatingItems().length;
+      const rulesSnippet = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /kinobaza_users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}`;
+
+      main.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Настройка облака</h1>
+            <p class="section-sub">Синхронизация оценок, фильмов и профиля между компьютером и телефоном через Firebase</p>
+          </div>
+          <a href="#/catalog" class="pill-btn">← В каталог</a>
+        </div>
+
+        ${state.syncError ? `
+          <div class="alert-box err">
+            <strong>Ошибка Firestore:</strong> ${esc(state.syncError)}. Проверьте, что правила доступа опубликованы в разделе Firestore → Rules.
+          </div>
+        ` : ''}
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Статус подключения</div>
+            <div class="stat-val" style="font-size:20px;color:${state.syncStatus === 'synced' ? 'var(--success)' : state.syncStatus === 'error' ? 'var(--danger)' : 'var(--text)'};">
+              ${state.syncStatus === 'synced' ? '● Синхронизировано' : state.syncStatus === 'syncing' ? '● Синхронизация...' : state.syncStatus === 'error' ? '● Ошибка доступа' : '○ Локальный режим'}
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">
+              ${state.user ? `Аккаунт: ${esc(state.user.email || state.user.uid)}` : 'Вы не вошли в аккаунт'}
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Оценок (Локально / В облаке)</div>
+            <div class="stat-val">${localCount} <span style="font-size:18px;color:var(--text-tertiary);">/ ${state.user ? state.cloudRatingsCount : '—'}</span></div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">
+              ${state.lastSyncAt ? `Обновлено в ${state.lastSyncAt.toLocaleTimeString('ru-RU')}` : 'Ожидание синхронизации'}
+            </div>
+          </div>
+
+          <div class="stat-card" style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+            ${state.user ? `
+              <button id="syncNowBtn" type="button" class="pill-btn primary">Синхронизировать сейчас</button>
+            ` : `
+              <button id="cloudSignInBtn" type="button" class="pill-btn primary">Войти в аккаунт</button>
+            `}
+            ${state.fbConfig ? `
+              <button id="copyPhoneLinkBtn" type="button" class="pill-btn">Скопировать ссылку для телефона</button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="bento-card">
+            <div class="bento-title">1. Конфигурация Firebase (firebaseConfig)</div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">
+              Вставьте объект <code>firebaseConfig</code> из настроек вашего бесплатного проекта Firebase (Project Settings → Web App).
+            </p>
+            <textarea id="fbConfigTextarea" class="text-area" style="font-family:monospace;font-size:12px;min-height:150px;"
+                      placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}'>${state.fbConfig ? esc(JSON.stringify(state.fbConfig, null, 2)) : ''}</textarea>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button id="saveFbConfigBtn" type="button" class="pill-btn primary">Сохранить конфигурацию</button>
+              ${state.fbConfig ? `<button id="clearFbConfigBtn" type="button" class="pill-btn danger">Отключить облако</button>` : ''}
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-title">
+              <span>2. Правила Firestore Rules</span>
+              <button id="copyRulesBtn" type="button" class="pill-btn" style="padding:5px 10px;font-size:12px;">Скопировать правила</button>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5;">
+              Вставьте эти правила в <strong>Firebase Console → Firestore Database → Rules</strong> и нажмите <strong>Publish</strong>:
+            </p>
+            <pre class="code-block">${esc(rulesSnippet)}</pre>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('syncNowBtn')?.addEventListener('click', () => pushStateToCloud(false));
+      document.getElementById('cloudSignInBtn')?.addEventListener('click', openAuthModal);
+
+      document.getElementById('copyRulesBtn')?.addEventListener('click', () => {
+        copyTextSafe(rulesSnippet);
+        showToast('Правила Firestore скопированы');
+      });
+
+      document.getElementById('copyPhoneLinkBtn')?.addEventListener('click', () => {
+        if (!state.fbConfig) return;
+        const json = JSON.stringify(state.fbConfig);
+        const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const baseUrl = window.location.href.split('#')[0];
+        copyTextSafe(`${baseUrl}#fb=${b64}`);
+        showToast('Ссылка для телефона скопирована!');
+      });
+
+      document.getElementById('saveFbConfigBtn').onclick = () => {
+        const raw = document.getElementById('fbConfigTextarea').value.trim();
+        try {
+          const parsed = parseLooseJsonConfig(raw);
+          if (!parsed || !parsed.apiKey || !parsed.projectId) {
+            throw new Error('Не найдены поля apiKey и projectId');
+          }
+          state.fbConfig = parsed;
+          writeLS(KEYS.FB_CONFIG, parsed);
+          showToast('Конфигурация сохранена! Перезапуск...');
+          setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+          showToast('Ошибка JSON: ' + err.message, 'var(--danger)');
+        }
+      };
+
+      document.getElementById('clearFbConfigBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(KEYS.FB_CONFIG);
+        state.fbConfig = null;
+        showToast('Конфигурация удалена');
+        setTimeout(() => window.location.reload(), 500);
+      });
+    }
+
+    function parseLooseJsonConfig(raw) {
+      let cleaned = raw.replace(/^[^{]*\{/, '{').replace(/\}[^}]*$/, '}');
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const fixed = cleaned
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        return JSON.parse(fixed);
+      }
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    // -------------------------------------------------------------------------
+    // PAGE: ADD CUSTOM MOVIE / SERIES (#/add)
+    // -------------------------------------------------------------------------
+    function renderAddMoviePage(main) {
+      const d = state.addDraft;
+
+      const buildPreviewMovie = () => ({
+        id: 'preview-draft',
+        imdbId: d.imdbId.trim(),
+        title: d.title.trim() || 'Название фильма',
+        originalTitle: d.originalTitle.trim(),
+        type: d.type,
+        year: Number(d.year) || 2025,
+        genres: d.genres.split(',').map((s) => s.trim()).filter(Boolean),
+        posterUrl: d.posterUrl.trim(),
+        imdbRating: 0,
+        colors: ['#1e1b4b', '#0a84ff', '#30d158']
+      });
+
+      main.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">Добавить фильм или сериал</h1>
+            <p class="section-sub">Создайте собственную карточку в каталоге и при желании сразу оцените её</p>
+          </div>
+          <a href="#/catalog" class="pill-btn">← В каталог</a>
+        </div>
+
+        <div class="detail-layout">
+          <div style="position:sticky;top:84px;">
+            <div class="field-label" style="margin-bottom:8px;">Предпросмотр карточки</div>
+            <div id="addPreviewWrap">${renderMovieCard(buildPreviewMovie())}</div>
+          </div>
+
+          <form id="addMovieForm" class="bento-card">
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="addTitle">Название на русском *</label>
+                <input id="addTitle" class="text-input" type="text" required value="${esc(d.title)}" placeholder="Например: Довод" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addOrigTitle">Оригинальное название</label>
+                <input id="addOrigTitle" class="text-input" type="text" value="${esc(d.originalTitle)}" placeholder="Tenet" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addType">Тип</label>
+                <select id="addType" class="select-input">
+                  <option value="movie" ${d.type === 'movie' ? 'selected' : ''}>Фильм</option>
+                  <option value="series" ${d.type === 'series' ? 'selected' : ''}>Сериал</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addYear">Год выхода</label>
+                <input id="addYear" class="text-input" type="number" min="1900" max="2035" value="${esc(d.year)}" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addCountry">Страна</label>
+                <input id="addCountry" class="text-input" type="text" value="${esc(d.country)}" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addDuration">Длительность / Сезоны</label>
+                <input id="addDuration" class="text-input" type="text" value="${esc(d.duration)}" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addGenres">Жанры (через запятую)</label>
+                <input id="addGenres" class="text-input" type="text" value="${esc(d.genres)}" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addImdbId">ID на IMDb (необязательно)</label>
+                <input id="addImdbId" class="text-input" type="text" value="${esc(d.imdbId)}" placeholder="tt6723592" />
+              </div>
+
+              <div class="field-group full">
+                <label class="field-label" for="addPosterUrl">Ссылка на обложку (URL)</label>
+                <input id="addPosterUrl" class="text-input" type="url" value="${esc(d.posterUrl)}" placeholder="https://..." />
+              </div>
+
+              <div class="field-group full">
+                <label class="field-label" for="addPlot">Описание сюжета</label>
+                <textarea id="addPlot" class="text-area" placeholder="Краткое описание фильма или сериала...">${esc(d.plot)}</textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addCast">Актёры (через запятую)</label>
+                <input id="addCast" class="text-input" type="text" value="${esc(d.cast)}" placeholder="Джон Дэвид Вашингтон, Роберт Паттинсон" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="addCrew">Создатели / Режиссёр (через запятую)</label>
+                <input id="addCrew" class="text-input" type="text" value="${esc(d.crew)}" placeholder="Кристофер Нолан" />
+              </div>
+
+              <div class="field-group full">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:700;">
+                  <input id="addUseRating" type="checkbox" ${d.useInitialRating ? 'checked' : ''} />
+                  Сразу поставить оценку (0–100)
+                </label>
+                <div id="addRatingRow" style="display:${d.useInitialRating ? 'flex' : 'none'};align-items:center;gap:12px;margin-top:8px;">
+                  <input id="addScoreSlider" class="score-slider" style="margin:0;flex:1;" type="range" min="0" max="100" value="${d.initialScore}" />
+                  <span id="addScoreVal" class="badge-count" style="font-size:14px;padding:4px 12px;">${d.initialScore}</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;display:flex;gap:10px;">
+              <button type="submit" class="pill-btn primary">Создать карточку</button>
+              <a href="#/catalog" class="pill-btn">Отмена</a>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const syncPreview = () => {
+        d.title = document.getElementById('addTitle').value;
+        d.originalTitle = document.getElementById('addOrigTitle').value;
+        d.type = document.getElementById('addType').value;
+        d.year = document.getElementById('addYear').value;
+        d.country = document.getElementById('addCountry').value;
+        d.duration = document.getElementById('addDuration').value;
+        d.genres = document.getElementById('addGenres').value;
+        d.imdbId = document.getElementById('addImdbId').value;
+        d.posterUrl = document.getElementById('addPosterUrl').value;
+        d.plot = document.getElementById('addPlot').value;
+        d.cast = document.getElementById('addCast').value;
+        d.crew = document.getElementById('addCrew').value;
+        document.getElementById('addPreviewWrap').innerHTML = renderMovieCard(buildPreviewMovie());
+      };
+
+      ['addTitle', 'addOrigTitle', 'addType', 'addYear', 'addGenres', 'addPosterUrl', 'addImdbId'].forEach((id) => {
+        document.getElementById(id).oninput = syncPreview;
+      });
+
+      const useChk = document.getElementById('addUseRating');
+      const rRow = document.getElementById('addRatingRow');
+      const rSlider = document.getElementById('addScoreSlider');
+      const rVal = document.getElementById('addScoreVal');
+
+      useChk.onchange = () => {
+        d.useInitialRating = useChk.checked;
+        rRow.style.display = useChk.checked ? 'flex' : 'none';
+      };
+      rSlider.oninput = () => {
+        d.initialScore = Number(rSlider.value);
+        rVal.textContent = d.initialScore;
+      };
+
+      document.getElementById('addMovieForm').onsubmit = async (e) => {
+        e.preventDefault();
+        syncPreview();
+        if (!d.title.trim()) return;
+
+        const now = Date.now();
+        const cleanImdb = d.imdbId.trim().match(/tt\d+/)?.[0] || '';
+        const movieId = cleanImdb ? `imdb-${cleanImdb}` : `custom-${now}`;
+
+        const movie = {
+          id: movieId,
+          imdbId: cleanImdb,
+          title: d.title.trim(),
+          originalTitle: d.originalTitle.trim(),
+          type: d.type,
+          year: Number(d.year) || 2025,
+          country: d.country.trim() || 'IMDb',
+          duration: d.duration.trim() || '—',
+          genres: d.genres.split(',').map((s) => s.trim()).filter(Boolean),
+          posterUrl: d.posterUrl.trim(),
+          imdbPoster: d.posterUrl.trim(),
+          imdbRating: 0,
+          plot: d.plot.trim() || 'Пользовательская карточка.',
+          cast: d.cast.split(',').map((s) => s.trim()).filter(Boolean).map((n) => ({ name: n, enName: n, role: 'В ролях' })),
+          crew: d.crew.split(',').map((s) => s.trim()).filter(Boolean).map((n) => ({ name: n, enName: n, role: 'Создатель' })),
+          colors: ['#1e1b4b', '#0a84ff', '#30d158'],
+          updatedAt: now
+        };
+
         state.customFilms[movieId] = movie;
         if (d.useInitialRating) {
           state.ratings[movieId] = {
@@ -660,14 +3506,33 @@
           };
         }
 
-        // Reset draft
-// ... existing code ...
+        state.addDraft = {
+          title: '', originalTitle: '', type: 'movie', year: 2025,
+          country: 'США', duration: '120 мин', genres: 'Драма, Фантастика',
+          posterUrl: '', imdbId: '', plot: '', cast: '', crew: '',
+          useInitialRating: false, initialScore: 80
+        };
+
+        await persistState();
+        showToast(`«${movie.title}» добавлен!`);
+        navigate(`#/title/${encodeURIComponent(movieId)}`);
+      };
+    }
+
+    // =========================================================================
+    // 10. MODALS: AUTH (GOOGLE & EMAIL/PASSWORD) + LEGACY RATING REBIND
+    // =========================================================================
+    function openAuthModal() {
+      state.rebindState = null;
+      renderAuthModalBody();
+      document.getElementById('authModal').classList.add('open');
+    }
+
     function closeAuthModal() {
-      document.getElementById('authModal')?.classList.remove('open');
+      document.getElementById('authModal').classList.remove('open');
       state.rebindState = null;
     }
 
-    // Quick IMDb Rebind Modal for Legacy / Orphan Ratings
     function openRebindModal(oldId) {
       const rec = state.ratings[oldId];
       if (!rec || rec.deleted) return;
@@ -681,16 +3546,15 @@
         searching: false
       };
       renderRebindModalBody();
-      document.getElementById('authModal')?.classList.add('open');
+      document.getElementById('authModal').classList.add('open');
     }
 
     function renderRebindModalBody() {
       const rb = state.rebindState;
       if (!rb) return;
-      const modalTitleEl = document.querySelector('#authModal .modal-title');
-      if (modalTitleEl) modalTitleEl.textContent = 'Привязать оценку к IMDb';
-
+      document.querySelector('#authModal .modal-title').textContent = 'Привязать оценку к IMDb';
       const body = document.getElementById('authModalBody');
+
       body.innerHTML = `
         <div class="alert-box info">
           Перенос оценки <strong>${rb.score} / 100</strong>${rb.note ? ` («${esc(rb.note)}»)` : ''} со старого ID <code>${esc(rb.oldId)}</code>.
@@ -699,7 +3563,7 @@
           <input id="rebindQueryInput" type="text" class="text-input" value="${esc(rb.query)}" placeholder="Введите название фильма или сериала..." autocomplete="off" />
           <button type="submit" class="pill-btn primary">Найти</button>
         </form>
-        <div id="rebindResultsList" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
           ${rb.searching
             ? `<div style="text-align:center;padding:24px;color:var(--text-secondary);">Поиск в базе IMDb...</div>`
             : rb.results.length
@@ -715,7 +3579,7 @@
                     <span class="pill-btn primary" style="padding:5px 10px;font-size:12px;">Выбрать</span>
                   </button>
                 `).join('')
-              : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">Ничего не найдено. Попробуйте другое название.</div>`
+              : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">Ничего не найдено.</div>`
           }
         </div>
       `;
@@ -738,7 +3602,7 @@
         const parsed = parseSearchQuery(q);
         const isRu = hasCyrillic(parsed.cleanQuery);
         const enQ = isRu ? await translateText(parsed.cleanQuery, 'ru', 'en') : parsed.cleanQuery;
-        const local = [...Object.values(state.customFilms), ...BUILTIN_CATALOG].filter((m) =>
+        const local = getAllMovies().filter((m) =>
           (m.title || '').toLowerCase().includes(parsed.cleanQuery.toLowerCase()) ||
           (m.originalTitle || '').toLowerCase().includes(enQ.toLowerCase())
         );
@@ -763,7 +3627,6 @@
           if (!targetMovie) return;
           const now = Date.now();
 
-          // Save rating under new IMDb movie ID with full metadata snapshot
           state.ratings[targetId] = {
             score: rb.score,
             note: rb.note,
@@ -777,13 +3640,9 @@
             state.customFilms[targetId] = { ...targetMovie, updatedAt: now };
           }
 
-          // Mark legacy ID as deleted (tombstone)
           state.ratings[rb.oldId] = { deleted: true, updatedAt: now };
 
           closeAuthModal();
-          const modalTitle = document.querySelector('#authModal .modal-title');
-          if (modalTitle) modalTitle.textContent = 'Вход в аккаунт Kinoshki';
-
           await persistState();
           renderMain();
           showToast(`Оценка перенесена на «${targetMovie.title}»`);
@@ -792,13 +3651,178 @@
     }
 
     function renderAuthModalBody() {
-      const modalTitleEl = document.querySelector('#authModal .modal-title');
-      if (modalTitleEl) modalTitleEl.textContent = 'Вход в аккаунт Kinoshki';
+      document.querySelector('#authModal .modal-title').textContent = 'Вход в аккаунт Kinoshki';
       const body = document.getElementById('authModalBody');
-<!-- ... existing code ... -->
-      document.getElementById('themeToggleBtn').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
 
-      window.kbPosterFallback = kbPosterFallback;
+      if (!state.fbReady) {
+        body.innerHTML = `
+          <div class="alert-box info">
+            Чтобы синхронизировать оценки между телефоном и компьютером, сначала укажите конфигурацию вашего бесплатного проекта Firebase.
+          </div>
+          <a href="#/cloud" id="goCloudSetupBtn" class="pill-btn primary" style="width:100%;">Перейти к настройке облака</a>
+        `;
+        document.getElementById('goCloudSetupBtn').onclick = closeAuthModal;
+        return;
+      }
+
+      body.innerHTML = `
+        <button id="googleSignInBtn" type="button" class="pill-btn" style="width:100%;padding:11px;margin-bottom:14px;font-weight:700;">
+          <span>G</span> Продолжить с Google
+        </button>
+
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary);margin-bottom:14px;">или по электронной почте</div>
+
+        <div class="chip-row" style="margin-top:0;margin-bottom:14px;">
+          <button type="button" class="pill-btn ${state.authMode === 'signin' ? 'primary' : ''}" data-auth-mode="signin">Вход</button>
+          <button type="button" class="pill-btn ${state.authMode === 'signup' ? 'primary' : ''}" data-auth-mode="signup">Регистрация</button>
+          <button type="button" class="pill-btn ${state.authMode === 'reset' ? 'primary' : ''}" data-auth-mode="reset">Сброс пароля</button>
+        </div>
+
+        <form id="emailAuthForm" style="display:flex;flex-direction:column;gap:12px;">
+          <input id="authEmailInput" class="text-input" type="email" required placeholder="Email" />
+          ${state.authMode !== 'reset' ? `<input id="authPassInput" class="text-input" type="password" required minlength="6" placeholder="Пароль (минимум 6 символов)" />` : ''}
+          <div id="authErrBox" style="display:none;color:var(--danger);font-size:12px;"></div>
+          <button type="submit" class="pill-btn primary" style="padding:11px;">
+            ${state.authMode === 'signin' ? 'Войти' : state.authMode === 'signup' ? 'Создать аккаунт' : 'Отправить письмо для сброса'}
+          </button>
+        </form>
+      `;
+
+      document.querySelectorAll('[data-auth-mode]').forEach((b) => {
+        b.onclick = () => {
+          state.authMode = b.dataset.authMode;
+          renderAuthModalBody();
+        };
+      });
+
+      document.getElementById('googleSignInBtn').onclick = async () => {
+        const { authMod } = state.fbModules;
+        const provider = new authMod.GoogleAuthProvider();
+        try {
+          await authMod.signInWithPopup(state.fbAuth, provider);
+          closeAuthModal();
+          showToast('Вход через Google выполнен!');
+        } catch (err) {
+          if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+            await authMod.signInWithRedirect(state.fbAuth, provider);
+          } else {
+            const box = document.getElementById('authErrBox');
+            box.textContent = err.message;
+            box.style.display = 'block';
+          }
+        }
+      };
+
+      document.getElementById('emailAuthForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const { authMod } = state.fbModules;
+        const email = document.getElementById('authEmailInput').value.trim();
+        const pass = document.getElementById('authPassInput')?.value || '';
+        const errBox = document.getElementById('authErrBox');
+        errBox.style.display = 'none';
+
+        try {
+          if (state.authMode === 'signin') {
+            await authMod.signInWithEmailAndPassword(state.fbAuth, email, pass);
+            closeAuthModal();
+            showToast('Добро пожаловать в Kinoshki!');
+          } else if (state.authMode === 'signup') {
+            await authMod.createUserWithEmailAndPassword(state.fbAuth, email, pass);
+            closeAuthModal();
+            showToast('Аккаунт создан!');
+          } else {
+            await authMod.sendPasswordResetEmail(state.fbAuth, email);
+            showToast('Письмо для сброса пароля отправлено!');
+            state.authMode = 'signin';
+            renderAuthModalBody();
+          }
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.style.display = 'block';
+        }
+      };
+    }
+
+    // =========================================================================
+    // 11. JSON BACKUP EXPORT & IMPORT
+    // =========================================================================
+    function exportBackup() {
+      const payload = {
+        app: 'Kinoshki',
+        exportedAt: new Date().toISOString(),
+        ratings: state.ratings,
+        customFilms: state.customFilms,
+        profile: state.profile
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kinoshki-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия JSON скачана');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.ratings && typeof data.ratings === 'object') {
+            state.ratings = { ...state.ratings, ...data.ratings };
+          }
+          if (data.customFilms && typeof data.customFilms === 'object') {
+            state.customFilms = { ...state.customFilms, ...data.customFilms };
+          }
+          await persistState();
+          renderMain();
+          showToast('Оценки успешно импортированы!');
+        } catch (_) {
+          showToast('Некорректный JSON-файл', 'var(--danger)');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 12. APPLICATION BOOTSTRAP
+    // =========================================================================
+    function initApp() {
+      checkUrlHashForFirebaseConfig();
+      applyTheme(state.theme);
+      updateBadges();
+      updateHeaderAccountUI();
+
+      document.getElementById('themeToggleBtn').onclick = () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      };
+
+      document.getElementById('accountBtn').onclick = () => {
+        if (state.user) navigate('#/profile');
+        else openAuthModal();
+      };
+
+      document.getElementById('closeAuthModalBtn').onclick = closeAuthModal;
+      document.getElementById('authModal').onclick = (e) => {
+        if (e.target.id === 'authModal') closeAuthModal();
+      };
+
+      // Keyboard Spotlight shortcut (/ or Cmd/Ctrl+K)
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+            !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          const inp = document.getElementById('searchInput');
+          if (inp) inp.focus();
+          else navigate('#/catalog');
+        }
+      });
+
+      window.addEventListener('hashchange', parseHashRoute);
+      parseHashRoute();
       recoverLegacyImdbRatings();
       initFirebaseAsync();
     }
