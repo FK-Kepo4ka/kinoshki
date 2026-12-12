@@ -3212,6 +3212,79 @@
         : `<div class="empty-state"><div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Нажмите «Найти» для поиска по всей базе</div><button class="btn-primary" onclick="searchKinopoiskAndWiki(state.searchQuery)">${icon('search', 'sf-icon-sm')} Найти «${escapeHtml(state.searchQuery)}»</button></div>`;
     }
 
+    function renderCastCardsHtml(list) {
+      if (!list.length) {
+        return `<div style="color:var(--text-secondary);font-size:13px;">${state.castFilterQuery.trim() ? 'По запросу актёры не найдены.' : 'Список актёров пока не заполнен.'}</div>`;
+      }
+      return list.map(actor => {
+        const photo = state.personCache[actor.name];
+        const fav = isFavPerson(actor.name);
+        return `
+          <div class="person-card">
+            <div class="person-avatar">${photo ? `<img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(actor.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${getInitials(actor.name)}'" />` : getInitials(actor.name)}</div>
+            <div class="person-info">
+              <div class="person-name" title="${escapeHtml(actor.name)}">${escapeHtml(actor.name)}</div>
+              <div class="person-role">${escapeHtml(actor.role || 'Актёр')}</div>
+            </div>
+            <button class="person-fav-btn ${fav ? 'active' : ''}" title="В любимые актёры и создатели" onclick="toggleFavPerson('${escapeHtml(actor.name)}', 'Актёр')">
+              ${fav ? icon('heartFill', 'sf-icon-sm') : icon('heart', 'sf-icon-sm')}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDubCardsHtml(list) {
+      if (!list.length) {
+        return `<div style="color:var(--text-secondary);font-size:13px;">${state.dubFilterQuery.trim() ? 'По запросу актёры дубляжа не найдены.' : 'Нажмите «+ Добавить», чтобы указать актёров русского дубляжа.'}</div>`;
+      }
+      return list.map(dub => {
+        const photo = state.personCache[dub.name];
+        const fav = isFavPerson(dub.name);
+        return `
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#0d9488,#2563eb);">${photo ? `<img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(dub.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${getInitials(dub.name)}'" />` : getInitials(dub.name)}</div>
+            <div class="person-info">
+              <div class="person-name" title="${escapeHtml(dub.name)}">${escapeHtml(dub.name)}</div>
+              <div class="person-role">Озвучивает: <strong>${escapeHtml(dub.role || '—')}</strong></div>
+              <div class="person-sub">Дублирует: ${escapeHtml(dub.dubsFor || '—')}</div>
+            </div>
+            <button class="person-fav-btn ${fav ? 'active' : ''}" title="В любимые актёры и создатели" onclick="toggleFavPerson('${escapeHtml(dub.name)}', 'Актёр дубляжа')">
+              ${fav ? icon('heartFill', 'sf-icon-sm') : icon('heart', 'sf-icon-sm')}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onCastFilterInput(titleId, val) {
+      state.castFilterQuery = val;
+      const item = getTitleById(titleId);
+      if (!item) return;
+      const allCast = getCastForTitle(item);
+      const q = val.trim().toLowerCase();
+      const filtered = q ? allCast.filter(a => `${a.name} ${a.role || ''}`.toLowerCase().includes(q)) : allCast;
+      const visible = state.castExpanded ? filtered.slice(0, 50) : filtered.slice(0, 5);
+      const grid = document.getElementById('castPeopleGrid');
+      if (grid) grid.innerHTML = renderCastCardsHtml(visible);
+      const pill = document.getElementById('castCountPill');
+      if (pill) pill.textContent = `${visible.length} из ${allCast.length}`;
+    }
+
+    function onDubFilterInput(titleId, val) {
+      state.dubFilterQuery = val;
+      const item = getTitleById(titleId);
+      if (!item) return;
+      const allDub = getDubCastForTitle(item);
+      const q = val.trim().toLowerCase();
+      const filtered = q ? allDub.filter(d => `${d.name} ${d.role || ''} ${d.dubsFor || ''}`.toLowerCase().includes(q)) : allDub;
+      const visible = state.dubExpanded ? filtered.slice(0, 50) : filtered.slice(0, 5);
+      const grid = document.getElementById('dubPeopleGrid');
+      if (grid) grid.innerHTML = renderDubCardsHtml(visible);
+      const pill = document.getElementById('dubCountPill');
+      if (pill) pill.textContent = `${visible.length} из ${allDub.length}`;
+    }
+
     function renderDetailView(rawId) {
       const [idPart, queryPart] = rawId.split('?');
       const titleId = decodeURIComponent(idPart);
@@ -3446,7 +3519,7 @@
         <div class="cast-columns ${item.isEnglish ? '' : 'single'}">
           <section class="bento-card" style="margin-bottom:0;">
             <div class="bento-header">
-              <h2 class="bento-title">${icon('person2')} Актёрский состав ${item.isEnglish ? '(оригинал)' : ''} <span class="count-pill">${visibleCast.length} из ${allCast.length}</span></h2>
+              <h2 class="bento-title">${icon('person2')} Актёрский состав ${item.isEnglish ? '(оригинал)' : ''} <span class="count-pill" id="castCountPill">${visibleCast.length} из ${allCast.length}</span></h2>
               <button class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showCastEditor=!state.showCastEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
             </div>
 
@@ -3465,27 +3538,12 @@
             ${state.castExpanded && allCast.length > 10 ? `
               <div class="people-mini-search">
                 ${icon('search', 'sf-icon-sm')}
-                <input type="text" placeholder="Поиск среди ${allCast.length} актёров..." value="${escapeHtml(state.castFilterQuery)}" oninput="state.castFilterQuery=this.value; renderApp();" />
+                <input id="castFilterInput" type="text" placeholder="Поиск среди ${allCast.length} актёров..." value="${escapeHtml(state.castFilterQuery)}" oninput="onCastFilterInput('${escapeHtml(item.id)}', this.value)" />
               </div>
             ` : ''}
 
-            <div class="people-grid">
-              ${visibleCast.length ? visibleCast.map(actor => {
-                const photo = state.personCache[actor.name];
-                const fav = isFavPerson(actor.name);
-                return `
-                  <div class="person-card">
-                    <div class="person-avatar">${photo ? `<img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(actor.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${getInitials(actor.name)}'" />` : getInitials(actor.name)}</div>
-                    <div class="person-info">
-                      <div class="person-name" title="${escapeHtml(actor.name)}">${escapeHtml(actor.name)}</div>
-                      <div class="person-role">${escapeHtml(actor.role || 'Актёр')}</div>
-                    </div>
-                    <button class="person-fav-btn ${fav ? 'active' : ''}" title="В любимые актёры и создатели" onclick="toggleFavPerson('${escapeHtml(actor.name)}', 'Актёр')">
-                      ${fav ? icon('heartFill', 'sf-icon-sm') : icon('heart', 'sf-icon-sm')}
-                    </button>
-                  </div>
-                `;
-              }).join('') : `<div style="color:var(--text-secondary);font-size:13px;">Список актёров пока не заполнен.</div>`}
+            <div class="people-grid" id="castPeopleGrid">
+              ${renderCastCardsHtml(visibleCast)}
             </div>
 
             ${allCast.length > 5 ? `
@@ -3500,7 +3558,7 @@
           ${item.isEnglish ? `
             <section class="bento-card" style="margin-bottom:0; border-color: rgba(45, 212, 191, 0.32);">
               <div class="bento-header">
-                <h2 class="bento-title">${icon('mic')} Актёры русского дубляжа <span class="count-pill">${visibleDub.length} из ${allDub.length}</span></h2>
+                <h2 class="bento-title">${icon('mic')} Актёры русского дубляжа <span class="count-pill" id="dubCountPill">${visibleDub.length} из ${allDub.length}</span></h2>
                 <button class="btn-secondary" style="padding:6px 11px;font-size:12px;" onclick="state.showDubEditor=!state.showDubEditor; renderApp();">${icon('plus', 'sf-icon-sm')} Добавить</button>
               </div>
 
@@ -3520,28 +3578,12 @@
               ${state.dubExpanded && allDub.length > 10 ? `
                 <div class="people-mini-search">
                   ${icon('search', 'sf-icon-sm')}
-                  <input type="text" placeholder="Поиск среди ${allDub.length} актёров дубляжа..." value="${escapeHtml(state.dubFilterQuery)}" oninput="state.dubFilterQuery=this.value; renderApp();" />
+                  <input id="dubFilterInput" type="text" placeholder="Поиск среди ${allDub.length} актёров дубляжа..." value="${escapeHtml(state.dubFilterQuery)}" oninput="onDubFilterInput('${escapeHtml(item.id)}', this.value)" />
                 </div>
               ` : ''}
 
-              <div class="people-grid">
-                ${visibleDub.length ? visibleDub.map(dub => {
-                  const photo = state.personCache[dub.name];
-                  const fav = isFavPerson(dub.name);
-                  return `
-                    <div class="person-card">
-                      <div class="person-avatar" style="background:linear-gradient(135deg,#0d9488,#2563eb);">${photo ? `<img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(dub.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${getInitials(dub.name)}'" />` : getInitials(dub.name)}</div>
-                      <div class="person-info">
-                        <div class="person-name" title="${escapeHtml(dub.name)}">${escapeHtml(dub.name)}</div>
-                        <div class="person-role">Озвучивает: <strong>${escapeHtml(dub.role || '—')}</strong></div>
-                        <div class="person-sub">Дублирует: ${escapeHtml(dub.dubsFor || '—')}</div>
-                      </div>
-                      <button class="person-fav-btn ${fav ? 'active' : ''}" title="В любимые актёры и создатели" onclick="toggleFavPerson('${escapeHtml(dub.name)}', 'Актёр дубляжа')">
-                        ${fav ? icon('heartFill', 'sf-icon-sm') : icon('heart', 'sf-icon-sm')}
-                      </button>
-                    </div>
-                  `;
-                }).join('') : `<div style="color:var(--text-secondary);font-size:13px;">Нажмите «+ Добавить», чтобы указать актёров русского дубляжа.</div>`}
+              <div class="people-grid" id="dubPeopleGrid">
+                ${renderDubCardsHtml(visibleDub)}
               </div>
 
               ${allDub.length > 5 ? `
@@ -3986,19 +4028,7 @@
       `;
     }
 
-    function renderUsersView() {
-      if (state.usersError && /permission/i.test(state.usersError)) {
-        return `
-          <div class="bento-header">
-            <div>
-              <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи Kinoshki</h1>
-              <div style="font-size:13px;color:var(--text-secondary);">Сообщество киноманов, их оценки и любимые фильмы</div>
-            </div>
-          </div>
-          ${renderFirestoreRulesNotice()}
-        `;
-      }
-
+    function getFilteredSortedUsers() {
       const q = state.usersSearchQuery.trim().toLowerCase();
       let list = [...state.publicUsers];
       if (q) {
@@ -4017,47 +4047,20 @@
       else if (state.usersSort === 'rated') list.sort((a, b) => (b.stats?.ratedCount || 0) - (a.stats?.ratedCount || 0));
       else if (state.usersSort === 'avg') list.sort((a, b) => (b.stats?.avgScore || 0) - (a.stats?.avgScore || 0));
       else if (state.usersSort === 'alpha') list.sort((a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ru'));
+      return list;
+    }
 
-      return `
-        <div class="bento-header">
-          <div>
-            <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи</h1>
-            <div style="font-size:13px;color:var(--text-secondary);">Открывайте профили других участников, сравнивайте оценки и находите совпадения вкусов</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой профиль</button>` : ''}
-            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', 'sf-icon-sm')} Обновить</button>
-          </div>
-        </div>
-
-        <div class="search-box" style="margin-bottom:18px;">
-          <span class="search-icon">${icon('search')}</span>
-          <input
-            class="search-input"
-            type="text"
-            placeholder="Поиск по никнейму, статусу, любимым фильмам или актёрам..."
-            value="${escapeHtml(state.usersSearchQuery)}"
-            oninput="state.usersSearchQuery = this.value; renderApp();"
-          />
-          ${state.usersSearchQuery ? `<button type="button" class="search-clear" onclick="state.usersSearchQuery=''; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
-        </div>
-
-        <div class="filter-bar">
-          <div class="chips-scroll">
-            <button class="filter-chip ${state.usersSort === 'recent' ? 'active' : ''}" onclick="state.usersSort='recent'; renderApp();">Недавно активные</button>
-            <button class="filter-chip ${state.usersSort === 'rated' ? 'active' : ''}" onclick="state.usersSort='rated'; renderApp();">Больше оценок</button>
-            <button class="filter-chip ${state.usersSort === 'avg' ? 'active' : ''}" onclick="state.usersSort='avg'; renderApp();">Выше средний балл</button>
-            <button class="filter-chip ${state.usersSort === 'alpha' ? 'active' : ''}" onclick="state.usersSort='alpha'; renderApp();">По алфавиту</button>
-          </div>
-          <span class="count-pill">Участников: ${list.length}</span>
-        </div>
-
-        ${state.usersLoading ? `
+    function renderUsersListHtml(list) {
+      if (state.usersLoading) {
+        return `
           <div class="empty-state">
             <div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl')}</div>
             <div style="font-size:16px;font-weight:700;color:var(--text);">Загрузка списка пользователей...</div>
           </div>
-        ` : list.length ? `
+        `;
+      }
+      if (list.length) {
+        return `
           <div class="users-grid">
             ${list.map(u => {
               const isMe = state.user && state.user.uid === u.uid;
@@ -4094,14 +4097,107 @@
               `;
             }).join('')}
           </div>
-        ` : `
+        `;
+      }
+      if (state.usersSearchQuery.trim() && state.publicUsers.length) {
+        return `
           <div class="empty-state">
-            <div style="margin-bottom:10px;color:var(--accent);">${icon('person2', 'sf-icon-xl')}</div>
-            <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Публичных профилей пока нет</div>
-            <div style="margin-bottom:16px;">Войдите в аккаунт и сохраните профиль, чтобы появиться в списке сообщества.</div>
-            ${!state.user ? `<button class="btn-primary" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>` : `<button class="btn-primary" onclick="pushCloudData(); setTimeout(() => loadPublicUsers(true), 800);">${icon('sync', 'sf-icon-sm')} Опубликовать мой профиль</button>`}
+            <div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div>
+            <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Никого не найдено</div>
+            <div style="margin-bottom:16px;">По запросу «${escapeHtml(state.usersSearchQuery.trim())}» пользователей нет.</div>
+            <button class="btn-secondary" onclick="clearUsersSearch()">${icon('close', 'sf-icon-sm')} Сбросить поиск</button>
           </div>
-        `}
+        `;
+      }
+      return `
+        <div class="empty-state">
+          <div style="margin-bottom:10px;color:var(--accent);">${icon('person2', 'sf-icon-xl')}</div>
+          <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Публичных профилей пока нет</div>
+          <div style="margin-bottom:16px;">Войдите в аккаунт и сохраните профиль, чтобы появиться в списке сообщества.</div>
+          ${!state.user ? `<button class="btn-primary" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>` : `<button class="btn-primary" onclick="pushCloudData(); setTimeout(() => loadPublicUsers(true), 800);">${icon('sync', 'sf-icon-sm')} Опубликовать мой профиль</button>`}
+        </div>
+      `;
+    }
+
+    function onUsersSearchInput(val) {
+      state.usersSearchQuery = val;
+      const list = getFilteredSortedUsers();
+      const container = document.getElementById('usersListContainer');
+      if (container) container.innerHTML = renderUsersListHtml(list);
+      const pill = document.getElementById('usersCountPill');
+      if (pill) pill.textContent = `Участников: ${list.length}`;
+      const clearBtn = document.getElementById('usersSearchClearBtn');
+      if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
+    }
+
+    function clearUsersSearch() {
+      const input = document.getElementById('usersSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      onUsersSearchInput('');
+    }
+
+    function renderUsersView() {
+      if (state.usersError && /permission/i.test(state.usersError)) {
+        return `
+          <div class="bento-header">
+            <div>
+              <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи Kinoshki</h1>
+              <div style="font-size:13px;color:var(--text-secondary);">Сообщество киноманов, их оценки и любимые фильмы</div>
+            </div>
+          </div>
+          ${renderFirestoreRulesNotice()}
+        `;
+      }
+
+      const list = getFilteredSortedUsers();
+
+      return `
+        <div class="bento-header">
+          <div>
+            <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.025em;">Пользователи</h1>
+            <div style="font-size:13px;color:var(--text-secondary);">Открывайте профили других участников, сравнивайте оценки и находите совпадения вкусов</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${state.user ? `<button class="btn-secondary" onclick="navigate('#/user/${encodeURIComponent(state.user.uid)}')">${icon('user', 'sf-icon-sm')} Мой профиль</button>` : ''}
+            <button class="btn-secondary" onclick="loadPublicUsers(true)">${icon('sync', 'sf-icon-sm')} Обновить</button>
+          </div>
+        </div>
+
+        <div class="search-box" style="margin-bottom:18px;">
+          <span class="search-icon">${icon('search')}</span>
+          <input
+            id="usersSearchInput"
+            class="search-input"
+            type="text"
+            placeholder="Поиск по никнейму, статусу, любимым фильмам или актёрам..."
+            value="${escapeHtml(state.usersSearchQuery)}"
+            oninput="onUsersSearchInput(this.value)"
+          />
+          <button
+            id="usersSearchClearBtn"
+            type="button"
+            class="search-clear"
+            style="display:${state.usersSearchQuery ? 'inline-flex' : 'none'};"
+            onclick="clearUsersSearch()"
+          >${icon('close', 'sf-icon-sm')}</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="chips-scroll">
+            <button class="filter-chip ${state.usersSort === 'recent' ? 'active' : ''}" onclick="state.usersSort='recent'; renderApp();">Недавно активные</button>
+            <button class="filter-chip ${state.usersSort === 'rated' ? 'active' : ''}" onclick="state.usersSort='rated'; renderApp();">Больше оценок</button>
+            <button class="filter-chip ${state.usersSort === 'avg' ? 'active' : ''}" onclick="state.usersSort='avg'; renderApp();">Выше средний балл</button>
+            <button class="filter-chip ${state.usersSort === 'alpha' ? 'active' : ''}" onclick="state.usersSort='alpha'; renderApp();">По алфавиту</button>
+          </div>
+          <span class="count-pill" id="usersCountPill">Участников: ${list.length}</span>
+        </div>
+
+        <div id="usersListContainer">
+          ${renderUsersListHtml(list)}
+        </div>
       `;
     }
 
