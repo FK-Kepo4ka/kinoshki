@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinoshki — Каталог фильмов и сериалов, оценки 0–100 и облако</title>
+  <title>KINOSHKI — Каталог фильмов и сериалов, оценки 0–100 и облако</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
+  <meta id="dynamicThemeColor" name="theme-color" content="#061419" />
   <style>
     :root {
       --bg-base: #061419;
@@ -25,6 +27,12 @@
       --accent: #5b9cf6;
       --accent-hover: #74adff;
       --accent-soft: rgba(91, 156, 246, 0.16);
+      --accent-border: rgba(91, 156, 246, 0.36);
+      --accent-shadow: rgba(59, 130, 246, 0.36);
+      --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      --btn-gradient: linear-gradient(135deg, #5b9cf6 0%, #3b82f6 100%);
+      --brand-title-gradient: linear-gradient(135deg, #7dd3fc 0%, #60a5fa 55%, #3b82f6 100%);
+      --switch-gradient: linear-gradient(135deg, #10b981, #3b82f6);
       --teal: #2dd4bf;
       --kp: #ff6b2b;
       --fav: #ff4d6d;
@@ -61,6 +69,12 @@
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --accent-soft: rgba(59, 130, 246, 0.12);
+      --accent-border: rgba(59, 130, 246, 0.34);
+      --accent-shadow: rgba(59, 130, 246, 0.32);
+      --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      --btn-gradient: linear-gradient(135deg, #5b9cf6 0%, #3b82f6 100%);
+      --brand-title-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 60%, #0284c7 100%);
+      --switch-gradient: linear-gradient(135deg, #10b981, #3b82f6);
       --teal: #0d9488;
       --kp: #f25c19;
       --fav: #e11d48;
@@ -70,6 +84,230 @@
       --shadow-sm: 0 4px 14px rgba(14, 48, 68, 0.06);
       --shadow-md: 0 12px 28px rgba(14, 48, 68, 0.09);
       --shadow-lg: 0 22px 48px rgba(14, 48, 68, 0.13);
+    }
+
+    /* Color Gradient Theme: Red (Красный) */
+    [data-accent="red"] {
+      --bg-base: #19070b;
+      --bg-gradient:
+        radial-gradient(circle at 12% 10%, rgba(239, 68, 68, 0.30), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(249, 115, 22, 0.22), transparent 46%),
+        radial-gradient(circle at 52% 92%, rgba(190, 18, 60, 0.28), transparent 48%),
+        linear-gradient(145deg, #160609 0%, #240a10 48%, #2a0d14 100%);
+      --surface: rgba(38, 14, 19, 0.76);
+      --surface-solid: #260d12;
+      --surface-2: rgba(52, 20, 26, 0.82);
+      --surface-hover: rgba(68, 27, 35, 0.92);
+      --glass-nav: rgba(28, 10, 14, 0.82);
+      --border: rgba(252, 165, 165, 0.16);
+      --border-strong: rgba(252, 165, 165, 0.30);
+      --text: #fdf2f4;
+      --text-secondary: #d4a6ad;
+      --text-muted: #9c6c74;
+      --accent: #ef4444;
+      --accent-hover: #f87171;
+      --accent-soft: rgba(239, 68, 68, 0.18);
+      --accent-border: rgba(248, 113, 113, 0.40);
+      --accent-shadow: rgba(220, 38, 38, 0.38);
+      --accent-gradient: linear-gradient(135deg, #fb7185 0%, #ef4444 52%, #b91c1c 100%);
+      --btn-gradient: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+      --brand-title-gradient: linear-gradient(135deg, #fda4af 0%, #f87171 52%, #ef4444 100%);
+      --switch-gradient: linear-gradient(135deg, #fb7185, #dc2626);
+      --teal: #fb923c;
+    }
+
+    [data-theme="light"][data-accent="red"] {
+      --bg-base: #fff1f2;
+      --bg-gradient:
+        radial-gradient(circle at 10% 8%, rgba(239, 68, 68, 0.22), transparent 44%),
+        radial-gradient(circle at 90% 12%, rgba(251, 113, 133, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(249, 115, 22, 0.16), transparent 50%),
+        linear-gradient(145deg, #fff1f2 0%, #ffe6e8 52%, #fef2f2 100%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(255, 242, 243, 0.92);
+      --surface-hover: rgba(254, 226, 226, 0.95);
+      --glass-nav: rgba(255, 246, 247, 0.86);
+      --border: rgba(153, 27, 27, 0.12);
+      --border-strong: rgba(153, 27, 27, 0.24);
+      --text: #2c0f14;
+      --text-secondary: #74444c;
+      --text-muted: #9f7078;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: rgba(220, 38, 38, 0.12);
+      --accent-border: rgba(220, 38, 38, 0.34);
+      --accent-shadow: rgba(220, 38, 38, 0.30);
+      --brand-title-gradient: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #f43f5e 100%);
+      --teal: #ea580c;
+    }
+
+    /* Color Gradient Theme: Pink (Розовый) */
+    [data-accent="pink"] {
+      --bg-base: #1a0815;
+      --bg-gradient:
+        radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.30), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(244, 114, 182, 0.25), transparent 46%),
+        radial-gradient(circle at 52% 92%, rgba(192, 38, 211, 0.22), transparent 48%),
+        linear-gradient(145deg, #170713 0%, #240c1f 48%, #2a0f26 100%);
+      --surface: rgba(40, 15, 34, 0.76);
+      --surface-solid: #280f23;
+      --surface-2: rgba(54, 21, 46, 0.82);
+      --surface-hover: rgba(71, 28, 60, 0.92);
+      --glass-nav: rgba(30, 11, 26, 0.82);
+      --border: rgba(249, 168, 212, 0.17);
+      --border-strong: rgba(249, 168, 212, 0.32);
+      --text: #fdf2f8;
+      --text-secondary: #d8a7c4;
+      --text-muted: #9e6d8a;
+      --accent: #ec4899;
+      --accent-hover: #f472b6;
+      --accent-soft: rgba(236, 72, 153, 0.18);
+      --accent-border: rgba(244, 114, 182, 0.42);
+      --accent-shadow: rgba(236, 72, 153, 0.38);
+      --accent-gradient: linear-gradient(135deg, #f9a8d4 0%, #ec4899 52%, #db2777 100%);
+      --btn-gradient: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+      --brand-title-gradient: linear-gradient(135deg, #fbcfe8 0%, #f472b6 52%, #ec4899 100%);
+      --switch-gradient: linear-gradient(135deg, #f472b6, #c026d3);
+      --teal: #e879f9;
+    }
+
+    [data-theme="light"][data-accent="pink"] {
+      --bg-base: #fdf2f8;
+      --bg-gradient:
+        radial-gradient(circle at 10% 8%, rgba(236, 72, 153, 0.22), transparent 44%),
+        radial-gradient(circle at 90% 12%, rgba(244, 114, 182, 0.24), transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(217, 70, 239, 0.16), transparent 50%),
+        linear-gradient(145deg, #fdf2f8 0%, #fce7f3 52%, #fae8ff 100%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(253, 242, 248, 0.92);
+      --surface-hover: rgba(252, 231, 243, 0.96);
+      --glass-nav: rgba(254, 245, 250, 0.86);
+      --border: rgba(157, 23, 77, 0.12);
+      --border-strong: rgba(157, 23, 77, 0.24);
+      --text: #2d0e21;
+      --text-secondary: #764463;
+      --text-muted: #a1708e;
+      --accent: #db2777;
+      --accent-hover: #be185d;
+      --accent-soft: rgba(219, 39, 119, 0.12);
+      --accent-border: rgba(219, 39, 119, 0.34);
+      --accent-shadow: rgba(219, 39, 119, 0.30);
+      --brand-title-gradient: linear-gradient(135deg, #be185d 0%, #db2777 55%, #ec4899 100%);
+      --teal: #c026d3;
+    }
+
+    /* Color Gradient Theme: Deep Purple (Слегка тёмно-фиолетовый) */
+    [data-accent="purple"] {
+      --bg-base: #0d0719;
+      --bg-gradient:
+        radial-gradient(circle at 12% 10%, rgba(109, 40, 217, 0.34), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(76, 29, 149, 0.32), transparent 48%),
+        radial-gradient(circle at 52% 92%, rgba(124, 58, 237, 0.24), transparent 48%),
+        linear-gradient(145deg, #0a0514 0%, #140a26 48%, #1a0d33 100%);
+      --surface: rgba(24, 14, 44, 0.78);
+      --surface-solid: #180e2c;
+      --surface-2: rgba(34, 20, 61, 0.84);
+      --surface-hover: rgba(46, 28, 82, 0.92);
+      --glass-nav: rgba(17, 9, 32, 0.84);
+      --border: rgba(196, 181, 253, 0.17);
+      --border-strong: rgba(196, 181, 253, 0.30);
+      --text: #f5f3ff;
+      --text-secondary: #bcb1d9;
+      --text-muted: #8476a8;
+      --accent: #7c3aed;
+      --accent-hover: #8b5cf6;
+      --accent-soft: rgba(124, 58, 237, 0.22);
+      --accent-border: rgba(139, 92, 246, 0.44);
+      --accent-shadow: rgba(109, 40, 217, 0.42);
+      --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #4c1d95 100%);
+      --btn-gradient: linear-gradient(135deg, #8b5cf6 0%, #5b21b6 100%);
+      --brand-title-gradient: linear-gradient(135deg, #ddd6fe 0%, #a78bfa 50%, #7c3aed 100%);
+      --switch-gradient: linear-gradient(135deg, #8b5cf6, #4c1d95);
+      --teal: #a78bfa;
+    }
+
+    [data-theme="light"][data-accent="purple"] {
+      --bg-base: #efeafd;
+      --bg-gradient:
+        radial-gradient(circle at 10% 8%, rgba(109, 40, 217, 0.20), transparent 44%),
+        radial-gradient(circle at 90% 12%, rgba(76, 29, 149, 0.20), transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(124, 58, 237, 0.16), transparent 50%),
+        linear-gradient(145deg, #ede9fe 0%, #f2ecfe 52%, #e6e0fb 100%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(243, 239, 254, 0.92);
+      --surface-hover: rgba(233, 226, 252, 0.96);
+      --glass-nav: rgba(246, 243, 254, 0.86);
+      --border: rgba(76, 29, 149, 0.13);
+      --border-strong: rgba(76, 29, 149, 0.25);
+      --text: #1c1033;
+      --text-secondary: #58457c;
+      --text-muted: #8472a6;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: rgba(109, 40, 217, 0.13);
+      --accent-border: rgba(109, 40, 217, 0.35);
+      --accent-shadow: rgba(91, 33, 182, 0.32);
+      --brand-title-gradient: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #7c3aed 100%);
+      --teal: #7c3aed;
+    }
+
+    /* Color Gradient Theme: Green (Зелёный) */
+    [data-accent="green"] {
+      --bg-base: #061710;
+      --bg-gradient:
+        radial-gradient(circle at 12% 10%, rgba(34, 197, 94, 0.26), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(16, 185, 129, 0.28), transparent 46%),
+        radial-gradient(circle at 52% 92%, rgba(5, 150, 105, 0.22), transparent 48%),
+        linear-gradient(145deg, #05140e 0%, #092117 48%, #0a291c 100%);
+      --surface: rgba(12, 34, 24, 0.76);
+      --surface-solid: #0d261b;
+      --surface-2: rgba(18, 47, 34, 0.82);
+      --surface-hover: rgba(25, 63, 46, 0.92);
+      --glass-nav: rgba(8, 24, 17, 0.82);
+      --border: rgba(134, 239, 172, 0.16);
+      --border-strong: rgba(134, 239, 172, 0.30);
+      --text: #f0fdf4;
+      --text-secondary: #9ecbb3;
+      --text-muted: #68947d;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --accent-border: rgba(52, 211, 153, 0.40);
+      --accent-shadow: rgba(16, 185, 129, 0.36);
+      --accent-gradient: linear-gradient(135deg, #4ade80 0%, #10b981 52%, #059669 100%);
+      --btn-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      --brand-title-gradient: linear-gradient(135deg, #86efac 0%, #34d399 52%, #10b981 100%);
+      --switch-gradient: linear-gradient(135deg, #4ade80, #059669);
+      --teal: #4ade80;
+    }
+
+    [data-theme="light"][data-accent="green"] {
+      --bg-base: #ecfdf5;
+      --bg-gradient:
+        radial-gradient(circle at 10% 8%, rgba(34, 197, 94, 0.22), transparent 44%),
+        radial-gradient(circle at 90% 12%, rgba(16, 185, 129, 0.22), transparent 46%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.18), transparent 50%),
+        linear-gradient(145deg, #ecfdf5 0%, #e4f9ee 52%, #dcfce7 100%);
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(238, 252, 245, 0.92);
+      --surface-hover: rgba(220, 252, 231, 0.96);
+      --glass-nav: rgba(243, 253, 248, 0.86);
+      --border: rgba(6, 95, 70, 0.12);
+      --border-strong: rgba(6, 95, 70, 0.24);
+      --text: #0b291d;
+      --text-secondary: #3f6e5b;
+      --text-muted: #6c9986;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-border: rgba(5, 150, 105, 0.34);
+      --accent-shadow: rgba(5, 150, 105, 0.30);
+      --brand-title-gradient: linear-gradient(135deg, #047857 0%, #059669 55%, #16a34a 100%);
+      --teal: #16a34a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -125,40 +363,130 @@
       flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+    .brand { position: relative; display: flex; align-items: center; gap: 13px; user-select: none; }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: none;
+      background: var(--accent-gradient);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.36);
-      transition: transform var(--transition);
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--accent-shadow);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
     }
 
-    .brand:hover .brand-logo { transform: scale(1.05); }
-    .brand-text { display: flex; flex-direction: column; }
+    .brand-logo:hover { transform: scale(1.07); filter: brightness(1.07); }
+    .brand-logo:active { transform: scale(0.97); }
+    .brand-text { display: flex; align-items: center; cursor: pointer; }
 
     .brand-title {
-      font-size: 19px;
+      font-size: 21px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.17em;
+      line-height: 1;
+      display: inline-block;
+      transform: scaleX(1.1);
+      transform-origin: left center;
+      padding-right: 16px;
+      background: var(--brand-title-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: opacity var(--transition);
+    }
+
+    .brand-text:hover .brand-title { opacity: 0.86; }
+
+    /* Color Gradient Picker Popover */
+    .accent-picker-popover {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      width: 276px;
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      z-index: 320;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accent-picker-popover.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .accent-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .accent-picker-title {
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #7dd3fc 0%, #60a5fa 55%, #3b82f6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--text);
     }
 
-    [data-theme="light"] .brand-title {
-      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 60%, #0284c7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .accent-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    .brand-sub { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    .accent-option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
+    }
+
+    .accent-option-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateX(2px);
+    }
+
+    .accent-option-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .accent-check {
+      margin-left: auto;
+      color: var(--accent);
+      display: inline-flex;
+    }
 
     .nav-pills {
       display: flex;
@@ -186,7 +514,7 @@
     }
 
     .nav-pill:hover { color: var(--text); background: var(--surface-hover); }
-    .nav-pill.active { background: var(--accent); color: #ffffff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.34); }
+    .nav-pill.active { background: var(--accent); color: #ffffff; box-shadow: 0 4px 12px var(--accent-shadow); }
     .pill-badge { padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.2); }
 
     .nav-actions { display: flex; align-items: center; gap: 8px; }
@@ -243,7 +571,7 @@
       font-size: 12px;
       font-weight: 700;
       color: #fff;
-      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      background: var(--accent-gradient);
       flex-shrink: 0;
     }
 
@@ -305,7 +633,7 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #5b9cf6 0%, #3b82f6 100%);
+      background: var(--btn-gradient);
       color: #ffffff;
       border: none;
       border-radius: 12px;
@@ -317,7 +645,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.32);
+      box-shadow: 0 6px 18px var(--accent-shadow);
       transition: all var(--transition);
     }
 
@@ -384,7 +712,7 @@
       padding: 5px 12px;
       border-radius: 999px;
       background: var(--accent-soft);
-      border: 1px solid rgba(91, 156, 246, 0.35);
+      border: 1px solid var(--accent-border);
       color: var(--accent);
       font-size: 12px;
       font-weight: 600;
@@ -706,7 +1034,7 @@
     }
 
     .scope-tab { padding: 8px 15px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; transition: all var(--transition); }
-    .scope-tab.active { background: var(--accent); color: #ffffff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+    .scope-tab.active { background: var(--accent); color: #ffffff; box-shadow: 0 4px 12px var(--accent-shadow); }
 
     .season-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
@@ -846,7 +1174,7 @@
       width: 28px;
       height: 28px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      background: var(--accent-gradient);
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
@@ -1064,7 +1392,7 @@
     }
 
     .ios-switch input:checked + .ios-slider {
-      background: linear-gradient(135deg, #10b981, #3b82f6);
+      background: var(--switch-gradient);
       border-color: transparent;
     }
 
@@ -1128,7 +1456,7 @@
       letter-spacing: 0.04em;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(91, 156, 246, 0.35);
+      border: 1px solid var(--accent-border);
     }
 
     .taste-badge {
@@ -1212,7 +1540,7 @@
       background: rgba(7, 19, 26, 0.78);
       backdrop-filter: blur(10px);
       color: #93c5fd;
-      border: 1px solid rgba(91, 156, 246, 0.4);
+      border: 1px solid var(--accent-border);
     }
 
     .card-note-box {
@@ -1271,12 +1599,19 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" onclick="navigate('#/')">
-        <div class="brand-logo" id="brandLogoIcon"></div>
-        <div class="brand-text">
-          <div class="brand-title">Kinoshki</div>
-          <div class="brand-sub">Оценки 0–100 • Сезоны • Дубляж</div>
+      <div class="brand" id="brandContainer">
+        <button
+          type="button"
+          class="brand-logo"
+          id="brandLogoIcon"
+          title="Выбрать цветовой градиент сайта"
+          aria-label="Выбрать цветовой градиент сайта"
+          onclick="event.stopPropagation(); toggleAccentPicker();"
+        ></button>
+        <div class="brand-text" onclick="navigate('#/')">
+          <div class="brand-title">KINOSHKI</div>
         </div>
+        <div class="accent-picker-popover" id="accentPickerPopover" onclick="event.stopPropagation()"></div>
       </div>
 
       <nav class="nav-pills" id="mainNav">
@@ -1707,6 +2042,7 @@
       FAV_PEOPLE: 'kinoshki_fav_people_v4',
       PROFILE: 'kinoshki_profile_v4',
       THEME: 'kinoshki_theme_v4',
+      ACCENT: 'kinoshki_accent_v4',
       FB_CONFIG: 'kinoshki_fb_config_v4',
       KP_KEY: 'kinoshki_kp_api_key_v4',
       POSTER_CACHE: 'kinoshki_poster_cache_v4',
@@ -1717,6 +2053,49 @@
       CUSTOM_DUBS: 'kinoshki_custom_dubs_v4',
       CUSTOM_CAST: 'kinoshki_custom_cast_v4'
     };
+
+    const ACCENT_THEMES = [
+      {
+        id: 'blue',
+        label: 'Синий (стандартный)',
+        swatch: 'linear-gradient(135deg, #60a5fa 0%, #3b82f6 52%, #0284c7 100%)',
+        faviconStops: ['#60a5fa', '#3b82f6', '#1d4ed8'],
+        themeColorDark: '#061419',
+        themeColorLight: '#e7f6f4'
+      },
+      {
+        id: 'red',
+        label: 'Красный градиент',
+        swatch: 'linear-gradient(135deg, #fb7185 0%, #ef4444 52%, #b91c1c 100%)',
+        faviconStops: ['#fb7185', '#ef4444', '#b91c1c'],
+        themeColorDark: '#19070b',
+        themeColorLight: '#fff1f2'
+      },
+      {
+        id: 'pink',
+        label: 'Розовый градиент',
+        swatch: 'linear-gradient(135deg, #f9a8d4 0%, #ec4899 52%, #db2777 100%)',
+        faviconStops: ['#f9a8d4', '#ec4899', '#be185d'],
+        themeColorDark: '#1a0815',
+        themeColorLight: '#fdf2f8'
+      },
+      {
+        id: 'purple',
+        label: 'Тёмно-фиолетовый градиент',
+        swatch: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #4c1d95 100%)',
+        faviconStops: ['#8b5cf6', '#6d28d9', '#4c1d95'],
+        themeColorDark: '#0d0719',
+        themeColorLight: '#efeafd'
+      },
+      {
+        id: 'green',
+        label: 'Зелёный градиент',
+        swatch: 'linear-gradient(135deg, #4ade80 0%, #10b981 52%, #059669 100%)',
+        faviconStops: ['#4ade80', '#10b981', '#047857'],
+        themeColorDark: '#061710',
+        themeColorLight: '#ecfdf5'
+      }
+    ];
 
     const AVATAR_PRESETS = [
       { id: 'p1', iconName: 'film', bg: 'linear-gradient(135deg, #38bdf8, #3b82f6)' },
@@ -1788,6 +2167,8 @@
       favPeople: readLS(STORAGE_KEYS.FAV_PEOPLE, []),
       profile: readLS(STORAGE_KEYS.PROFILE, { nickname: 'Киноман', bio: '', isPublic: true, avatarType: 'preset', avatarValue: 'p1', updatedAt: 0 }),
       theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'dark',
+      accentTheme: localStorage.getItem(STORAGE_KEYS.ACCENT) || 'blue',
+      accentPickerOpen: false,
       fbConfig: readLS(STORAGE_KEYS.FB_CONFIG, null) || DEFAULT_FIREBASE_CONFIG,
       kpApiKey: localStorage.getItem(STORAGE_KEYS.KP_KEY) || '',
       posterCache: readLS(STORAGE_KEYS.POSTER_CACHE, {}),
@@ -2999,10 +3380,81 @@
       window.location.hash = hash;
     }
 
+    function updateSiteFavicon(accentId) {
+      const preset = ACCENT_THEMES.find(t => t.id === accentId) || ACCENT_THEMES[0];
+      const [c1, c2, c3] = preset.faviconStops;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="52%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#g)"/><path d="M25 20.5c0-2.1 2.25-3.4 4.08-2.36l20.2 11.65c1.82 1.05 1.82 3.68 0 4.72l-20.2 11.65C27.25 47.2 25 45.9 25 43.8V20.5z" fill="#ffffff"/></svg>`;
+      const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      let link = document.getElementById('dynamicFavicon');
+      if (!link) {
+        link = document.createElement('link');
+        link.id = 'dynamicFavicon';
+        link.rel = 'icon';
+        link.type = 'image/svg+xml';
+        document.head.appendChild(link);
+      }
+      link.href = dataUrl;
+
+      const metaTheme = document.getElementById('dynamicThemeColor');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', state.theme === 'light' ? preset.themeColorLight : preset.themeColorDark);
+      }
+    }
+
+    function renderAccentPicker() {
+      const pop = document.getElementById('accentPickerPopover');
+      if (!pop) return;
+      pop.classList.toggle('open', Boolean(state.accentPickerOpen));
+      pop.innerHTML = `
+        <div class="accent-picker-head">
+          <span class="accent-picker-title">Цветовой градиент сайта</span>
+          <button type="button" class="mini-ctrl-btn" title="Закрыть" onclick="closeAccentPicker()">${icon('close', 'sf-icon-sm')}</button>
+        </div>
+        <div class="accent-picker-list">
+          ${ACCENT_THEMES.map(t => {
+            const active = state.accentTheme === t.id;
+            return `
+              <button type="button" class="accent-option-btn ${active ? 'active' : ''}" onclick="setAccentTheme('${t.id}')">
+                <span class="accent-swatch" style="background:${t.swatch};"></span>
+                <span>${escapeHtml(t.label)}</span>
+                ${active ? `<span class="accent-check">${icon('checkCircle', 'sf-icon-sm')}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleAccentPicker() {
+      state.accentPickerOpen = !state.accentPickerOpen;
+      renderAccentPicker();
+    }
+
+    function closeAccentPicker() {
+      if (!state.accentPickerOpen) return;
+      state.accentPickerOpen = false;
+      renderAccentPicker();
+    }
+
+    function setAccentTheme(accentId) {
+      const found = ACCENT_THEMES.find(t => t.id === accentId);
+      if (!found) return;
+      state.accentTheme = found.id;
+      localStorage.setItem(STORAGE_KEYS.ACCENT, found.id);
+      applyTheme();
+      renderAccentPicker();
+      showToast(`Градиент: ${found.label}`);
+    }
+
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
+      const validAccent = ACCENT_THEMES.some(t => t.id === state.accentTheme) ? state.accentTheme : 'blue';
+      state.accentTheme = validAccent;
+      document.documentElement.setAttribute('data-accent', validAccent);
+      updateSiteFavicon(validAccent);
       const btn = document.getElementById('themeToggle');
       if (btn) btn.innerHTML = state.theme === 'dark' ? icon('moon') : icon('sun');
+      renderAccentPicker();
     }
 
     function toggleTheme() {
@@ -3010,6 +3462,16 @@
       localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
       applyTheme();
     }
+
+    document.addEventListener('click', (e) => {
+      if (!state.accentPickerOpen) return;
+      const brand = document.getElementById('brandContainer');
+      if (brand && !brand.contains(e.target)) closeAccentPicker();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.accentPickerOpen) closeAccentPicker();
+    });
 
     function renderAvatarHtml(profile, sizeClass = 'sf-icon-sm') {
       const p = profile || {};
