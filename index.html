@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>КиноБаза 100 — Кинопоиск, IMDb и облачный рейтинг</title>
+  <title>Kinoshki — Кинопоиск, IMDb и облачный рейтинг</title>
   <style>
     /* =====================================================================
        APPLE KEYNOTE / APPLE TV+ DESIGN SYSTEM (PURE CSS, ZERO EXTERNAL CDN)
@@ -749,417 +749,80 @@
       margin-bottom: 16px;
     }
 
-    input[type="range"].apple-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"].apple-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid var(--slider-color, var(--accent));
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    input[type="range"].apple-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
-
-    .num-input, .text-input, .textarea-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      outline: none;
-      transition: border-color var(--transition);
-    }
-
-    .num-input:focus, .text-input:focus, .textarea-input:focus { border-color: var(--accent); }
-    .num-input { text-align: center; font-size: 18px; font-weight: 800; }
-
-    .presets-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-
-    .preset-btn {
-      padding: 7px 13px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      transition: all var(--transition);
-    }
-
-    .preset-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-
-    /* Bento Lists & IMDb Portraits */
-    .bento-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
+    /* Profile Settings Modal (Apple ID / macOS System Settings style) */
+    .profile-hero-edit {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-    }
-
-    .spec-list { display: flex; flex-direction: column; }
-
-    .spec-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 11px 0;
+      text-align: center;
+      padding: 8px 0 18px;
       border-bottom: 1px solid var(--border);
-      font-size: 14px;
+      margin-bottom: 18px;
     }
 
-    .spec-row:last-child { border-bottom: none; }
-    .spec-label { color: var(--text-secondary); }
-    .spec-val { font-weight: 600; text-align: right; }
-
-    .people-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-    }
-
-    .person-tile {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      transition: transform var(--transition), border-color var(--transition);
-    }
-
-    .person-tile:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-strong);
-    }
-
-    .person-photo-box {
+    .profile-avatar-xl {
       position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      background: var(--shimmer-1);
-      overflow: hidden;
-    }
-
-    .person-photo-box.loading {
-      background: linear-gradient(90deg, var(--shimmer-1) 25%, var(--shimmer-2) 50%, var(--shimmer-1) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .person-photo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-    }
-
-    .person-initials {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--text-tertiary);
-      background: linear-gradient(145deg, var(--surface-2), var(--surface-hover));
-    }
-
-    .person-info { padding: 10px 12px 12px; }
-
-    .person-name {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-bottom: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .person-role {
-      font-size: 11px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .crew-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-    }
-
-    .crew-tile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px;
-      border-radius: var(--radius-md);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      transition: transform var(--transition), border-color var(--transition);
-    }
-
-    .crew-tile:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-
-    .crew-photo-box {
-      width: 54px;
-      height: 66px;
-      border-radius: 10px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: var(--shimmer-1);
-    }
-
-    .crew-photo-box.loading {
-      background: linear-gradient(90deg, var(--shimmer-1) 25%, var(--shimmer-2) 50%, var(--shimmer-1) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
-    }
-
-    .crew-photo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
-    }
-
-    .crew-role-tag {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-
-    /* Stats Bar in My Ratings */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .stat-val {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* =====================================================================
-       MODALS (ACCOUNT + DIAGNOSTICS / FIREBASE SETUP / KP API / MANUAL ADD)
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      box-shadow: var(--shadow-modal);
-      animation: fadeUp 0.2s ease-out;
-    }
-
-    .modal.wide { max-width: 600px; }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .modal-title { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
-
-    .modal-close {
-      width: 32px;
-      height: 32px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--text-secondary);
+      background: linear-gradient(135deg, var(--accent), #5e5ce6);
+      color: #fff;
+      font-size: 32px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      border: 3px solid var(--surface);
+      outline: 2px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform var(--transition);
     }
 
-    .modal-close:hover { background: var(--surface-hover); color: var(--text); }
+    .profile-avatar-xl:hover { transform: scale(1.03); }
+    .profile-avatar-xl img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .segmented {
+    .avatar-presets-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 18px;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
 
-    .seg-btn {
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-
-    .google-btn {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      background: #ffffff;
-      color: #1d1d1f;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      font-size: 14px;
-      font-weight: 600;
+    .avatar-preset-item {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      transition: opacity 0.15s ease;
+      font-size: 18px;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .google-btn:hover { opacity: 0.92; }
+    .avatar-preset-item:hover { transform: scale(1.1); }
+    .avatar-preset-item.selected { border-color: var(--text); transform: scale(1.08); }
 
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 18px 0;
-      font-size: 12px;
-      color: var(--text-tertiary);
-    }
-
-    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
-
-    .alert-box {
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-
-    .alert-box.error { background: rgba(255, 69, 58, 0.14); border: 1px solid rgba(255, 69, 58, 0.35); color: #ff6961; }
-    .alert-box.info { background: rgba(10, 132, 255, 0.12); border: 1px solid rgba(10, 132, 255, 0.3); color: var(--text); }
-    .alert-box.success { background: rgba(48, 209, 88, 0.14); border: 1px solid rgba(48, 209, 88, 0.35); color: var(--success); }
-
-    .diag-card {
+    .ios-group {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      overflow: hidden;
       margin-bottom: 14px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
-    .diag-row {
+    .ios-group-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-    }
-
-    .code-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: var(--text-secondary);
-      overflow-x: auto;
-      white-space: pre;
-      margin: 8px 0 12px;
-    }
-
-    .steps-list {
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
-      color: var(--text-secondary);
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
     }
+
+    .ios-group-row:last-child { border-bottom: none; }
 
     /* Footer & Toast */
     .footer { border-top: 1px solid var(--border); padding: 20px; font-size: 12px; color: var(--text-tertiary); }
@@ -1227,6 +890,7 @@
       .slider-row { grid-template-columns: 1fr; }
       .bento-card { padding: 18px; }
       .modal { padding: 20px; }
+      .avatar-presets-grid { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
 </head>
@@ -1235,9 +899,13 @@
   <header class="header">
     <div class="header-inner">
       <button id="brandBtn" class="brand" title="На главную">
-        <div class="brand-icon">100</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 4.6A1.6 1.6 0 0 1 7.45 3.25l12.2 7.4a1.6 1.6 0 0 1 0 2.7l-12.2 7.4A1.6 1.6 0 0 1 5 19.4V4.6z"/>
+          </svg>
+        </div>
         <div class="brand-text">
-          <span class="brand-title">КиноБаза 100</span>
+          <span class="brand-title">Kinoshki</span>
           <span class="brand-sub">Кинопоиск • IMDb • Облако</span>
         </div>
       </button>
@@ -1258,7 +926,11 @@
           <span id="themeIcon">☀️</span>
         </button>
         <div class="profile-wrap" id="authHeaderSlot">
-          <button id="openAuthBtn" class="pill-btn primary">Войти</button>
+          <button id="openAuthBtn" class="profile-pill" title="Настройки профиля">
+            <div class="avatar">K</div>
+            <span class="hide-sm">Профиль</span>
+            <span class="sync-dot local"></span>
+          </button>
         </div>
       </div>
     </div>
@@ -1279,7 +951,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div>© 2026 <strong>КиноБаза 100</strong> — Обложки Кинопоиска, фото актёров с IMDb и облачная синхронизация.</div>
+      <div>© 2026 <strong>Kinoshki</strong> — Обложки Кинопоиска, фото актёров с IMDb и облачная синхронизация.</div>
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="sync-dot local" id="footerSyncDot"></span>
         <span id="footerSyncText">Локальный режим</span>
@@ -1289,11 +961,11 @@
 
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <!-- MODAL 1: ACCOUNT & SYNC DIAGNOSTICS -->
+  <!-- MODAL 1: PROFILE SETTINGS & CLOUD ACCOUNT -->
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal wide">
       <div class="modal-head">
-        <h2 class="modal-title" id="authModalTitle">Облачный аккаунт</h2>
+        <h2 class="modal-title" id="authModalTitle">Настройки профиля</h2>
         <button class="modal-close" data-close-modal="authModal" aria-label="Закрыть">✕</button>
       </div>
       <div id="authModalBody"></div>
@@ -1866,12 +1538,24 @@ service cloud.firestore {
     const KEYS = {
       RATINGS: 'kb100_ratings_v3',
       CUSTOM_FILMS: 'kb100_custom_films_v3',
+      PROFILE: 'kinoshki_profile_v1',
       KP_KEY: 'kb100_kp_api_key_v3',
       FB_CONFIG: 'kb100_firebase_config_v3',
       THEME: 'kb100_theme_v3',
       PEOPLE_CACHE: 'kinobaza_imdb_people_v1',
       TRANSLATE_CACHE: 'kinobaza_ru_translate_v1'
     };
+
+    const AVATAR_PRESETS = [
+      { id: 'p1', emoji: '🎬', bg: 'linear-gradient(135deg, #0a84ff, #5e5ce6)' },
+      { id: 'p2', emoji: '🍿', bg: 'linear-gradient(135deg, #ff5500, #ff9f0a)' },
+      { id: 'p3', emoji: '🎥', bg: 'linear-gradient(135deg, #30d158, #00c7be)' },
+      { id: 'p4', emoji: '🌟', bg: 'linear-gradient(135deg, #f5c518, #ff6b00)' },
+      { id: 'p5', emoji: '🚀', bg: 'linear-gradient(135deg, #1d4ed8, #06b6d4)' },
+      { id: 'p6', emoji: '🦊', bg: 'linear-gradient(135deg, #ea580c, #dc2626)' },
+      { id: 'p7', emoji: '👾', bg: 'linear-gradient(135deg, #9333ea, #ec4899)' },
+      { id: 'p8', emoji: '🕶️', bg: 'linear-gradient(135deg, #1f2937, #4b5563)' }
+    ];
 
     const readLS = (k, fbVal) => {
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fbVal; } catch { return fbVal; }
@@ -1895,6 +1579,7 @@ service cloud.firestore {
       mySort: 'desc', // desc | asc | recent | title
       ratings: readLS(KEYS.RATINGS, {}),
       customFilms: readLS(KEYS.CUSTOM_FILMS, {}),
+      profile: readLS(KEYS.PROFILE, { nickname: '', avatar: '', updatedAt: 0 }),
       kpApiKey: readLS(KEYS.KP_KEY, ''),
       theme: readLS(KEYS.THEME, 'dark'),
       peopleCache: readLS(KEYS.PEOPLE_CACHE, {}),
@@ -1909,7 +1594,9 @@ service cloud.firestore {
       lastSyncAt: null,
       authTab: 'login',
       authError: '',
-      authInfo: ''
+      authInfo: '',
+      showCloudLoginForm: false,
+      draftProfile: null
     };
 
     let fb = { app: null, auth: null, db: null, modAuth: null, modFs: null, unsubSnapshot: null };
@@ -2615,6 +2302,14 @@ service cloud.firestore {
     // =========================================================================
     // 6. ROCK-SOLID CLOUD SYNC ENGINE (TOMBSTONES + MERGE + DIAGNOSTICS)
     // =========================================================================
+    function mergeProfile(localProf, cloudProf) {
+      const l = localProf || { nickname: '', avatar: '', updatedAt: 0 };
+      const c = cloudProf || { nickname: '', avatar: '', updatedAt: 0 };
+      return (Number(c.updatedAt) || 0) >= (Number(l.updatedAt) || 0) && (c.nickname || c.avatar || c.updatedAt)
+        ? { nickname: c.nickname || '', avatar: c.avatar || '', updatedAt: Number(c.updatedAt) || 0 }
+        : { nickname: l.nickname || '', avatar: l.avatar || '', updatedAt: Number(l.updatedAt) || 0 };
+    }
+
     function mergeStates(localSt, cloudSt) {
       const mergedRatings = { ...(localSt.ratings || {}) };
       Object.entries(cloudSt.ratings || {}).forEach(([id, cRec]) => {
@@ -2634,7 +2329,46 @@ service cloud.firestore {
         }
       });
 
-      return { ratings: mergedRatings, customFilms: mergedFilms };
+      const mergedProfile = mergeProfile(localSt.profile, cloudSt.profile);
+      return { ratings: mergedRatings, customFilms: mergedFilms, profile: mergedProfile };
+    }
+
+    function getEffectiveProfile() {
+      const customNick = (state.profile?.nickname || '').trim();
+      const authName = state.user?.displayName || (state.user?.email ? state.user.email.split('@')[0] : '');
+      const displayName = customNick || authName || 'Киноман';
+
+      const rawAvatar = (state.profile?.avatar || '').trim();
+      let avatarType = 'initials'; // image | preset | initials
+      let avatarValue = getInitials(displayName);
+      let presetObj = null;
+
+      if (rawAvatar.startsWith('preset:')) {
+        const pid = rawAvatar.slice(7);
+        const found = AVATAR_PRESETS.find((p) => p.id === pid);
+        if (found) {
+          avatarType = 'preset';
+          presetObj = found;
+        }
+      } else if (rawAvatar) {
+        avatarType = 'image';
+        avatarValue = rawAvatar;
+      } else if (state.user?.photoURL) {
+        avatarType = 'image';
+        avatarValue = state.user.photoURL;
+      }
+
+      return { displayName, avatarType, avatarValue, presetObj, rawAvatar };
+    }
+
+    function renderAvatarInner(eff) {
+      if (eff.avatarType === 'preset' && eff.presetObj) {
+        return `<span style="width:100%;height:100%;background:${eff.presetObj.bg};display:flex;align-items:center;justify-content:center;">${eff.presetObj.emoji}</span>`;
+      }
+      if (eff.avatarType === 'image') {
+        return `<img src="${esc(eff.avatarValue)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">${esc(getInitials(eff.displayName))}</span>`;
+      }
+      return esc(eff.avatarValue);
     }
 
     function setSyncStatus(status, errText = '') {
@@ -2761,23 +2495,26 @@ service cloud.firestore {
 
       try {
         const snap = await getDoc(ref);
-        const cloudData = snap.exists() ? snap.data() : { ratings: {}, customFilms: {} };
+        const cloudData = snap.exists() ? snap.data() : { ratings: {}, customFilms: {}, profile: {} };
         const merged = mergeStates(
-          { ratings: state.ratings, customFilms: state.customFilms },
-          { ratings: cloudData.ratings || {}, customFilms: cloudData.customFilms || {} }
+          { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
+          { ratings: cloudData.ratings || {}, customFilms: cloudData.customFilms || {}, profile: cloudData.profile || {} }
         );
 
         state.ratings = merged.ratings;
         state.customFilms = merged.customFilms;
+        state.profile = merged.profile;
         if (!state.kpApiKey && cloudData.kpApiKey) state.kpApiKey = cloudData.kpApiKey;
 
         writeLS(KEYS.RATINGS, state.ratings);
         writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+        writeLS(KEYS.PROFILE, state.profile);
         writeLS(KEYS.KP_KEY, state.kpApiKey);
 
         const payload = sanitizeForFirestore({
           ratings: state.ratings,
           customFilms: state.customFilms,
+          profile: state.profile,
           kpApiKey: state.kpApiKey || '',
           updatedAt: Date.now()
         });
@@ -2805,16 +2542,18 @@ service cloud.firestore {
         if (!docSnap.exists()) return;
         const d = docSnap.data();
         const merged = mergeStates(
-          { ratings: state.ratings, customFilms: state.customFilms },
-          { ratings: d.ratings || {}, customFilms: d.customFilms || {} }
+          { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
+          { ratings: d.ratings || {}, customFilms: d.customFilms || {}, profile: d.profile || {} }
         );
         state.ratings = merged.ratings;
         state.customFilms = merged.customFilms;
+        state.profile = merged.profile;
         state.cloudRatingsCount = Object.values(d.ratings || {}).filter((r) => r && !r.deleted && typeof r.score === 'number').length;
         state.lastSyncAt = new Date();
 
         writeLS(KEYS.RATINGS, state.ratings);
         writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+        writeLS(KEYS.PROFILE, state.profile);
         updateBadges();
         setSyncStatus('synced');
         if (state.view === 'list') renderMain();
@@ -2826,8 +2565,10 @@ service cloud.firestore {
     async function persistState() {
       writeLS(KEYS.RATINGS, state.ratings);
       writeLS(KEYS.CUSTOM_FILMS, state.customFilms);
+      writeLS(KEYS.PROFILE, state.profile);
       writeLS(KEYS.KP_KEY, state.kpApiKey);
       updateBadges();
+      renderAuthHeader();
 
       if (!state.user || !fb.db || !fb.modFs) return;
       setSyncStatus('syncing');
@@ -2835,6 +2576,7 @@ service cloud.firestore {
         const payload = sanitizeForFirestore({
           ratings: state.ratings,
           customFilms: state.customFilms,
+          profile: state.profile,
           kpApiKey: state.kpApiKey || '',
           updatedAt: Date.now()
         });
@@ -2884,20 +2626,14 @@ service cloud.firestore {
     function renderAuthHeader() {
       const slot = document.getElementById('authHeaderSlot');
       if (!slot) return;
-      if (!state.user) {
-        slot.innerHTML = `<button id="openAuthBtn" class="pill-btn primary">Войти</button>`;
-        document.getElementById('openAuthBtn').onclick = () => openAuthModal();
-        return;
-      }
+      const eff = getEffectiveProfile();
 
-      const name = state.user.displayName || state.user.email || 'Аккаунт';
-      const photo = state.user.photoURL;
       slot.innerHTML = `
-        <button id="openProfileModalBtn" class="profile-pill" title="Аккаунт и диагностика синхронизации">
+        <button id="openProfileModalBtn" class="profile-pill" title="Настройки профиля">
           <div class="avatar">
-            ${photo ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer"/>` : esc(getInitials(name))}
+            ${renderAvatarInner(eff)}
           </div>
-          <span class="hide-sm" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(name.split(' ')[0])}</span>
+          <span class="hide-sm" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(eff.displayName)}</span>
           <span class="sync-dot ${state.syncStatus}"></span>
         </button>
       `;
@@ -2937,13 +2673,13 @@ service cloud.firestore {
             <span>Обложки Кинопоиска</span> • <span>Фото актёров IMDb</span> • <span>Шкала 0–100</span>
           </div>
           <h1 class="hero-title">Ваша личная энциклопедия кино.</h1>
-          <p class="hero-sub">Находите фильмы на русском и английском (например, «босс-молокосос» или «home 2015»), ставьте оценки 0–100 и синхронизируйте между устройствами.</p>
+          <p class="hero-sub">Находите фильмы и сериалы на русском и английском языках, ставьте оценки от 0 до 100 и синхронизируйте коллекцию между устройствами.</p>
           <form id="spotlightForm" class="spotlight-form">
             <div class="spotlight-box">
               <svg class="spotlight-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
               </svg>
-              <input id="spotlightInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}" placeholder="Поиск по Кинопоиску и IMDb (RU / EN)..." autocomplete="off" />
+              <input id="spotlightInput" class="spotlight-input" type="text" value="${esc(state.searchQuery)}" placeholder="Поиск фильмов и сериалов на Кинопоиске и IMDb..." autocomplete="off" />
               <span class="spotlight-kbd">/</span>
               <button type="button" id="spotlightClear" class="spotlight-clear ${state.searchQuery ? 'visible' : ''}" title="Очистить">✕</button>
               <button type="submit" class="spotlight-submit">Найти</button>
@@ -3373,8 +3109,33 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 8. ACCOUNT MODAL WITH TRANSPARENT SYNC DIAGNOSTICS & FIRESTORE RULES
+    // 8. PROFILE SETTINGS MODAL (NICKNAME, AVATAR UPLOAD/URL/PRESETS + CLOUD)
     // =========================================================================
+    function compressAvatarToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Некорректный формат изображения'));
+          img.onload = () => {
+            const size = 160;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function translateAuthError(err) {
       const code = err?.code || '';
       if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(code)) return 'Неверная почта или пароль.';
@@ -3388,6 +3149,11 @@ service cloud.firestore {
     function openAuthModal() {
       state.authError = '';
       state.authInfo = '';
+      state.showCloudLoginForm = false;
+      state.draftProfile = {
+        nickname: state.profile?.nickname || '',
+        avatar: state.profile?.avatar || ''
+      };
       renderAuthModalBody();
       openModal('authModal');
     }
@@ -3396,164 +3162,285 @@ service cloud.firestore {
       const body = document.getElementById('authModalBody');
       const titleEl = document.getElementById('authModalTitle');
 
-      // Logged-in Diagnostics View
-      if (state.user) {
-        titleEl.textContent = 'Профиль и синхронизация';
-        const localCount = getActiveRatingsEntries().length;
-        const shortUid = state.user.uid.slice(0, 8) + '…';
-        const timeStr = state.lastSyncAt ? state.lastSyncAt.toLocaleTimeString('ru-RU') : 'ещё не выполнялась';
-        const statusLabel = state.syncStatus === 'synced' ? 'Синхронизировано'
-          : state.syncStatus === 'syncing' ? 'Синхронизация...'
-          : state.syncStatus === 'error' ? 'Ошибка синхронизации'
-          : 'Локальный режим';
+      // Sub-view: Google / Email Cloud Sign-in Screen
+      if (!state.user && state.showCloudLoginForm) {
+        titleEl.textContent = 'Вход в облачный аккаунт';
+        if (!state.fbConfigured || !state.fbReady) {
+          body.innerHTML = `
+            <button type="button" id="backToProfileSettingsBtn" class="back-btn" style="margin-bottom:14px;">← Назад к профилю</button>
+            <div class="alert-box info">
+              <strong>Облако Firebase не подключено</strong><br/>
+              Подключите бесплатный проект Firebase, чтобы входить через Google или Email и переносить профиль и оценки между ПК и телефоном.
+            </div>
+            <button id="goSetupCloudBtn" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
+              Подключить бесплатный Firebase
+            </button>
+          `;
+          document.getElementById('backToProfileSettingsBtn').onclick = () => { state.showCloudLoginForm = false; renderAuthModalBody(); };
+          document.getElementById('goSetupCloudBtn').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
+          return;
+        }
 
         body.innerHTML = `
-          ${state.syncStatus === 'error' ? `<div class="alert-box error"><strong>Ошибка Firestore:</strong> ${esc(state.syncErrorText)}</div>` : ''}
+          <button type="button" id="backToProfileSettingsBtn" class="back-btn" style="margin-bottom:14px;">← Назад к профилю</button>
+          ${state.authError ? `<div class="alert-box error">${esc(state.authError)}</div>` : ''}
+          ${state.authInfo ? `<div class="alert-box success">${esc(state.authInfo)}</div>` : ''}
 
-          <div class="diag-card">
-            <div class="diag-row"><span style="color:var(--text-secondary);">Аккаунт</span><strong>${esc(state.user.email || state.user.displayName)}</strong></div>
-            <div class="diag-row"><span style="color:var(--text-secondary);">UID (сравните на ПК и телефоне)</span><code>${esc(shortUid)}</code></div>
-            <div class="diag-row">
-              <span style="color:var(--text-secondary);">Статус</span>
-              <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
-                <span class="sync-dot ${state.syncStatus}"></span>${statusLabel}
-              </span>
-            </div>
-            <div class="diag-row"><span style="color:var(--text-secondary);">Оценки</span><strong>Локально: ${localCount} • В облаке: ${state.cloudRatingsCount}</strong></div>
-            <div class="diag-row"><span style="color:var(--text-secondary);">Последняя синхронизация</span><span>${timeStr}</span></div>
+          <button id="googleSignInBtn" class="google-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span>Войти через Google</span>
+          </button>
+
+          <div class="divider">или по почте и паролю</div>
+
+          <div class="segmented">
+            <button type="button" class="seg-btn ${state.authTab === 'login' ? 'active' : ''}" id="tabLogin">Вход</button>
+            <button type="button" class="seg-btn ${state.authTab === 'register' ? 'active' : ''}" id="tabRegister">Регистрация</button>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
-            <button id="forceSyncBtn" class="pill-btn primary">Синхронизировать сейчас</button>
-            <button id="openCloudFromProfile" class="pill-btn">Настройки Firebase</button>
-            <button id="signOutBtn" class="pill-btn" style="color:var(--danger);">Выйти</button>
-          </div>
-
-          <div style="border-top:1px solid var(--border);padding-top:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:13px;">Правила Firestore (если оценки не переносятся)</strong>
-              <button id="copyRulesBtn" class="pill-btn" style="padding:5px 10px;font-size:12px;">Скопировать правила</button>
+          <form id="emailAuthForm">
+            <div class="form-group">
+              <label class="form-label" for="authEmail">Электронная почта</label>
+              <input id="authEmail" type="email" required class="text-input" placeholder="name@example.com" />
             </div>
-            <div class="code-box">${esc(FIRESTORE_RULES_SNIPPET)}</div>
+            <div class="form-group">
+              <label class="form-label" for="authPass">Пароль</label>
+              <input id="authPass" type="password" required minlength="6" class="text-input" placeholder="Минимум 6 символов" />
+            </div>
+            <button type="submit" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
+              ${state.authTab === 'login' ? 'Войти' : 'Создать аккаунт'}
+            </button>
+          </form>
+
+          <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px;">
+            <button id="forgotPassBtn" style="color:var(--accent);font-weight:600;">Забыли пароль?</button>
+            <button id="openCloudFromAuth" style="color:var(--text-tertiary);">Настройки Firebase</button>
           </div>
         `;
 
-        document.getElementById('forceSyncBtn').onclick = () => syncNow(false);
-        document.getElementById('openCloudFromProfile').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
-        document.getElementById('signOutBtn').onclick = () => signOutCloud();
-        document.getElementById('copyRulesBtn').onclick = () => copyText(FIRESTORE_RULES_SNIPPET, 'Правила Firestore скопированы!');
-        return;
-      }
+        document.getElementById('backToProfileSettingsBtn').onclick = () => { state.showCloudLoginForm = false; renderAuthModalBody(); };
+        document.getElementById('tabLogin').onclick = () => { state.authTab = 'login'; state.authError = ''; renderAuthModalBody(); };
+        document.getElementById('tabRegister').onclick = () => { state.authTab = 'register'; state.authError = ''; renderAuthModalBody(); };
+        document.getElementById('openCloudFromAuth').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
 
-      titleEl.textContent = 'Облачный аккаунт';
+        document.getElementById('googleSignInBtn').onclick = async () => {
+          state.authError = '';
+          const provider = new fb.modAuth.GoogleAuthProvider();
+          try {
+            await fb.modAuth.signInWithPopup(fb.auth, provider);
+            state.showCloudLoginForm = false;
+            showToast('Вход через Google выполнен');
+          } catch (err) {
+            if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+              await fb.modAuth.signInWithRedirect(fb.auth, provider);
+            } else {
+              state.authError = translateAuthError(err);
+              renderAuthModalBody();
+            }
+          }
+        };
 
-      if (!state.fbConfigured || !state.fbReady) {
-        body.innerHTML = `
-          <div class="alert-box info">
-            <strong>Облако Firebase не подключено</strong><br/>
-            Чтобы входить через Google или Email и переносить оценки между ПК и телефоном, подключите бесплатный проект Firebase.
-          </div>
-          <button id="goSetupCloudBtn" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
-            Подключить бесплатный Firebase
-          </button>
-        `;
-        document.getElementById('goSetupCloudBtn').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
-        return;
-      }
-
-      body.innerHTML = `
-        ${state.authError ? `<div class="alert-box error">${esc(state.authError)}</div>` : ''}
-        ${state.authInfo ? `<div class="alert-box success">${esc(state.authInfo)}</div>` : ''}
-
-        <button id="googleSignInBtn" class="google-btn">
-          <svg width="18" height="18" viewBox="0 0 48 48">
-            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
-            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
-          </svg>
-          <span>Войти через Google</span>
-        </button>
-
-        <div class="divider">или по почте и паролю</div>
-
-        <div class="segmented">
-          <button type="button" class="seg-btn ${state.authTab === 'login' ? 'active' : ''}" id="tabLogin">Вход</button>
-          <button type="button" class="seg-btn ${state.authTab === 'register' ? 'active' : ''}" id="tabRegister">Регистрация</button>
-        </div>
-
-        <form id="emailAuthForm">
-          <div class="form-group">
-            <label class="form-label" for="authEmail">Электронная почта</label>
-            <input id="authEmail" type="email" required class="text-input" placeholder="name@example.com" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="authPass">Пароль</label>
-            <input id="authPass" type="password" required minlength="6" class="text-input" placeholder="Минимум 6 символов" />
-          </div>
-          <button type="submit" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;">
-            ${state.authTab === 'login' ? 'Войти' : 'Создать аккаунт'}
-          </button>
-        </form>
-
-        <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px;">
-          <button id="forgotPassBtn" style="color:var(--accent);font-weight:600;">Забыли пароль?</button>
-          <button id="openCloudFromAuth" style="color:var(--text-tertiary);">Настройки Firebase</button>
-        </div>
-      `;
-
-      document.getElementById('tabLogin').onclick = () => { state.authTab = 'login'; state.authError = ''; renderAuthModalBody(); };
-      document.getElementById('tabRegister').onclick = () => { state.authTab = 'register'; state.authError = ''; renderAuthModalBody(); };
-      document.getElementById('openCloudFromAuth').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
-
-      document.getElementById('googleSignInBtn').onclick = async () => {
-        state.authError = '';
-        const provider = new fb.modAuth.GoogleAuthProvider();
-        try {
-          await fb.modAuth.signInWithPopup(fb.auth, provider);
-          showToast('Вход через Google выполнен');
-        } catch (err) {
-          if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-            await fb.modAuth.signInWithRedirect(fb.auth, provider);
-          } else {
+        document.getElementById('emailAuthForm').onsubmit = async (e) => {
+          e.preventDefault();
+          state.authError = '';
+          state.authInfo = '';
+          const email = document.getElementById('authEmail').value.trim();
+          const pass = document.getElementById('authPass').value;
+          try {
+            if (state.authTab === 'login') {
+              await fb.modAuth.signInWithEmailAndPassword(fb.auth, email, pass);
+              state.showCloudLoginForm = false;
+              showToast('Добро пожаловать!');
+            } else {
+              await fb.modAuth.createUserWithEmailAndPassword(fb.auth, email, pass);
+              state.showCloudLoginForm = false;
+              showToast('Аккаунт создан!');
+            }
+          } catch (err) {
             state.authError = translateAuthError(err);
             renderAuthModalBody();
           }
-        }
-      };
+        };
 
-      document.getElementById('emailAuthForm').onsubmit = async (e) => {
-        e.preventDefault();
-        state.authError = '';
-        state.authInfo = '';
-        const email = document.getElementById('authEmail').value.trim();
-        const pass = document.getElementById('authPass').value;
-        try {
-          if (state.authTab === 'login') {
-            await fb.modAuth.signInWithEmailAndPassword(fb.auth, email, pass);
-            showToast('Добро пожаловать!');
-          } else {
-            await fb.modAuth.createUserWithEmailAndPassword(fb.auth, email, pass);
-            showToast('Аккаунт создан!');
+        document.getElementById('forgotPassBtn').onclick = async () => {
+          const email = document.getElementById('authEmail')?.value.trim();
+          if (!email) { state.authError = 'Введите почту в поле выше.'; renderAuthModalBody(); return; }
+          try {
+            await fb.modAuth.sendPasswordResetEmail(fb.auth, email);
+            state.authInfo = `Письмо для сброса пароля отправлено на ${email}.`;
+            renderAuthModalBody();
+          } catch (err) {
+            state.authError = translateAuthError(err);
+            renderAuthModalBody();
           }
-        } catch (err) {
-          state.authError = translateAuthError(err);
+        };
+        return;
+      }
+
+      // Main View: Apple ID / macOS System Settings Profile Editor
+      titleEl.textContent = 'Настройки профиля';
+      if (!state.draftProfile) {
+        state.draftProfile = { nickname: state.profile?.nickname || '', avatar: state.profile?.avatar || '' };
+      }
+
+      const draft = state.draftProfile;
+      const previewName = draft.nickname.trim() || state.user?.displayName || (state.user?.email ? state.user.email.split('@')[0] : '') || 'Киноман';
+      let previewEff = { displayName: previewName, avatarType: 'initials', avatarValue: getInitials(previewName), presetObj: null };
+      if (draft.avatar.startsWith('preset:')) {
+        const found = AVATAR_PRESETS.find((p) => p.id === draft.avatar.slice(7));
+        if (found) previewEff = { displayName: previewName, avatarType: 'preset', avatarValue: '', presetObj: found };
+      } else if (draft.avatar.trim()) {
+        previewEff = { displayName: previewName, avatarType: 'image', avatarValue: draft.avatar.trim(), presetObj: null };
+      } else if (state.user?.photoURL) {
+        previewEff = { displayName: previewName, avatarType: 'image', avatarValue: state.user.photoURL, presetObj: null };
+      }
+
+      const localCount = getActiveRatingsEntries().length;
+      const statusLabel = state.syncStatus === 'synced' ? 'Синхронизировано'
+        : state.syncStatus === 'syncing' ? 'Синхронизация...'
+        : state.syncStatus === 'error' ? 'Ошибка синхронизации'
+        : 'Локальный режим';
+
+      const urlInputVal = draft.avatar && !draft.avatar.startsWith('preset:') && !draft.avatar.startsWith('data:') ? draft.avatar : '';
+
+      body.innerHTML = `
+        <div class="profile-hero-edit">
+          <label class="profile-avatar-xl" for="avatarFileInput" title="Нажмите, чтобы загрузить фото">
+            ${renderAvatarInner(previewEff)}
+          </label>
+          <input id="avatarFileInput" type="file" accept="image/*" style="display:none;" />
+          <div style="margin-top:12px;font-size:20px;font-weight:800;letter-spacing:-0.02em;">${esc(previewName)}</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+            ${state.user ? esc(state.user.email || state.user.displayName) : 'Локальный профиль'}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+            <label for="avatarFileInput" class="pill-btn" style="cursor:pointer;">Изменить фото</label>
+            ${draft.avatar ? `<button type="button" id="resetAvatarBtn" class="pill-btn">Сбросить аватар</button>` : ''}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="profileNickInput">Никнейм</label>
+          <input id="profileNickInput" type="text" maxlength="32" class="text-input" value="${esc(draft.nickname)}" placeholder="Введите ваш никнейм..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Готовые Apple-аватары</label>
+          <div class="avatar-presets-grid">
+            ${AVATAR_PRESETS.map((p) => `
+              <button type="button" class="avatar-preset-item ${draft.avatar === 'preset:' + p.id ? 'selected' : ''}"
+                      data-avatar-preset="${p.id}" style="background:${p.bg};" title="Выбрать аватар">
+                ${p.emoji}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="avatarUrlInput">Или прямая ссылка (URL) на картинку</label>
+          <div style="display:flex;gap:8px;">
+            <input id="avatarUrlInput" type="url" class="text-input" value="${esc(urlInputVal)}" placeholder="https://example.com/avatar.jpg" />
+            <button type="button" id="applyAvatarUrlBtn" class="pill-btn">Применить</button>
+          </div>
+        </div>
+
+        <button type="button" id="saveProfileBtn" class="pill-btn primary" style="width:100%;justify-content:center;padding:12px;margin-bottom:18px;">
+          Сохранить изменения
+        </button>
+
+        ${state.syncStatus === 'error' ? `<div class="alert-box error"><strong>Ошибка Firestore:</strong> ${esc(state.syncErrorText)}</div>` : ''}
+
+        <div class="ios-group">
+          <div class="ios-group-row">
+            <span style="color:var(--text-secondary);">Облачная синхронизация</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
+              <span class="sync-dot ${state.syncStatus}"></span>${statusLabel}
+            </span>
+          </div>
+          <div class="ios-group-row">
+            <span style="color:var(--text-secondary);">Оценки</span>
+            <strong>Локально: ${localCount}${state.user ? ` • В облаке: ${state.cloudRatingsCount}` : ''}</strong>
+          </div>
+          ${state.user ? `
+            <div class="ios-group-row">
+              <span style="color:var(--text-secondary);">UID аккаунта</span>
+              <code>${esc(state.user.uid.slice(0, 8))}…</code>
+            </div>
+          ` : ''}
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${state.user ? `<button type="button" id="forceSyncBtn" class="pill-btn">Синхронизировать сейчас</button>` : ''}
+            <button type="button" id="openCloudFromProfile" class="pill-btn">Подключение Firebase и API</button>
+          </div>
+          ${state.user
+            ? `<button type="button" id="signOutBtn" class="pill-btn" style="color:var(--danger);">Выйти из аккаунта</button>`
+            : `<button type="button" id="openCloudLoginBtn" class="pill-btn primary">Войти через Google / Email</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById('profileNickInput').oninput = (e) => {
+        state.draftProfile.nickname = e.target.value;
+      };
+
+      document.getElementById('avatarFileInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressAvatarToDataUrl(file);
+          state.draftProfile.avatar = dataUrl;
           renderAuthModalBody();
+          showToast('Фото загружено и сжато');
+        } catch (err) {
+          showToast(err.message || 'Ошибка загрузки фото', 'var(--danger)');
         }
       };
 
-      document.getElementById('forgotPassBtn').onclick = async () => {
-        const email = document.getElementById('authEmail')?.value.trim();
-        if (!email) { state.authError = 'Введите почту в поле выше.'; renderAuthModalBody(); return; }
-        try {
-          await fb.modAuth.sendPasswordResetEmail(fb.auth, email);
-          state.authInfo = `Письмо для сброса пароля отправлено на ${email}.`;
+      document.querySelectorAll('[data-avatar-preset]').forEach((btn) => {
+        btn.onclick = () => {
+          state.draftProfile.avatar = 'preset:' + btn.dataset.avatarPreset;
           renderAuthModalBody();
-        } catch (err) {
-          state.authError = translateAuthError(err);
-          renderAuthModalBody();
-        }
+        };
+      });
+
+      document.getElementById('applyAvatarUrlBtn').onclick = () => {
+        const url = document.getElementById('avatarUrlInput').value.trim();
+        if (!url) return showToast('Введите ссылку на изображение', 'var(--warning)');
+        state.draftProfile.avatar = url;
+        renderAuthModalBody();
       };
+
+      document.getElementById('resetAvatarBtn')?.addEventListener('click', () => {
+        state.draftProfile.avatar = '';
+        renderAuthModalBody();
+      });
+
+      document.getElementById('saveProfileBtn').onclick = async () => {
+        const nick = document.getElementById('profileNickInput').value.trim();
+        state.profile = {
+          nickname: nick,
+          avatar: state.draftProfile.avatar || '',
+          updatedAt: Date.now()
+        };
+        await persistState();
+        closeModal('authModal');
+        showToast('Профиль сохранён');
+      };
+
+      document.getElementById('forceSyncBtn')?.addEventListener('click', () => syncNow(false));
+      document.getElementById('openCloudFromProfile').onclick = () => { closeModal('authModal'); openModal('cloudSetupModal'); };
+      document.getElementById('signOutBtn')?.addEventListener('click', () => signOutCloud());
+      document.getElementById('openCloudLoginBtn')?.addEventListener('click', () => {
+        state.showCloudLoginForm = true;
+        renderAuthModalBody();
+      });
     }
 
     // =========================================================================
@@ -3563,11 +3450,12 @@ service cloud.firestore {
       const blob = new Blob([JSON.stringify({
         ratings: state.ratings,
         customFilms: state.customFilms,
+        profile: state.profile,
         exportedAt: new Date().toISOString()
       }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'kinobaza100-backup.json';
+      a.download = 'kinoshki-backup.json';
       a.click();
       showToast('Файл резервной копии скачан');
     }
@@ -3580,11 +3468,12 @@ service cloud.firestore {
         try {
           const data = JSON.parse(reader.result);
           const merged = mergeStates(
-            { ratings: state.ratings, customFilms: state.customFilms },
-            { ratings: data.ratings || {}, customFilms: data.customFilms || {} }
+            { ratings: state.ratings, customFilms: state.customFilms, profile: state.profile },
+            { ratings: data.ratings || {}, customFilms: data.customFilms || {}, profile: data.profile || {} }
           );
           state.ratings = merged.ratings;
           state.customFilms = merged.customFilms;
+          state.profile = merged.profile;
           persistState();
           renderMain();
           showToast('Оценки импортированы и синхронизированы');
