@@ -499,7 +499,16 @@
     .type-pill { padding: 4px 9px; border-radius: 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: rgba(7, 19, 26, 0.76); backdrop-filter: blur(10px); color: #e2f1f8; border: 1px solid rgba(255, 255, 255, 0.14); }
     .dub-pill { padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; background: rgba(45, 212, 191, 0.22); backdrop-filter: blur(10px); color: #99f6e4; border: 1px solid rgba(45, 212, 191, 0.35); }
     .card-bottom-badges { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .kp-badge { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; background: rgba(7, 19, 26, 0.78); backdrop-filter: blur(10px); color: #ff8a50; border: 1px solid rgba(255, 107, 43, 0.35); display: inline-flex; align-items: center; gap: 4px; }
+    .kp-badge { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; background: rgba(7, 19, 26, 0.82); backdrop-filter: blur(10px); color: #ff8a50; border: 1px solid rgba(255, 107, 43, 0.42); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .kp-badge.muted { color: var(--text-secondary); border-color: rgba(148, 210, 235, 0.22); }
+    .kp-badge.shiki { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+    .kp-badge-label { font-size: 10px; font-weight: 900; letter-spacing: 0.04em; opacity: 0.92; }
+    .kp-api-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; color: var(--text-secondary); }
+    .kp-api-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; font-size: 12px; font-weight: 600; color: var(--text); transition: all var(--transition); }
+    .kp-api-pill:hover { border-color: var(--kp); background: var(--surface-hover); }
+    .kp-api-panel { text-align: left; margin-top: 14px; padding: 18px 20px; border-radius: var(--radius-lg); background: var(--surface); backdrop-filter: blur(22px); border: 1px solid rgba(255, 107, 43, 0.36); box-shadow: var(--shadow-md); }
+    .kp-api-hint { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 8px; }
+    .kp-api-hint a { color: #ff8a50; text-decoration: underline; }
     .user-score-badge { padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
     .score-high { background: linear-gradient(135deg, #10b981, #059669); }
     .score-mid { background: linear-gradient(135deg, #3b82f6, #2563eb); }
@@ -793,7 +802,7 @@
   <main class="container" id="app"></main>
 
   <footer class="footer">
-    <div>© 2026 <strong>Kinoshki</strong> — Каталог фильмов, сериалов, мультфильмов и аниме • Оценки 0–100 • Shikimori (аниме)</div>
+    <div>© 2026 <strong>Kinoshki</strong> — База Кинопоиска и Shikimori (аниме) • Оценки 0–100</div>
     <div id="footerStatus">Локальное хранилище готово</div>
   </footer>
 
@@ -879,46 +888,46 @@
 
     const BUILTIN_RELATIONS = {
       'kp-111543': [
-        { id: 'kp-47237', kpId: 47237, title: 'Бэтмен: Начало', originalTitle: 'Batman Begins', type: 'movie', year: 2005, genres: ['Боевик', 'Фантастика', 'Драма'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Бэтмен: Начало' },
-        { id: 'kp-437410', kpId: 437410, title: 'Тёмный рыцарь: Возрождение легенды', originalTitle: 'The Dark Knight Rises', type: 'movie', year: 2012, genres: ['Боевик', 'Триллер', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Тёмный рыцарь: Возрождение легенды' }
+        { id: 'kp-47237', kpId: 47237, title: 'Бэтмен: Начало', originalTitle: 'Batman Begins', type: 'movie', year: 2005, kpRating: 7.9, genres: ['Боевик', 'Фантастика', 'Драма'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Бэтмен: Начало' },
+        { id: 'kp-437410', kpId: 437410, title: 'Тёмный рыцарь: Возрождение легенды', originalTitle: 'The Dark Knight Rises', type: 'movie', year: 2012, kpRating: 8.1, genres: ['Боевик', 'Триллер', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Тёмный рыцарь: Возрождение легенды' }
       ],
       'kp-258328': [
-        { id: 'kp-482', kpId: 482, title: 'История игрушек', originalTitle: 'Toy Story', type: 'movie', year: 1995, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'История игрушек' },
-        { id: 'kp-478', kpId: 478, title: 'История игрушек 2', originalTitle: 'Toy Story 2', type: 'movie', year: 1999, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'История игрушек 2' },
-        { id: 'kp-846824', kpId: 846824, title: 'История игрушек 4', originalTitle: 'Toy Story 4', type: 'movie', year: 2019, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'История игрушек 4' }
+        { id: 'kp-482', kpId: 482, title: 'История игрушек', originalTitle: 'Toy Story', type: 'movie', year: 1995, kpRating: 7.8, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'История игрушек' },
+        { id: 'kp-478', kpId: 478, title: 'История игрушек 2', originalTitle: 'Toy Story 2', type: 'movie', year: 1999, kpRating: 7.7, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'История игрушек 2' },
+        { id: 'kp-846824', kpId: 846824, title: 'История игрушек 4', originalTitle: 'Toy Story 4', type: 'movie', year: 2019, kpRating: 7.6, genres: ['Мультфильм', 'Комедия', 'Приключения'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'История игрушек 4' }
       ],
       'kp-841081': [
-        { id: 'kp-1046206', kpId: 1046206, title: 'Босс-молокосос 2', originalTitle: 'The Boss Baby: Family Business', type: 'movie', year: 2021, genres: ['Мультфильм', 'Комедия', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Босс-молокосос 2' }
+        { id: 'kp-1046206', kpId: 1046206, title: 'Босс-молокосос 2', originalTitle: 'The Boss Baby: Family Business', type: 'movie', year: 2021, kpRating: 6.5, genres: ['Мультфильм', 'Комедия', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Босс-молокосос 2' }
       ],
       'kp-430': [
-        { id: 'kp-5273', kpId: 5273, title: 'Шрэк 2', originalTitle: 'Shrek 2', type: 'movie', year: 2004, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек 2' },
-        { id: 'kp-84020', kpId: 84020, title: 'Шрэк Третий', originalTitle: 'Shrek the Third', type: 'movie', year: 2007, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек Третий' },
-        { id: 'kp-271806', kpId: 271806, title: 'Шрэк Навсегда', originalTitle: 'Shrek Forever After', type: 'movie', year: 2010, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек навсегда' },
-        { id: 'kp-195496', kpId: 195496, title: 'Кот в сапогах', originalTitle: 'Puss in Boots', type: 'movie', year: 2011, genres: ['Мультфильм', 'Приключения', 'Комедия'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Кот в сапогах (мультфильм, 2011)' }
+        { id: 'kp-5273', kpId: 5273, title: 'Шрэк 2', originalTitle: 'Shrek 2', type: 'movie', year: 2004, kpRating: 7.9, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек 2' },
+        { id: 'kp-84020', kpId: 84020, title: 'Шрэк Третий', originalTitle: 'Shrek the Third', type: 'movie', year: 2007, kpRating: 6.7, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек Третий' },
+        { id: 'kp-271806', kpId: 271806, title: 'Шрэк Навсегда', originalTitle: 'Shrek Forever After', type: 'movie', year: 2010, kpRating: 7.0, genres: ['Мультфильм', 'Фэнтези', 'Комедия'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Шрек навсегда' },
+        { id: 'kp-195496', kpId: 195496, title: 'Кот в сапогах', originalTitle: 'Puss in Boots', type: 'movie', year: 2011, kpRating: 7.1, genres: ['Мультфильм', 'Приключения', 'Комедия'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Кот в сапогах (мультфильм, 2011)' }
       ],
       'kp-328': [
-        { id: 'kp-278522', kpId: 278522, title: 'Хоббит: Нежданное путешествие', originalTitle: 'The Hobbit: An Unexpected Journey', type: 'movie', year: 2012, genres: ['Фэнтези', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Хоббит: Нежданное путешествие' },
-        { id: 'kp-312', kpId: 312, title: 'Властелин колец: Две крепости', originalTitle: 'The Lord of the Rings: The Two Towers', type: 'movie', year: 2002, genres: ['Фэнтези', 'Приключения', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Властелин колец: Две крепости' },
-        { id: 'kp-3498', kpId: 3498, title: 'Властелин колец: Возвращение короля', originalTitle: 'The Lord of the Rings: The Return of the King', type: 'movie', year: 2003, genres: ['Фэнтези', 'Приключения', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Властелин колец: Возвращение короля' }
+        { id: 'kp-278522', kpId: 278522, title: 'Хоббит: Нежданное путешествие', originalTitle: 'The Hobbit: An Unexpected Journey', type: 'movie', year: 2012, kpRating: 8.1, genres: ['Фэнтези', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Хоббит: Нежданное путешествие' },
+        { id: 'kp-312', kpId: 312, title: 'Властелин колец: Две крепости', originalTitle: 'The Lord of the Rings: The Two Towers', type: 'movie', year: 2002, kpRating: 8.6, genres: ['Фэнтези', 'Приключения', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Властелин колец: Две крепости' },
+        { id: 'kp-3498', kpId: 3498, title: 'Властелин колец: Возвращение короля', originalTitle: 'The Lord of the Rings: The Return of the King', type: 'movie', year: 2003, kpRating: 8.7, genres: ['Фэнтези', 'Приключения', 'Драма'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Властелин колец: Возвращение короля' }
       ],
       'kp-689': [
-        { id: 'kp-797840', kpId: 797840, title: 'Фантастические твари и где они обитают', originalTitle: 'Fantastic Beasts and Where to Find Them', type: 'movie', year: 2016, genres: ['Фэнтези', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Фантастические твари и где они обитают' },
-        { id: 'kp-688', kpId: 688, title: 'Гарри Поттер и Тайная комната', originalTitle: 'Harry Potter and the Chamber of Secrets', type: 'movie', year: 2002, genres: ['Фэнтези', 'Приключения', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Гарри Поттер и Тайная комната (фильм)' },
-        { id: 'kp-322', kpId: 322, title: 'Гарри Поттер и узник Азкабана', originalTitle: 'Harry Potter and the Prisoner of Azkaban', type: 'movie', year: 2004, genres: ['Фэнтези', 'Приключения', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Гарри Поттер и узник Азкабана (фильм)' }
+        { id: 'kp-797840', kpId: 797840, title: 'Фантастические твари и где они обитают', originalTitle: 'Fantastic Beasts and Where to Find Them', type: 'movie', year: 2016, kpRating: 7.6, genres: ['Фэнтези', 'Приключения'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Фантастические твари и где они обитают' },
+        { id: 'kp-688', kpId: 688, title: 'Гарри Поттер и Тайная комната', originalTitle: 'Harry Potter and the Chamber of Secrets', type: 'movie', year: 2002, kpRating: 8.1, genres: ['Фэнтези', 'Приключения', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Гарри Поттер и Тайная комната (фильм)' },
+        { id: 'kp-322', kpId: 322, title: 'Гарри Поттер и узник Азкабана', originalTitle: 'Harry Potter and the Prisoner of Azkaban', type: 'movie', year: 2004, kpRating: 8.2, genres: ['Фэнтези', 'Приключения', 'Семейный'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Гарри Поттер и узник Азкабана (фильм)' }
       ],
       'kp-301': [
-        { id: 'kp-299', kpId: 299, title: 'Матрица: Перезагрузка', originalTitle: 'The Matrix Reloaded', type: 'movie', year: 2003, genres: ['Фантастика', 'Боевик'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Матрица: Перезагрузка' },
-        { id: 'kp-316', kpId: 316, title: 'Матрица: Революция', originalTitle: 'The Matrix Revolutions', type: 'movie', year: 2003, genres: ['Фантастика', 'Боевик'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Матрица: Революция' }
+        { id: 'kp-299', kpId: 299, title: 'Матрица: Перезагрузка', originalTitle: 'The Matrix Reloaded', type: 'movie', year: 2003, kpRating: 7.7, genres: ['Фантастика', 'Боевик'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Матрица: Перезагрузка' },
+        { id: 'kp-316', kpId: 316, title: 'Матрица: Революция', originalTitle: 'The Matrix Revolutions', type: 'movie', year: 2003, kpRating: 7.6, genres: ['Фантастика', 'Боевик'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Матрица: Революция' }
       ],
-      'kp-41519': [{ id: 'kp-41520', kpId: 41520, title: 'Брат 2', originalTitle: 'Брат 2', type: 'movie', year: 2000, genres: ['Боевик', 'Криминал', 'Драма'], isEnglish: false, relationType: 'sequel', wikiPageTitle: 'Брат 2' }],
-      'kp-409424': [{ id: 'kp-4540126', kpId: 4540126, title: 'Дюна: Часть вторая', originalTitle: 'Dune: Part Two', type: 'movie', year: 2024, genres: ['Фантастика', 'Драма', 'Приключения'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Дюна: Часть вторая' }],
+      'kp-41519': [{ id: 'kp-41520', kpId: 41520, title: 'Брат 2', originalTitle: 'Брат 2', type: 'movie', year: 2000, kpRating: 8.2, genres: ['Боевик', 'Криминал', 'Драма'], isEnglish: false, relationType: 'sequel', wikiPageTitle: 'Брат 2' }],
+      'kp-409424': [{ id: 'kp-4540126', kpId: 4540126, title: 'Дюна: Часть вторая', originalTitle: 'Dune: Part Two', type: 'movie', year: 2024, kpRating: 8.2, genres: ['Фантастика', 'Драма', 'Приключения'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'Дюна: Часть вторая' }],
       'kp-404900': [
-        { id: 'kp-796660', kpId: 796660, title: 'Лучше звоните Солу', originalTitle: 'Better Call Saul', type: 'series', year: 2015, genres: ['Драма', 'Криминал'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Лучше звоните Солу' },
-        { id: 'kp-1210481', kpId: 1210481, title: 'El Camino: Во все тяжкие', originalTitle: 'El Camino: A Breaking Bad Movie', type: 'movie', year: 2019, genres: ['Драма', 'Криминал', 'Триллер'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'El Camino' }
+        { id: 'kp-796660', kpId: 796660, title: 'Лучше звоните Солу', originalTitle: 'Better Call Saul', type: 'series', year: 2015, kpRating: 8.4, genres: ['Драма', 'Криминал'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Лучше звоните Солу' },
+        { id: 'kp-1210481', kpId: 1210481, title: 'El Camino: Во все тяжкие', originalTitle: 'El Camino: A Breaking Bad Movie', type: 'movie', year: 2019, kpRating: 7.3, genres: ['Драма', 'Криминал', 'Триллер'], isEnglish: true, relationType: 'sequel', wikiPageTitle: 'El Camino' }
       ],
-      'kp-464963': [{ id: 'kp-1316601', kpId: 1316601, title: 'Дом Дракона', originalTitle: 'House of the Dragon', type: 'series', year: 2022, genres: ['Фэнтези', 'Драма', 'Боевик'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Дом Дракона' }],
-      'kp-1100777': [{ id: 'kp-1449650', kpId: 1449650, title: 'Поколение «Ви»', originalTitle: 'Gen V', type: 'series', year: 2023, genres: ['Фантастика', 'Боевик', 'Комедия'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Поколение «Ви»' }],
-      'kp-1143242': [{ id: 'kp-5128831', kpId: 5128831, title: 'Джентльмены', originalTitle: 'The Gentlemen', type: 'series', year: 2024, genres: ['Криминал', 'Комедия', 'Боевик'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Джентльмены (сериал)' }]
+      'kp-464963': [{ id: 'kp-1316601', kpId: 1316601, title: 'Дом Дракона', originalTitle: 'House of the Dragon', type: 'series', year: 2022, kpRating: 8.1, genres: ['Фэнтези', 'Драма', 'Боевик'], isEnglish: true, relationType: 'prequel', wikiPageTitle: 'Дом Дракона' }],
+      'kp-1100777': [{ id: 'kp-1449650', kpId: 1449650, title: 'Поколение «Ви»', originalTitle: 'Gen V', type: 'series', year: 2023, kpRating: 7.4, genres: ['Фантастика', 'Боевик', 'Комедия'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Поколение «Ви»' }],
+      'kp-1143242': [{ id: 'kp-5128831', kpId: 5128831, title: 'Джентльмены', originalTitle: 'The Gentlemen', type: 'series', year: 2024, kpRating: 7.7, genres: ['Криминал', 'Комедия', 'Боевик'], isEnglish: true, relationType: 'spinoff', wikiPageTitle: 'Джентльмены (сериал)' }]
     };
 
     const BUILTIN_WIKI_MAP = {
@@ -998,7 +1007,11 @@
       CUSTOM_DUBS: 'kinoshki_custom_dubs_v4',
       CUSTOM_CAST: 'kinoshki_custom_cast_v4',
       RELATIONS_CACHE: 'kinoshki_relations_cache_v4',
-      CUSTOM_RELATIONS: 'kinoshki_custom_relations_v4'
+      CUSTOM_RELATIONS: 'kinoshki_custom_relations_v4',
+      KP_API_KEY: 'kinoshki_kp_api_key_v1',
+      KP_PROVIDER: 'kinoshki_kp_provider_v1',
+      KP_RATING_CACHE: 'kinoshki_kp_rating_cache_v1',
+      KP_DETAIL_CACHE: 'kinoshki_kp_detail_cache_v1'
     };
 
     const ACCENT_THEMES = [
@@ -1082,7 +1095,14 @@
       customCast: readLS(STORAGE_KEYS.CUSTOM_CAST, {}),
       relationsCache: readLS(STORAGE_KEYS.RELATIONS_CACHE, {}),
       customRelations: readLS(STORAGE_KEYS.CUSTOM_RELATIONS, {}),
-      addPreview: { title: '', originalTitle: '', type: 'movie', year: 2025, genres: 'Драма, Фантастика', posterUrl: '', isEnglish: true, seasonsCount: 1, episodesPerSeason: 8 }
+      kpApiKey: localStorage.getItem(STORAGE_KEYS.KP_API_KEY) || '',
+      kpProvider: localStorage.getItem(STORAGE_KEYS.KP_PROVIDER) || 'auto',
+      kpRatingCache: readLS(STORAGE_KEYS.KP_RATING_CACHE, {}),
+      kpDetailCache: readLS(STORAGE_KEYS.KP_DETAIL_CACHE, {}),
+      showKpApiModal: false,
+      kpApiTesting: false,
+      kpSearchError: '',
+      addPreview: { title: '', originalTitle: '', type: 'movie', year: 2025, kpRating: '', kpId: '', genres: 'Драма, Фантастика', posterUrl: '', isEnglish: true, seasonsCount: 1, episodesPerSeason: 8 }
     };
 
     function copyTextSafe(text, successMsg = 'Скопировано') {
@@ -1598,12 +1618,612 @@
         renderApp();
         return;
       }
-      showToast(item.type === 'series' ? 'Обновляем обложку и количество серий...' : 'Обновляем обложку...');
+      showToast(item.type === 'series' ? 'Обновляем данные Кинопоиска, обложку и серии...' : 'Обновляем данные Кинопоиска и обложку...');
       const tasks = [hydrateWikiMetadataForItem(item, { force: true, deep: true })];
+      if (hasKpApiKey()) tasks.push(hydrateKinopoiskForItem(item, { force: true, deep: true }));
       if (item.type === 'series') tasks.push(hydrateSeriesEpisodesAndCast(item, { force: true }));
       await Promise.allSettled(tasks);
       showToast('Данные обновлены');
       renderApp();
+    }
+
+    /* =========================================================================
+       4D. KINOPOISK DATABASE API (SEARCH, RATINGS, DETAILS, SEASONS, STAFF)
+       ========================================================================= */
+    const hydratingKpIds = new Set();
+
+    function parseKpRatingValue(val) {
+      if (val == null || val === '') return 0;
+      const str = String(val).trim();
+      if (!str || str === 'null' || str.includes('%')) return 0;
+      const num = Number(str.replace(',', '.'));
+      if (!Number.isFinite(num) || num <= 0 || num > 10) return 0;
+      return Math.round(num * 10) / 10;
+    }
+
+    function formatKpRating(val) {
+      const n = parseKpRatingValue(val);
+      return n > 0 ? n.toFixed(1) : '';
+    }
+
+    function getKpIdForTitle(item) {
+      if (!item) return null;
+      if (item.kpId && Number(item.kpId) > 0) return Number(item.kpId);
+      const cached = state.kpRatingCache[item.id];
+      if (cached?.kpId && Number(cached.kpId) > 0) return Number(cached.kpId);
+      if (typeof item.id === 'string' && /^kp-\d+$/.test(item.id)) return Number(item.id.slice(3));
+      return null;
+    }
+
+    function getKpRatingForTitle(item) {
+      if (!item) return 0;
+      const cached = state.kpRatingCache[item.id];
+      if (cached && parseKpRatingValue(cached.rating) > 0) return parseKpRatingValue(cached.rating);
+      if (parseKpRatingValue(item.kpRating) > 0) return parseKpRatingValue(item.kpRating);
+      const kpId = getKpIdForTitle(item);
+      if (kpId) {
+        const byKp = state.kpRatingCache[`kp-${kpId}`];
+        if (byKp && parseKpRatingValue(byKp.rating) > 0) return parseKpRatingValue(byKp.rating);
+        const inB = BUILTIN_CATALOG.find(x => x.kpId === kpId);
+        if (inB && parseKpRatingValue(inB.kpRating) > 0) return parseKpRatingValue(inB.kpRating);
+      }
+      return 0;
+    }
+
+    function renderKpBadgeHtml(item, { showEmpty = true, detailed = false } = {}) {
+      if (!item) return '';
+      const isShikiOnly = String(item.id || '').startsWith('shiki-') && !getKpIdForTitle(item);
+      if (isShikiOnly) {
+        const shikiScore = parseKpRatingValue(item.kpRating);
+        const kpCached = parseKpRatingValue(state.kpRatingCache[item.id]?.rating);
+        if (detailed) {
+          return `${kpCached > 0 ? `<span class="kp-badge" data-kp-badge="${escapeHtml(item.id)}" title="Рейтинг Кинопоиска: ${kpCached.toFixed(1)}">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">КП</span> ${kpCached.toFixed(1)}</span>` : ''}${shikiScore > 0 ? `<span class="kp-badge shiki" title="Рейтинг Shikimori">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">Shiki</span> ${shikiScore.toFixed(1)}</span>` : ''}`;
+        }
+        if (kpCached > 0) {
+          return `<span class="kp-badge" data-kp-badge="${escapeHtml(item.id)}" title="Рейтинг Кинопоиска: ${kpCached.toFixed(1)}">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">КП</span> ${kpCached.toFixed(1)}</span>`;
+        }
+        return shikiScore > 0
+          ? `<span class="kp-badge shiki" title="Рейтинг Shikimori">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">Shiki</span> ${shikiScore.toFixed(1)}</span>`
+          : (showEmpty ? '<span></span>' : '');
+      }
+
+      const kpVal = getKpRatingForTitle(item);
+      if (kpVal > 0) {
+        return `<span class="kp-badge" data-kp-badge="${escapeHtml(item.id)}" title="Рейтинг Кинопоиска: ${kpVal.toFixed(1)}">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">КП</span> ${kpVal.toFixed(1)}</span>`;
+      }
+      if (!showEmpty) return '';
+      return `<span class="kp-badge muted" data-kp-badge="${escapeHtml(item.id)}" title="Рейтинг Кинопоиска">${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">КП</span> —</span>`;
+    }
+
+    function applyKpRatingToDom(titleId, rating) {
+      const val = parseKpRatingValue(rating);
+      if (!val) return;
+      const safeId = (window.CSS && CSS.escape) ? CSS.escape(titleId) : titleId.replace(/"/g, '\\"');
+      document.querySelectorAll(`[data-kp-badge="${safeId}"]`).forEach(el => {
+        el.classList.remove('muted', 'shiki');
+        el.title = `Рейтинг Кинопоиска: ${val.toFixed(1)}`;
+        el.innerHTML = `${icon('starFill', 'sf-icon-sm')} <span class="kp-badge-label">КП</span> ${val.toFixed(1)}`;
+      });
+    }
+
+    function hasKpApiKey() {
+      return Boolean((state.kpApiKey || '').trim());
+    }
+
+    function detectKpProvider(key = state.kpApiKey, preferred = state.kpProvider) {
+      if (preferred === 'unofficial' || preferred === 'poiskkino') return preferred;
+      const clean = String(key || '').trim();
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean)) return 'unofficial';
+      return 'poiskkino';
+    }
+
+    function getKpProviderLabel() {
+      const p = detectKpProvider();
+      return p === 'unofficial' ? 'kinopoiskapiunofficial.tech' : 'poiskkino.dev / kinopoisk.dev';
+    }
+
+    async function kpFetchUnofficial(path, key = state.kpApiKey) {
+      return fetch(`https://kinopoiskapiunofficial.tech${path}`, {
+        headers: { 'X-API-KEY': String(key || '').trim(), 'Content-Type': 'application/json' }
+      });
+    }
+
+    async function kpFetchPoiskKino(path, key = state.kpApiKey) {
+      const headers = { 'X-API-KEY': String(key || '').trim(), 'accept': 'application/json' };
+      try {
+        const res = await fetch(`https://api.poiskkino.dev${path}`, { headers });
+        if (res.ok || res.status === 401 || res.status === 403 || res.status === 429) return res;
+      } catch (e) {}
+      return fetch(`https://api.kinopoisk.dev${path}`, { headers });
+    }
+
+    function normalizeKpGenre(name) {
+      const s = String(name || '').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    }
+
+    function mapKpRelationType(rel) {
+      const r = String(rel || '').toUpperCase();
+      if (r.includes('PREQUEL')) return 'prequel';
+      if (r.includes('SEQUEL')) return 'sequel';
+      if (r.includes('REMAKE')) return 'remake';
+      if (r.includes('SPIN')) return 'spinoff';
+      return 'related';
+    }
+
+    function mapUnofficialFilmToItem(f) {
+      const kpId = Number(f.kinopoiskId || f.filmId);
+      if (!kpId) return null;
+      const isSeries = Boolean(f.serial) || ['TV_SERIES', 'MINI_SERIES', 'TV_SHOW'].includes(String(f.type || '').toUpperCase());
+      const genresRaw = (f.genres || []).map(g => normalizeKpGenre(typeof g === 'string' ? g : g.genre)).filter(Boolean);
+      const countries = (f.countries || []).map(c => (typeof c === 'string' ? c : c.country)).filter(Boolean);
+      const kpRating = parseKpRatingValue(f.ratingKinopoisk ?? f.rating);
+      const yearNum = Number(String(f.year || '').slice(0, 4)) || '';
+      let duration = '';
+      if (typeof f.filmLength === 'number' && f.filmLength > 0) duration = `${f.filmLength} мин`;
+      else if (typeof f.filmLength === 'string' && f.filmLength.includes(':')) {
+        const [h, m] = f.filmLength.split(':').map(Number);
+        if (Number.isFinite(h) && Number.isFinite(m)) duration = `${h * 60 + m} мин`;
+      }
+      const id = `kp-${kpId}`;
+      const posterUrl = f.posterUrl || f.posterUrlPreview || `https://kinopoiskapiunofficial.tech/images/posters/kp/${kpId}.jpg`;
+      if (kpRating > 0) {
+        state.kpRatingCache[id] = { rating: kpRating, kpId, updatedAt: Date.now() };
+      }
+      return {
+        id,
+        kpId,
+        title: f.nameRu || f.nameEn || f.nameOriginal || `Фильм #${kpId}`,
+        originalTitle: f.nameOriginal || f.nameEn || '',
+        type: isSeries ? 'series' : 'movie',
+        year: yearNum,
+        kpRating,
+        country: countries.slice(0, 2).join(', '),
+        duration,
+        genres: genresRaw.length ? genresRaw.slice(0, 5) : [isSeries ? 'Сериал' : 'Фильм'],
+        isEnglish: countries.some(c => /США|Великобритания|Канада|Австралия/i.test(c)),
+        posterUrl,
+        colors: ['#0f2942', '#2563eb', '#10b981'],
+        plot: f.description || f.shortDescription || 'Описание загружается с Кинопоиска.',
+        cast: [],
+        dubCast: [],
+        crew: []
+      };
+    }
+
+    function mapPoiskKinoDocToItem(d) {
+      const kpId = Number(d.id);
+      if (!kpId) return null;
+      const t = String(d.type || '').toLowerCase();
+      const isSeries = Boolean(d.isSeries) || t === 'tv-series' || t === 'animated-series' || t === 'mini-series';
+      const genresRaw = (d.genres || []).map(g => normalizeKpGenre(typeof g === 'string' ? g : g.name)).filter(Boolean);
+      if ((t === 'cartoon' || t === 'animated-series') && !genresRaw.includes('Мультфильм')) genresRaw.unshift('Мультфильм');
+      if (t === 'anime' && !genresRaw.includes('Аниме')) genresRaw.unshift('Аниме');
+      const countries = (d.countries || []).map(c => (typeof c === 'string' ? c : c.name)).filter(Boolean);
+      const kpRating = parseKpRatingValue(d.rating?.kp ?? d.rating);
+      const duration = d.movieLength ? `${d.movieLength} мин` : (d.seriesLength ? `${d.seriesLength} мин/сер.` : '');
+      const id = `kp-${kpId}`;
+      const posterUrl = d.poster?.url || d.poster?.previewUrl || `https://kinopoiskapiunofficial.tech/images/posters/kp/${kpId}.jpg`;
+      if (kpRating > 0) {
+        state.kpRatingCache[id] = { rating: kpRating, kpId, updatedAt: Date.now() };
+      }
+      const seasons = Array.isArray(d.seasonsInfo) && d.seasonsInfo.length
+        ? d.seasonsInfo
+            .filter(s => s && Number(s.number) > 0)
+            .map(s => ({ num: Number(s.number), title: `Сезон ${s.number}`, episodes: Number(s.episodesCount) || 8, episodeTitles: {} }))
+            .sort((a, b) => a.num - b.num)
+        : [];
+      return {
+        id,
+        kpId,
+        title: d.name || d.alternativeName || d.enName || `Фильм #${kpId}`,
+        originalTitle: d.alternativeName || d.enName || '',
+        type: isSeries ? 'series' : 'movie',
+        year: Number(d.year) || '',
+        kpRating,
+        country: countries.slice(0, 2).join(', '),
+        duration,
+        genres: genresRaw.length ? genresRaw.slice(0, 5) : [isSeries ? 'Сериал' : 'Фильм'],
+        isEnglish: countries.some(c => /США|Великобритания|Канада|Австралия/i.test(c)),
+        posterUrl,
+        colors: ['#0f2942', '#2563eb', '#10b981'],
+        plot: d.description || d.shortDescription || 'Описание загружается с Кинопоиска.',
+        defaultSeasons: seasons,
+        cast: [],
+        dubCast: [],
+        crew: []
+      };
+    }
+
+    async function searchKinopoiskDatabase(query, year = null) {
+      if (!hasKpApiKey()) return [];
+      state.kpSearchError = '';
+      const provider = detectKpProvider();
+      try {
+        if (provider === 'unofficial') {
+          const res = await kpFetchUnofficial(`/api/v2.1/films/search-by-keyword?keyword=${encodeURIComponent(query)}&page=1`);
+          if (res.status === 401 || res.status === 403) {
+            state.kpSearchError = 'Ключ API Кинопоиска отклонён (401). Проверьте ключ в настройках.';
+            return [];
+          }
+          if (res.status === 402 || res.status === 429) {
+            state.kpSearchError = 'Превышен дневной лимит запросов API Кинопоиска.';
+            return [];
+          }
+          if (!res.ok) return [];
+          const data = await res.json();
+          const films = Array.isArray(data?.films) ? data.films : [];
+          let mapped = films.map(mapUnofficialFilmToItem).filter(Boolean);
+          if (year) {
+            const exactYear = mapped.filter(x => Number(x.year) === Number(year));
+            if (exactYear.length) mapped = [...exactYear, ...mapped.filter(x => Number(x.year) !== Number(year))];
+          }
+          writeLS(STORAGE_KEYS.KP_RATING_CACHE, state.kpRatingCache);
+          return mapped.slice(0, 16);
+        } else {
+          const res = await kpFetchPoiskKino(`/v1.4/movie/search?query=${encodeURIComponent(query)}&limit=16`);
+          if (res.status === 401 || res.status === 403) {
+            state.kpSearchError = 'Ключ API Кинопоиска отклонён (401/403). Проверьте ключ в настройках.';
+            return [];
+          }
+          if (res.status === 429) {
+            state.kpSearchError = 'Превышен дневной лимит запросов API Кинопоиска.';
+            return [];
+          }
+          if (!res.ok) return [];
+          const data = await res.json();
+          const docs = Array.isArray(data?.docs) ? data.docs : [];
+          let mapped = docs.map(mapPoiskKinoDocToItem).filter(Boolean);
+          if (year) {
+            const exactYear = mapped.filter(x => Number(x.year) === Number(year));
+            if (exactYear.length) mapped = [...exactYear, ...mapped.filter(x => Number(x.year) !== Number(year))];
+          }
+          writeLS(STORAGE_KEYS.KP_RATING_CACHE, state.kpRatingCache);
+          return mapped.slice(0, 16);
+        }
+      } catch (e) {
+        console.warn('Kinopoisk search error:', e);
+        state.kpSearchError = 'Не удалось подключиться к API Кинопоиска.';
+        return [];
+      }
+    }
+
+    async function hydrateKinopoiskForItem(item, { force = false, deep = true } = {}) {
+      if (!item || !item.id || item.id === 'preview' || !hasKpApiKey() || hydratingKpIds.has(item.id)) return null;
+      const isShikiAnime = String(item.id).startsWith('shiki-');
+      const prevDetail = state.kpDetailCache[item.id] || {};
+      if (!force && prevDetail.fetchedAt && (!deep || prevDetail.deepFetched) && getKpRatingForTitle(item) > 0) {
+        return { kpRating: getKpRatingForTitle(item) };
+      }
+
+      hydratingKpIds.add(item.id);
+      try {
+        let kpId = getKpIdForTitle(item);
+        const provider = detectKpProvider();
+
+        // Если у тайтла нет kpId — находим его по названию и году в базе Кинопоиска
+        if (!kpId) {
+          const found = await searchKinopoiskDatabase(item.title || item.originalTitle, item.year || null);
+          const hit = found.find(x => item.year && x.year && Math.abs(Number(x.year) - Number(item.year)) <= 1) || found[0];
+          if (hit) {
+            kpId = hit.kpId;
+            if (hit.kpRating > 0) {
+              item.kpRating = hit.kpRating;
+              item.kpId = kpId;
+              state.kpRatingCache[item.id] = { rating: hit.kpRating, kpId, updatedAt: Date.now() };
+              applyKpRatingToDom(item.id, hit.kpRating);
+            }
+          }
+        }
+        if (!kpId) {
+          state.kpDetailCache[item.id] = { ...prevDetail, fetchedAt: Date.now(), deepFetched: deep };
+          writeLS(STORAGE_KEYS.KP_DETAIL_CACHE, state.kpDetailCache);
+          return null;
+        }
+
+        if (isShikiAnime && !deep) {
+          writeLS(STORAGE_KEYS.KP_RATING_CACHE, state.kpRatingCache);
+          return { kpRating: getKpRatingForTitle(item) };
+        }
+
+        if (provider === 'unofficial') {
+          const reqs = [kpFetchUnofficial(`/api/v2.2/films/${kpId}`).catch(() => null)];
+          if (deep && !isAnimeItem(item)) {
+            reqs.push(kpFetchUnofficial(`/api/v2.1/films/${kpId}/sequels_and_prequels`).catch(() => null));
+            reqs.push(kpFetchUnofficial(`/api/v1/staff?filmId=${kpId}`).catch(() => null));
+            if (item.type === 'series') reqs.push(kpFetchUnofficial(`/api/v2.2/films/${kpId}/seasons`).catch(() => null));
+          }
+          const [detRes, relRes, staffRes, seasRes] = await Promise.all(reqs);
+
+          if (detRes && detRes.ok) {
+            const d = await detRes.json();
+            const mapped = mapUnofficialFilmToItem(d);
+            if (mapped) {
+              item.kpId = kpId;
+              if (mapped.kpRating > 0) {
+                item.kpRating = mapped.kpRating;
+                state.kpRatingCache[item.id] = { rating: mapped.kpRating, kpId, updatedAt: Date.now() };
+                state.kpRatingCache[`kp-${kpId}`] = { rating: mapped.kpRating, kpId, updatedAt: Date.now() };
+                applyKpRatingToDom(item.id, mapped.kpRating);
+              }
+              if (!isAnimeItem(item)) {
+                if (mapped.plot && (!item.plot || item.plot.includes('загружается') || item.plot === 'Описание отсутствует.')) item.plot = mapped.plot;
+                if (mapped.country && !item.country) item.country = mapped.country;
+                if (mapped.duration && !item.duration) item.duration = mapped.duration;
+                if (mapped.originalTitle && !item.originalTitle) item.originalTitle = mapped.originalTitle;
+                if (mapped.genres?.length) {
+                  item.genres = mapped.genres;
+                  state.genreCache[item.id] = mapped.genres;
+                }
+                if (mapped.posterUrl && !state.customPosters[item.id] && !state.posterCache[item.id]) {
+                  state.posterCache[item.id] = mapped.posterUrl;
+                  applyWikiUpdatesToDom(item.id, mapped.posterUrl, mapped.genres);
+                }
+              }
+            }
+          }
+
+          if (relRes && relRes.ok) {
+            const rels = await relRes.json();
+            if (Array.isArray(rels) && rels.length) {
+              const items = rels.map(r => {
+                const ri = mapUnofficialFilmToItem(r);
+                if (!ri) return null;
+                ri.relationType = mapKpRelationType(r.relationType);
+                if (ri.posterUrl && !state.posterCache[ri.id]) state.posterCache[ri.id] = ri.posterUrl;
+                return ri;
+              }).filter(Boolean);
+              if (items.length) {
+                state.relationsCache[item.id] = { items, fetchedAt: Date.now() };
+                writeLS(STORAGE_KEYS.RELATIONS_CACHE, state.relationsCache);
+              }
+            }
+          }
+
+          if (staffRes && staffRes.ok) {
+            const staff = await staffRes.json();
+            if (Array.isArray(staff) && staff.length) {
+              const cast = [], dubCast = [], crew = [];
+              staff.forEach(p => {
+                const name = p.nameRu || p.nameEn || '';
+                if (!name) return;
+                if (p.posterUrl && !state.personCache[name]) state.personCache[name] = p.posterUrl;
+                const prof = String(p.professionKey || '').toUpperCase();
+                if (prof === 'ACTOR' && cast.length < 40) {
+                  cast.push({ name, role: p.description || 'Актёр' });
+                } else if (prof === 'VOICE_DIRECTOR' || prof === 'VOICE') {
+                  if (dubCast.length < 30) dubCast.push({ name, role: p.description || 'Дубляж', dubsFor: 'Русский дубляж' });
+                } else if (crew.length < 25) {
+                  const roleRu = p.professionText ? String(p.professionText).replace(/ы$/i, '') : prof;
+                  crew.push({ name, role: roleRu || 'Создатель' });
+                }
+              });
+              if (cast.length || dubCast.length || crew.length) {
+                const prevStaff = state.staffCache[item.id] || { cast: [], dubCast: [], crew: [] };
+                state.staffCache[item.id] = {
+                  cast: mergeUniquePeople([prevStaff.cast, cast], 50),
+                  dubCast: mergeUniquePeople([prevStaff.dubCast, dubCast], 50),
+                  crew: mergeUniquePeople([prevStaff.crew, crew], 50),
+                  kpFetched: true,
+                  fetchedAt: Date.now()
+                };
+                writeLS(STORAGE_KEYS.STAFF_CACHE, state.staffCache);
+                writeLS(STORAGE_KEYS.PERSON_CACHE, state.personCache);
+              }
+            }
+          }
+
+          if (seasRes && seasRes.ok) {
+            const sData = await seasRes.json();
+            const items = Array.isArray(sData?.items) ? sData.items : [];
+            if (items.length) {
+              const seasons = items.map(s => {
+                const epTitles = {}, epMeta = {};
+                (s.episodes || []).forEach(ep => {
+                  const n = Number(ep.episodeNumber) || 1;
+                  const ruT = ep.nameRu || '';
+                  const origT = ep.nameEn || '';
+                  epTitles[n] = ruT || origT;
+                  epMeta[n] = { ruTitle: ruT, origTitle: origT, airdate: ep.releaseDate || '', summary: ep.synopsis || '' };
+                });
+                return { num: Number(s.number) || 1, title: `Сезон ${s.number}`, episodes: (s.episodes || []).length || 1, episodeTitles: epTitles, episodeMeta: epMeta };
+              }).sort((a, b) => a.num - b.num);
+              state.episodesCache[item.id] = { seasons, fetchedAt: Date.now() };
+              writeLS(STORAGE_KEYS.EPISODES_CACHE, state.episodesCache);
+            }
+          }
+        } else {
+          const detRes = await kpFetchPoiskKino(`/v1.4/movie/${kpId}`).catch(() => null);
+          if (detRes && detRes.ok) {
+            const d = await detRes.json();
+            const mapped = mapPoiskKinoDocToItem(d);
+            if (mapped) {
+              item.kpId = kpId;
+              if (mapped.kpRating > 0) {
+                item.kpRating = mapped.kpRating;
+                state.kpRatingCache[item.id] = { rating: mapped.kpRating, kpId, updatedAt: Date.now() };
+                state.kpRatingCache[`kp-${kpId}`] = { rating: mapped.kpRating, kpId, updatedAt: Date.now() };
+                applyKpRatingToDom(item.id, mapped.kpRating);
+              }
+              if (!isAnimeItem(item)) {
+                if (mapped.plot && (!item.plot || item.plot.includes('загружается') || item.plot === 'Описание отсутствует.')) item.plot = mapped.plot;
+                if (mapped.country && !item.country) item.country = mapped.country;
+                if (mapped.duration && !item.duration) item.duration = mapped.duration;
+                if (mapped.originalTitle && !item.originalTitle) item.originalTitle = mapped.originalTitle;
+                if (mapped.genres?.length) {
+                  item.genres = mapped.genres;
+                  state.genreCache[item.id] = mapped.genres;
+                }
+                if (mapped.posterUrl && !state.customPosters[item.id] && !state.posterCache[item.id]) {
+                  state.posterCache[item.id] = mapped.posterUrl;
+                  applyWikiUpdatesToDom(item.id, mapped.posterUrl, mapped.genres);
+                }
+                if (mapped.defaultSeasons?.length && !state.episodesCache[item.id]?.fetchedAt) {
+                  state.episodesCache[item.id] = { seasons: mapped.defaultSeasons, fetchedAt: Date.now() };
+                  writeLS(STORAGE_KEYS.EPISODES_CACHE, state.episodesCache);
+                }
+                if (Array.isArray(d.sequelsAndPrequels) && d.sequelsAndPrequels.length) {
+                  const relItems = d.sequelsAndPrequels.map(r => {
+                    const ri = mapPoiskKinoDocToItem(r);
+                    if (!ri) return null;
+                    ri.relationType = 'related';
+                    if (ri.posterUrl && !state.posterCache[ri.id]) state.posterCache[ri.id] = ri.posterUrl;
+                    return ri;
+                  }).filter(Boolean);
+                  if (relItems.length) {
+                    state.relationsCache[item.id] = { items: relItems, fetchedAt: Date.now() };
+                    writeLS(STORAGE_KEYS.RELATIONS_CACHE, state.relationsCache);
+                  }
+                }
+                if (Array.isArray(d.persons) && d.persons.length) {
+                  const cast = [], dubCast = [], crew = [];
+                  d.persons.forEach(p => {
+                    const name = p.name || p.enName || '';
+                    if (!name) return;
+                    if (p.photo && !state.personCache[name]) state.personCache[name] = p.photo;
+                    const prof = String(p.enProfession || '').toLowerCase();
+                    if (prof === 'actor' && cast.length < 40) cast.push({ name, role: p.description || 'Актёр' });
+                    else if (prof === 'voice_actor' && dubCast.length < 30) dubCast.push({ name, role: p.description || 'Озвучка', dubsFor: 'Русский дубляж' });
+                    else if (crew.length < 25) crew.push({ name, role: p.profession || 'Создатель' });
+                  });
+                  if (cast.length || dubCast.length || crew.length) {
+                    const prevStaff = state.staffCache[item.id] || { cast: [], dubCast: [], crew: [] };
+                    state.staffCache[item.id] = {
+                      cast: mergeUniquePeople([prevStaff.cast, cast], 50),
+                      dubCast: mergeUniquePeople([prevStaff.dubCast, dubCast], 50),
+                      crew: mergeUniquePeople([prevStaff.crew, crew], 50),
+                      kpFetched: true,
+                      fetchedAt: Date.now()
+                    };
+                    writeLS(STORAGE_KEYS.STAFF_CACHE, state.staffCache);
+                    writeLS(STORAGE_KEYS.PERSON_CACHE, state.personCache);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (String(item.id).startsWith('kp-') && !BUILTIN_CATALOG.some(b => b.id === item.id)) {
+          state.customTitles[item.id] = { ...(state.customTitles[item.id] || {}), ...item };
+          writeLS(STORAGE_KEYS.CUSTOM_TITLES, state.customTitles);
+        }
+
+        state.kpDetailCache[item.id] = { ...prevDetail, kpId, deepFetched: deep, fetchedAt: Date.now() };
+        writeLS(STORAGE_KEYS.KP_RATING_CACHE, state.kpRatingCache);
+        writeLS(STORAGE_KEYS.KP_DETAIL_CACHE, state.kpDetailCache);
+        writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+        writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
+        if (state.route.startsWith('#/title/')) renderApp();
+        return { kpRating: getKpRatingForTitle(item) };
+      } catch (e) {
+        console.warn('Kinopoisk detail hydrate error:', e);
+        return null;
+      } finally {
+        hydratingKpIds.delete(item.id);
+      }
+    }
+
+    async function hydrateKinopoiskRatingsForItems(items) {
+      if (!hasKpApiKey()) return;
+      const now = Date.now();
+      const ttl = 7 * 24 * 3600 * 1000;
+      const missing = (items || []).filter(item => {
+        if (!item || !item.id || item.id === 'preview' || isAnimeItem(item) || hydratingKpIds.has(item.id)) return false;
+        if (getKpRatingForTitle(item) > 0) return false;
+        const det = state.kpDetailCache[item.id];
+        if (det && det.fetchedAt && (now - det.fetchedAt) < ttl) return false;
+        return true;
+      }).slice(0, 6);
+
+      missing.forEach((item, idx) => {
+        setTimeout(() => hydrateKinopoiskForItem(item, { force: false, deep: false }), idx * 350);
+      });
+    }
+
+    async function saveAndTestKpApiKey(prefix = '') {
+      const keyEl = document.getElementById(`${prefix}kpApiKeyInput`);
+      const provEl = document.getElementById(`${prefix}kpProviderSelect`);
+      const key = (keyEl?.value || '').trim();
+      const prov = provEl?.value || 'auto';
+      if (!key) {
+        clearKpApiKey();
+        return;
+      }
+      state.kpApiKey = key;
+      state.kpProvider = prov;
+      state.kpSearchError = '';
+      localStorage.setItem(STORAGE_KEYS.KP_API_KEY, key);
+      localStorage.setItem(STORAGE_KEYS.KP_PROVIDER, prov);
+      state.kpApiTesting = true;
+      renderApp();
+
+      try {
+        const resolved = detectKpProvider(key, prov);
+        const testRes = resolved === 'unofficial'
+          ? await kpFetchUnofficial('/api/v2.2/films/258687', key)
+          : await kpFetchPoiskKino('/v1.4/movie/258687', key);
+        if (testRes && testRes.ok) {
+          state.showKpApiModal = false;
+          showToast(`База Кинопоиска подключена (${getKpProviderLabel()})`);
+          if (state.searchQuery.trim().length >= 2) searchKinopoiskAndWiki(state.searchQuery);
+        } else if (testRes && (testRes.status === 401 || testRes.status === 403)) {
+          showToast('Ключ сохранён, но API вернул 401/403 — проверьте ключ и провайдер');
+        } else {
+          showToast(`Ключ сохранён (статус проверки: ${testRes ? testRes.status : 'ошибка сети'})`);
+        }
+      } catch (e) {
+        showToast('Ключ сохранён (не удалось выполнить тестовый запрос)');
+      } finally {
+        state.kpApiTesting = false;
+        renderApp();
+      }
+    }
+
+    function clearKpApiKey() {
+      state.kpApiKey = '';
+      state.kpSearchError = '';
+      localStorage.removeItem(STORAGE_KEYS.KP_API_KEY);
+      showToast('API-ключ Кинопоиска удалён');
+      renderApp();
+    }
+
+    function renderKpApiConfigCard(prefix = '') {
+      const connected = hasKpApiKey();
+      return `
+        <div class="kp-api-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <strong style="font-size:14px;display:inline-flex;align-items:center;gap:7px;">
+              <span style="color:var(--kp);">${icon('starFill', 'sf-icon-sm')}</span> База данных Кинопоиска (API)
+            </strong>
+            ${prefix === '' ? `<button type="button" class="mini-ctrl-btn" onclick="state.showKpApiModal=false; renderApp();">${icon('close', 'sf-icon-sm')}</button>` : ''}
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <div>
+              <label class="form-label" style="font-size:12px;">API-ключ (X-API-KEY)</label>
+              <input id="${prefix}kpApiKeyInput" class="form-input" style="padding:9px 12px;font-size:13px;" type="password" placeholder="Вставьте ключ kinopoiskapiunofficial.tech или poiskkino.dev" value="${escapeHtml(state.kpApiKey)}" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:12px;">Источник базы КП</label>
+              <select id="${prefix}kpProviderSelect" class="form-select" style="padding:9px 12px;font-size:13px;">
+                <option value="auto" ${state.kpProvider === 'auto' ? 'selected' : ''}>Автоопределение по формату ключа</option>
+                <option value="unofficial" ${state.kpProvider === 'unofficial' ? 'selected' : ''}>Kinopoisk API Unofficial (500/день)</option>
+                <option value="poiskkino" ${state.kpProvider === 'poiskkino' ? 'selected' : ''}>PoiskKino / Kinopoisk.dev (200/день)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="padding:8px 14px;font-size:13px;" ${state.kpApiTesting ? 'disabled' : ''} onclick="saveAndTestKpApiKey('${prefix}')">
+              ${state.kpApiTesting ? `${icon('sync', 'sf-icon-sm spin-icon')} Проверка...` : 'Сохранить и проверить'}
+            </button>
+            ${connected ? `<button type="button" class="btn-danger" style="padding:8px 12px;font-size:12.5px;" onclick="clearKpApiKey()">Отключить ключ</button>` : ''}
+          </div>
+          <div class="kp-api-hint">
+            Бесплатный ключ можно получить за 1 минуту на <a href="https://kinopoiskapiunofficial.tech/" target="_blank" rel="noopener noreferrer">kinopoiskapiunofficial.tech</a> (500 запросов/день) или <a href="https://poiskkino.dev/" target="_blank" rel="noopener noreferrer">poiskkino.dev</a> (200 запросов/день). Ключ хранится только локально в вашем браузере.
+          </div>
+        </div>
+      `;
     }
 
     /* =========================================================================
@@ -2278,36 +2898,52 @@
       renderApp();
     }
 
-    // Поиск без Wikipedia: Shikimori (аниме) + iTunes (фильмы/мультфильмы) + TVMaze (сериалы)
+    // Поиск по базе Кинопоиска (фильмы/сериалы/мультфильмы) + Shikimori (аниме)
     async function searchKinopoiskAndWiki(rawQuery) {
       const { cleanQuery, year } = parseSearchQuery(rawQuery);
       if (!cleanQuery || cleanQuery.length < 2) { clearCatalogSearch(); return; }
       const reqId = ++mainSearchSeq;
       const qKey = normalizeRuLoose(cleanQuery);
       state.isSearching = true;
+      state.kpSearchError = '';
       renderApp();
 
       try {
-        const [shikiRes, itunesRes, tvmazeRes] = await Promise.all([
-          searchShikimoriAnime(cleanQuery, 10).catch(() => []),
-          searchItunesMovies(cleanQuery, year).catch(() => []),
-          searchTvMazeSeries(cleanQuery).catch(() => [])
+        const useKp = hasKpApiKey();
+        const [kpRes, shikiRes, fallbackMovies, fallbackSeries] = await Promise.all([
+          useKp ? searchKinopoiskDatabase(cleanQuery, year).catch(() => []) : Promise.resolve([]),
+          searchShikimoriAnime(cleanQuery, 8).catch(() => []),
+          useKp ? Promise.resolve([]) : searchItunesMovies(cleanQuery, year).catch(() => []),
+          useKp ? Promise.resolve([]) : searchTvMazeSeries(cleanQuery).catch(() => [])
         ]);
         if (reqId !== mainSearchSeq) return;
 
         const mergedFound = [];
         const addUnique = (item) => {
           if (!item || !item.id) return;
-          const dup = mergedFound.some(x =>
+          const existing = mergedFound.find(x =>
             x.id === item.id ||
-            (normalizeRuCompact(x.title) === normalizeRuCompact(item.title) && x.type === item.type)
+            (normalizeRuCompact(x.title) === normalizeRuCompact(item.title) && x.type === item.type && (!x.year || !item.year || Math.abs(Number(x.year) - Number(item.year)) <= 1))
           );
-          if (!dup) mergedFound.push(item);
+          if (!existing) {
+            mergedFound.push(item);
+          } else {
+            // Если совпало аниме с Shikimori и Кинопоиска — переносим рейтинг КП и kpId
+            if (!existing.kpId && item.kpId) existing.kpId = item.kpId;
+            if (parseKpRatingValue(item.kpRating) > 0 && !String(item.id).startsWith('shiki-')) {
+              state.kpRatingCache[existing.id] = { rating: parseKpRatingValue(item.kpRating), kpId: item.kpId || existing.kpId || null, updatedAt: Date.now() };
+            }
+          }
         };
 
+        // 1. Сначала результаты из базы Кинопоиска (для всех не-аниме фильмов, сериалов и мультфильмов)
+        (kpRes || []).filter(x => !isAnimeItem(x)).forEach(addUnique);
+        // 2. Аниме с Shikimori (и переносим к ним рейтинг КП, если КП тоже нашёл это аниме)
         (shikiRes || []).forEach(addUnique);
-        (itunesRes || []).forEach(addUnique);
-        (tvmazeRes || []).forEach(addUnique);
+        (kpRes || []).filter(x => isAnimeItem(x)).forEach(addUnique);
+        // 3. Резервные результаты, если ключ Кинопоиска ещё не добавлен
+        (fallbackMovies || []).forEach(addUnique);
+        (fallbackSeries || []).forEach(addUnique);
 
         mergedFound.forEach(x => {
           if (x.posterUrl) state.posterCache[x.id] = x.posterUrl;
@@ -2315,6 +2951,7 @@
         });
         writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
         writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
+        writeLS(STORAGE_KEYS.KP_RATING_CACHE, state.kpRatingCache);
 
         if (reqId === mainSearchSeq) {
           state.liveResults = mergedFound;
@@ -2337,6 +2974,9 @@
 
       const itemMap = new Map();
       BUILTIN_CATALOG.forEach(item => itemMap.set(item.id, item));
+      if (hasQuery) {
+        Object.values(BUILTIN_RELATIONS).flat().forEach(item => { if (item && item.id && !itemMap.has(item.id)) itemMap.set(item.id, item); });
+      }
       Object.values(state.customTitles).forEach(item => { if (item && item.id) itemMap.set(item.id, item); });
       const liveIds = new Set();
       if (hasCurrentLive) {
@@ -2395,7 +3035,7 @@
       const numericScore = Math.max(0, Math.min(100, Math.round(Number(score))));
       const existing = state.ratings[titleId] || {};
       const now = Date.now();
-      const meta = { title: item.title, originalTitle: item.originalTitle || '', type: item.type || 'movie', year: item.year || '', genres: getGenresForTitle(item), isEnglish: Boolean(item.isEnglish), plot: item.plot || '' };
+      const meta = { title: item.title, originalTitle: item.originalTitle || '', type: item.type || 'movie', year: item.year || '', kpId: getKpIdForTitle(item), kpRating: getKpRatingForTitle(item), genres: getGenresForTitle(item), isEnglish: Boolean(item.isEnglish), plot: item.plot || '' };
 
       if (state.detailScope === 'overall' || item.type !== 'series') {
         state.ratings[titleId] = { ...existing, score: numericScore, note: note || '', deleted: false, updatedAt: now, meta };
@@ -2476,6 +3116,8 @@
         state.wishlist.unshift({
           id: titleId,
           titleId,
+          kpId: getKpIdForTitle(item) || m.kpId || null,
+          kpRating: getKpRatingForTitle(item) || m.kpRating || 0,
           title: item?.title || m.title || titleId,
           type: item?.type || m.type || 'movie',
           year: item?.year || m.year || '',
@@ -3045,7 +3687,7 @@
               ${item.isEnglish ? '<span class="dub-pill">RU Дубляж</span>' : ''}
             </div>
             <div class="card-bottom-badges">
-              ${item.kpRating ? `<span class="kp-badge">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}</span>` : '<span></span>'}
+              ${renderKpBadgeHtml(item, { showEmpty: true })}
               <div style="display:flex;align-items:center;gap:5px;">
                 ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>` : ''}
                 <button class="wish-bookmark-btn ${wishActive ? 'active' : ''}" title="${wishActive ? 'В списке желаемого' : 'Добавить в список желаемого'}" onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(item.id)}')">
@@ -3076,8 +3718,8 @@
               <span class="relation-pill ${getRelationBadgeClass(rel.relationType)}">${escapeHtml(getRelationLabel(rel.relationType))}</span>
             </div>
             <div class="card-bottom-badges">
-              <span class="type-pill">${getItemMediaLabel(rel)}</span>
-              ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>` : ''}
+              ${renderKpBadgeHtml(rel, { showEmpty: true })}
+              ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>` : `<span class="type-pill">${getItemMediaLabel(rel)}</span>`}
             </div>
           </div>
           <div class="related-card-body">
@@ -3099,7 +3741,7 @@
           return `<div class="search-loading-banner">${icon('sync', 'sf-icon-sm spin-icon')} Подождите секунду — ищем дополнительные результаты, сиквелы и приквелы...</div>
             <div class="grid">${directMatches.map(renderMovieCard).join('')}</div>`;
         }
-        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Подождите секунду...</div><div>Ищем «${escapeHtml(qTrim)}» в каталоге, на Shikimori, iTunes и TVMaze.</div></div>`;
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Подождите секунду...</div><div>Ищем «${escapeHtml(qTrim)}» в базе Кинопоиска и на Shikimori.</div></div>`;
       }
 
       if (!hasQuery) {
@@ -3126,7 +3768,7 @@
       }
 
       if (qTrim && !alreadySearched) {
-        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В локальном каталоге нет совпадений</div><div style="margin-bottom:16px;">Нажмите «Найти» для поиска аниме на Shikimori, фильмов и сериалов.</div><button class="btn-primary" onclick="searchKinopoiskAndWiki(state.searchQuery)">${icon('search', 'sf-icon-sm')} Найти «${escapeHtml(qTrim)}»</button></div>`;
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В локальном каталоге нет совпадений</div><div style="margin-bottom:16px;">Нажмите «Найти» для поиска по базе Кинопоиска и Shikimori.</div><button class="btn-primary" onclick="searchKinopoiskAndWiki(state.searchQuery)">${icon('search', 'sf-icon-sm')} Найти «${escapeHtml(qTrim)}»</button></div>`;
       }
       return `<div class="empty-state"><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;">Ничего не найдено</div><button class="btn-secondary" onclick="navigate('#/add')">Добавить фильм вручную</button></div>`;
     }
@@ -3151,15 +3793,23 @@
 
       return `
         <section class="hero-section">
-          <div class="hero-eyebrow">Персональный рейтинг 0–100 • Сезоны • Shikimori для аниме</div>
+          <div class="hero-eyebrow">База Кинопоиска • Персональный рейтинг 0–100 • Shikimori для аниме</div>
           <h1 class="hero-title">Ваша киновселенная на русском</h1>
-          <p class="hero-sub">Находите фильмы, сериалы и мультфильмы, оценивайте каждый сезон и серию от 0 до 100.</p>
+          <p class="hero-sub">Находите фильмы, сериалы, мультфильмы и аниме по базе Кинопоиска и Shikimori, смотрите рейтинг КП и ставьте личные оценки 0–100.</p>
           <form class="search-box" onsubmit="event.preventDefault(); searchKinopoiskAndWiki(state.searchQuery);">
             <span class="search-icon">${icon('search')}</span>
-            <input id="mainSearchInput" class="search-input" type="text" placeholder="Поиск фильмов, сериалов и мультфильмов (например: кунг фу, шрек)..." value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery=this.value; renderCatalogGridOnly();" />
+            <input id="mainSearchInput" class="search-input" type="text" placeholder="Поиск по базе Кинопоиска и Shikimori (например: Интерстеллар, Шрэк, Наруто)..." value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery=this.value; renderCatalogGridOnly();" />
             <button id="mainSearchClearBtn" type="button" class="search-clear" style="display:${state.searchQuery ? 'inline-flex' : 'none'};" onclick="clearCatalogSearch()">${icon('close', 'sf-icon-sm')}</button>
             <button type="submit" class="btn-primary" ${state.isSearching ? 'disabled style="opacity:0.85;cursor:wait;"' : ''}>${state.isSearching ? `${icon('sync', 'sf-icon-sm spin-icon')} Поиск...` : 'Найти'}</button>
           </form>
+          <div class="kp-api-bar">
+            <button type="button" class="kp-api-pill" onclick="state.showKpApiModal=!state.showKpApiModal; renderApp();">
+              <span class="sync-dot ${hasKpApiKey() ? 'online' : 'syncing'}"></span>
+              <span>${hasKpApiKey() ? `База Кинопоиска подключена (${getKpProviderLabel()})` : 'Подключить API-ключ Кинопоиска для полного поиска и рейтингов КП'}</span>
+            </button>
+          </div>
+          ${state.kpSearchError ? `<div style="margin-top:8px;font-size:12px;color:var(--warning);">${escapeHtml(state.kpSearchError)}</div>` : ''}
+          ${state.showKpApiModal ? renderKpApiConfigCard('') : ''}
         </section>
 
         <div class="filter-bar">
@@ -3216,6 +3866,7 @@
       const epCombinedCast = mergeUniquePeople([epGuests, allCast.slice(0, 8)], 18);
 
       if (!state.wikiMetaCache[item.id]?.deepFetched) setTimeout(() => hydrateWikiMetadataForItem(item, { force: false, deep: true }), 40);
+      if (hasKpApiKey() && !state.kpDetailCache[item.id]?.deepFetched) setTimeout(() => hydrateKinopoiskForItem(item, { force: false, deep: !isAnimeItem(item) }), 55);
       if (item.type === 'series' && !isAnimeItem(item) && !state.episodesCache[item.id]?.fetchedAt) setTimeout(() => hydrateSeriesEpisodesAndCast(item), 60);
       if (item.type === 'series' && state.detailScope === 'episode' && epMeta.tvmazeId && !state.episodeGuestCastCache[epMeta.tvmazeId]) {
         setTimeout(() => hydrateEpisodeGuestCast(epMeta.tvmazeId), 50);
@@ -3248,7 +3899,7 @@
               ${item.year ? `<span class="type-pill">${escapeHtml(item.year)}</span>` : ''}
               ${item.country ? `<span class="type-pill">${escapeHtml(item.country)}</span>` : ''}
               ${item.duration ? `<span class="type-pill">${escapeHtml(item.duration)}</span>` : ''}
-              ${item.kpRating ? `<span class="kp-badge" title="${isAnimeItem(item) ? 'Рейтинг Shikimori' : 'Рейтинг Кинопоиск'}">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}${isAnimeItem(item) ? ' Shiki' : ''}</span>` : ''}
+              ${renderKpBadgeHtml(item, { showEmpty: true, detailed: true })}
             </div>
             <div>
               <h1 class="detail-title">${escapeHtml(item.title)}</h1>
@@ -3264,6 +3915,7 @@
                 ${isInWishlist(item.id) ? `${icon('bookmarkFill', 'sf-icon-sm')} В списке желаемого` : `${icon('bookmark', 'sf-icon-sm')} Хочу посмотреть`}
               </button>
               ${item.type === 'series' ? `<button class="btn-secondary" onclick="state.showSeasonEditor=!state.showSeasonEditor; renderApp();">${icon('gear', 'sf-icon-sm')} Сезоны и серии</button>` : ''}
+              ${getKpIdForTitle(item) ? `<a class="btn-secondary" href="https://www.kinopoisk.ru/${item.type === 'series' ? 'series' : 'film'}/${getKpIdForTitle(item)}/" target="_blank" rel="noopener noreferrer">${icon('starFill', 'sf-icon-sm')} Кинопоиск</a>` : ''}
               ${(item.shikiId || state.wikiMetaCache[item.id]?.shikiId) ? `<a class="btn-secondary" href="${SHIKI_BASE}/animes/${item.shikiId || state.wikiMetaCache[item.id]?.shikiId}" target="_blank" rel="noopener noreferrer">${icon('compass', 'sf-icon-sm')} Shikimori</a>` : ''}
             </div>
           </div>
@@ -3588,7 +4240,7 @@
                       ${hasScore ? `<span class="user-score-badge ${getScoreBadgeClass(r.score)}">${r.score}</span>` : ''}
                     </div>
                     <div class="card-bottom-badges">
-                      <span></span>
+                      ${renderKpBadgeHtml(item, { showEmpty: true })}
                       <button class="wish-bookmark-btn active" title="Убрать из желаемого" onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(wid)}')">
                         ${icon('bookmarkFill', 'sf-icon-sm')}
                       </button>
@@ -3839,7 +4491,7 @@
                       ${renderPosterHtml(item)}
                       <div class="card-top-badges"><span class="type-pill">${getItemMediaLabel(item)}</span></div>
                       <div class="card-bottom-badges">
-                        <span></span>
+                        ${renderKpBadgeHtml(item, { showEmpty: true })}
                         <button class="wish-bookmark-btn ${inMine ? 'active' : ''}" title="${inMine ? 'Уже в вашем списке желаемого' : 'Скопировать в свой список желаемого'}" onclick="event.stopPropagation(); toggleWishlistFromPublicUser('${escapeHtml(u.uid)}', '${escapeHtml(titleId)}')">
                           ${inMine ? icon('bookmarkFill', 'sf-icon-sm') : icon('bookmark', 'sf-icon-sm')}
                         </button>
@@ -3876,7 +4528,7 @@
                     <div class="poster-wrap">
                       ${renderPosterHtml(item)}
                       <div class="card-top-badges"><span class="type-pill">${getItemMediaLabel(item)}</span>${myScore !== null ? `<span class="compare-score-pill">Вы: ${myScore}</span>` : ''}</div>
-                      <div class="card-bottom-badges"><span></span><span class="user-score-badge ${getScoreBadgeClass(score)}">${score}</span></div>
+                      <div class="card-bottom-badges">${renderKpBadgeHtml(item, { showEmpty: true })}<span class="user-score-badge ${getScoreBadgeClass(score)}">${score}</span></div>
                     </div>
                     <div class="card-body">
                       <div class="card-title">${escapeHtml(item.title)}</div>
@@ -3939,6 +4591,7 @@
                 <button class="btn-primary" style="width:100%;" onclick="navigate('#/login')">${icon('login', 'sf-icon-sm')} Войти в аккаунт</button>
               `}
             </div>
+            ${renderKpApiConfigCard('prof_')}
           </aside>
         </div>
       `;
@@ -3946,7 +4599,7 @@
 
     function renderAddMoviePage() {
       const p = state.addPreview;
-      const preview = { id: 'preview', title: p.title || 'Название тайтла', type: p.type, year: p.year || 2025, genres: (p.genres || 'Драма').split(',').map(s => s.trim()).filter(Boolean), posterUrl: p.posterUrl, isEnglish: p.isEnglish };
+      const preview = { id: 'preview', title: p.title || 'Название тайтла', type: p.type, year: p.year || 2025, kpRating: parseKpRatingValue(p.kpRating), kpId: Number(p.kpId) || null, genres: (p.genres || 'Драма').split(',').map(s => s.trim()).filter(Boolean), posterUrl: p.posterUrl, isEnglish: p.isEnglish };
       return `
         <div class="detail-back"><button class="btn-secondary" onclick="navigate('#/')">${icon('arrowLeft', 'sf-icon-sm')} Назад в каталог</button></div>
         <h1 style="font-size:30px;font-weight:800;margin-bottom:20px;">Добавить фильм, сериал или мультфильм</h1>
@@ -3959,6 +4612,10 @@
             <div class="form-row">
               <div class="form-group"><label class="form-label">Тип</label><select id="addType" class="form-select" onchange="state.addPreview.type=this.value; renderApp();"><option value="movie" ${p.type === 'movie' ? 'selected' : ''}>Фильм</option><option value="series" ${p.type === 'series' ? 'selected' : ''}>Сериал</option><option value="cartoon" ${p.type === 'cartoon' ? 'selected' : ''}>Мультфильм</option></select></div>
               <div class="form-group"><label class="form-label">Год выпуска</label><input id="addYear" class="form-input" type="number" value="${escapeHtml(p.year)}" oninput="state.addPreview.year=this.value; updateAddPreview();" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Рейтинг Кинопоиска (0–10)</label><input id="addKpRating" class="form-input" type="number" step="0.1" min="0" max="10" placeholder="Например: 8.4" value="${escapeHtml(p.kpRating || '')}" oninput="state.addPreview.kpRating=this.value; updateAddPreview();" /></div>
+              <div class="form-group"><label class="form-label">ID Кинопоиска (опционально)</label><input id="addKpId" class="form-input" type="number" placeholder="Например: 258687" value="${escapeHtml(p.kpId || '')}" oninput="state.addPreview.kpId=this.value; updateAddPreview();" /></div>
             </div>
             <div class="form-group"><label class="form-label">Жанры (через запятую)</label><input id="addGenres" class="form-input" value="${escapeHtml(p.genres)}" oninput="state.addPreview.genres=this.value; updateAddPreview();" /></div>
             <div class="form-group"><label class="form-label">Ссылка на обложку (URL)</label><input id="addPoster" class="form-input" type="url" value="${escapeHtml(p.posterUrl)}" oninput="state.addPreview.posterUrl=this.value; updateAddPreview();" placeholder="https://..." /></div>
@@ -3974,7 +4631,7 @@
       const box = document.getElementById('addPreviewCard');
       if (!box) return;
       const p = state.addPreview;
-      const preview = { id: 'preview', title: p.title || 'Название тайтла', type: p.type, year: p.year || 2025, genres: (p.genres || 'Драма').split(',').map(s => s.trim()).filter(Boolean), posterUrl: p.posterUrl, isEnglish: p.isEnglish };
+      const preview = { id: 'preview', title: p.title || 'Название тайтла', type: p.type, year: p.year || 2025, kpRating: parseKpRatingValue(p.kpRating), kpId: Number(p.kpId) || null, genres: (p.genres || 'Драма').split(',').map(s => s.trim()).filter(Boolean), posterUrl: p.posterUrl, isEnglish: p.isEnglish };
       box.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">Предпросмотр</div>${renderMovieCard(preview)}`;
     }
 
@@ -3985,8 +4642,10 @@
       const type = document.getElementById('addType')?.value || 'movie';
       const genres = (document.getElementById('addGenres')?.value || (type === 'cartoon' ? 'Мультфильм' : 'Кино')).split(',').map(s => s.trim()).filter(Boolean);
       if (type === 'cartoon' && !genres.some(g => /мультфильм/i.test(g))) genres.unshift('Мультфильм');
+      const kpIdVal = Number(document.getElementById('addKpId')?.value) || null;
+      const kpRatingVal = parseKpRatingValue(document.getElementById('addKpRating')?.value);
       state.customTitles[id] = {
-        id, title, originalTitle: (document.getElementById('addOrigTitle')?.value || '').trim(), type,
+        id, kpId: kpIdVal, kpRating: kpRatingVal, title, originalTitle: (document.getElementById('addOrigTitle')?.value || '').trim(), type,
         year: Number(document.getElementById('addYear')?.value) || 2025, genres,
         posterUrl: (document.getElementById('addPoster')?.value || '').trim(),
         plot: (document.getElementById('addPlot')?.value || '').trim() || 'Пользовательский тайтл.',
@@ -4019,9 +4678,9 @@
 
       const r = state.route;
       if (r.startsWith('#/title/')) appEl.innerHTML = renderDetailView(r.slice('#/title/'.length));
-      else if (r === '#/movies') { appEl.innerHTML = renderCatalogView('movie'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
-      else if (r === '#/series') { appEl.innerHTML = renderCatalogView('series'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
-      else if (r === '#/cartoons') { appEl.innerHTML = renderCatalogView('cartoon'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+      else if (r === '#/movies') { appEl.innerHTML = renderCatalogView('movie'); setTimeout(() => { const items = getAllCatalogItems(); hydrateWikiMetadataForItems(items); hydrateKinopoiskRatingsForItems(items); }, 80); }
+      else if (r === '#/series') { appEl.innerHTML = renderCatalogView('series'); setTimeout(() => { const items = getAllCatalogItems(); hydrateWikiMetadataForItems(items); hydrateKinopoiskRatingsForItems(items); }, 80); }
+      else if (r === '#/cartoons') { appEl.innerHTML = renderCatalogView('cartoon'); setTimeout(() => { const items = getAllCatalogItems(); hydrateWikiMetadataForItems(items); hydrateKinopoiskRatingsForItems(items); }, 80); }
       else if (r === '#/wishlist') { appEl.innerHTML = renderWishlistView(); setTimeout(() => hydrateWikiMetadataForItems(state.wishlist.map(w => getTitleById(getWishId(w))).filter(Boolean)), 80); }
       else if (r === '#/ratings') { appEl.innerHTML = renderRatingsView(); setTimeout(() => hydrateWikiMetadataForItems(getActiveRatedTitles().map(x => x.item)), 80); }
       else if (r === '#/users') {
@@ -4038,7 +4697,7 @@
       else if (r === '#/profile') appEl.innerHTML = renderProfilePage();
       else if (r === '#/login' || r === '#/cloud') appEl.innerHTML = renderLoginPage();
       else if (r === '#/add') appEl.innerHTML = renderAddMoviePage();
-      else { appEl.innerHTML = renderCatalogView('all'); setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 80); }
+      else { appEl.innerHTML = renderCatalogView('all'); setTimeout(() => { const items = getAllCatalogItems(); hydrateWikiMetadataForItems(items); hydrateKinopoiskRatingsForItems(items); }, 80); }
 
       if (focusSnap) {
         const restored = document.getElementById(focusSnap.id);
@@ -4064,7 +4723,7 @@
     applyTheme();
     renderApp();
     initFirebase();
-    setTimeout(() => hydrateWikiMetadataForItems(getAllCatalogItems()), 120);
+    setTimeout(() => { const items = getAllCatalogItems(); hydrateWikiMetadataForItems(items); hydrateKinopoiskRatingsForItems(items); }, 120);
   </script>
 </body>
 </html>
