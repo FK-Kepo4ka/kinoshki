@@ -793,7 +793,7 @@
   <main class="container" id="app"></main>
 
   <footer class="footer">
-    <div>© 2026 <strong>Kinoshki</strong> — Каталог фильмов, сериалов и мультфильмов • Оценки 0–100 • Обложки и жанры с Wikipedia</div>
+    <div>© 2026 <strong>Kinoshki</strong> — Каталог фильмов, сериалов, мультфильмов и аниме • Оценки 0–100 • Shikimori (аниме)</div>
     <div id="footerStatus">Локальное хранилище готово</div>
   </footer>
 
@@ -989,7 +989,7 @@
       FB_CONFIG: 'kinoshki_fb_config_v4',
       POSTER_CACHE: 'kinoshki_poster_cache_v6',
       GENRE_CACHE: 'kinoshki_genre_cache_v5',
-      WIKI_META_CACHE: 'kinoshki_wiki_meta_v5',
+      WIKI_META_CACHE: 'kinoshki_wiki_meta_v6',
       EPISODES_CACHE: 'kinoshki_episodes_cache_v1',
       STAFF_CACHE: 'kinoshki_staff_cache_v5',
       PERSON_CACHE: 'kinoshki_person_cache_v5',
@@ -1278,41 +1278,8 @@
     }
 
     /* =========================================================================
-       4. WIKIPEDIA POSTERS & GENRES HYDRATION (pilicense=any + P136 + INFOBOX)
+       4. WIKIPEDIA POSTERS ONLY (NON-ANIME) & FALLBACK POSTERS
        ========================================================================= */
-    const WIKIDATA_GENRE_MAP = {
-      Q130232: ['Драма'], Q21010853: ['Драма'], Q25372: ['Драма'],
-      Q157443: ['Комедия'], Q170238: ['Комедия'], Q40831: ['Комедия'],
-      Q859369: ['Драма', 'Комедия'], Q471839: ['Фантастика'], Q336059: ['Фантастика'], Q24925: ['Фантастика'],
-      Q157394: ['Фэнтези'], Q132311: ['Фэнтези'], Q188473: ['Боевик'], Q1535153: ['Боевик', 'Фантастика'],
-      Q2484376: ['Триллер'], Q590103: ['Триллер'], Q959790: ['Криминал'], Q19367312: ['Криминал', 'Драма'],
-      Q319221: ['Приключения'], Q200092: ['Ужасы'], Q1054574: ['Мелодрама'], Q1200678: ['Детектив'],
-      Q645928: ['Биография'], Q17013749: ['История'], Q369747: ['Военный'], Q1361932: ['Семейный'],
-      Q842256: ['Музыка'], Q202866: ['Мультфильм'], Q29168811: ['Мультфильм'], Q581714: ['Мультфильм'], Q1107: ['Аниме']
-    };
-
-    const WIKI_GENRE_RULES = [
-      { re: /комедийн[а-яё]*[- ]драм|драмеди|трагикомеди/i, out: ['Драма', 'Комедия'] },
-      { re: /научн[а-яё]*[- ]?фантаст|фантастическ|фантастика|киберпанк|антиутопи/i, out: ['Фантастика'] },
-      { re: /фэнтези|сказк/i, out: ['Фэнтези'] },
-      { re: /супергеро/i, out: ['Боевик', 'Фантастика'] },
-      { re: /боевик|экшен|экшн|шпионск/i, out: ['Боевик'] },
-      { re: /триллер|саспенс/i, out: ['Триллер'] },
-      { re: /мелодрам|романтическ/i, out: ['Мелодрама'] },
-      { re: /комеди|кинокомеди|ситком|сатир/i, out: ['Комедия'] },
-      { re: /криминал|гангстер|мафи|преступн/i, out: ['Криминал'] },
-      { re: /детектив|нуар/i, out: ['Детектив'] },
-      { re: /ужас|хоррор/i, out: ['Ужасы'] },
-      { re: /приключен/i, out: ['Приключения'] },
-      { re: /аниме/i, out: ['Аниме'] },
-      { re: /мультфильм|мультсериал|анимацион/i, out: ['Мультфильм'] },
-      { re: /биограф|байопик/i, out: ['Биография'] },
-      { re: /историческ/i, out: ['История'] },
-      { re: /военн/i, out: ['Военный'] },
-      { re: /семейн|детск/i, out: ['Семейный'] },
-      { re: /музыкальн|мюзикл/i, out: ['Музыка'] }
-    ];
-
     function isValidWikiPosterUrl(url) {
       if (!url || typeof url !== 'string') return false;
       if (/\.svg(\?|$|\/)/i.test(url)) return false;
@@ -1320,81 +1287,21 @@
       return true;
     }
 
-    function normalizeWikiGenresFromText(rawText) {
-      const out = [];
-      const text = String(rawText || '').trim();
-      if (!text) return out;
-      for (const rule of WIKI_GENRE_RULES) {
-        if (rule.re.test(text)) rule.out.forEach(g => { if (!out.includes(g)) out.push(g); });
-      }
-      if (/драм/i.test(text.replace(/мелодрам[а-яё]*/gi, '')) && !out.includes('Драма')) out.push('Драма');
-      return out;
-    }
-
-    function extractGenresFromWikiCategories(categories) {
-      const found = [];
-      (Array.isArray(categories) ? categories : []).forEach(cat => {
-        const title = String(cat?.title || cat || '').replace(/^Категория:/i, '').trim();
-        if (!title || /фильмы о |сериалы о |по алфавиту|по годам|по странам|лауреаты/i.test(title)) return;
-        if (!/(?:фильмы|сериалы|мультфильмы|комедии|драмы|боевики|триллеры|аниме|фэнтези|ужасов|фантастик)/i.test(title)) return;
-        normalizeWikiGenresFromText(title).forEach(g => { if (!found.includes(g)) found.push(g); });
-      });
-      return found;
-    }
-
-    function extractGenresFromWikidataEntity(ent) {
-      const found = [];
-      (ent?.claims?.P136 || []).forEach(c => {
-        const qid = c?.mainsnak?.datavalue?.value?.id;
-        if (qid && WIKIDATA_GENRE_MAP[qid]) {
-          WIKIDATA_GENRE_MAP[qid].forEach(g => { if (!found.includes(g)) found.push(g); });
-        }
-      });
-      return found;
-    }
-
-    function extractGenresAndPosterFromWikitext(wikitext) {
-      const result = { genres: [], posterFile: '' };
-      if (!wikitext) return result;
+    function extractPosterFileFromWikitext(wikitext) {
+      if (!wikitext) return '';
       const cleanedWt = String(wikitext)
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
         .replace(/<ref[^>]*\/>/gi, '');
-
-      const genreMatch = cleanedWt.match(/\|\s*(?:Жанр|Жанры|жанр|жанры)\s*=\s*([\s\S]*?)(?=\n\s*\||\n\s*\}\}|$)/);
-      if (genreMatch && genreMatch[1]) {
-        const rawBlock = genreMatch[1]
-          .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1')
-          .replace(/\[\[([^\]]+)\]\]/g, '$1')
-          .replace(/\{\{[^{}]*\}\}/g, ',')
-          .replace(/<br\s*\/?>/gi, ',')
-          .replace(/\n+/g, ',');
-        rawBlock.split(',').forEach(part => {
-          normalizeWikiGenresFromText(part).forEach(g => { if (!result.genres.includes(g)) result.genres.push(g); });
-        });
-      }
-
       const imgMatch = cleanedWt.match(/\|\s*(?:Изображение|Постер|Обложка|изображение|постер|обложка|image)\s*=\s*([^\n|{}]+)/i);
       if (imgMatch && imgMatch[1]) {
-        const file = imgMatch[1].replace(/\[\[(?:Файл|File|Image):([^\]|]+)(?:\|[^\]]*)?\]\]/i, '$1').replace(/^(?:Файл|File|Image):/i, '').trim();
-        if (file && /\.(?:jpe?g|png|webp)$/i.test(file)) result.posterFile = file;
+        const file = imgMatch[1]
+          .replace(/\[\[(?:Файл|File|Image):([^\]|]+)(?:\|[^\]]*)?\]\]/i, '$1')
+          .replace(/^(?:Файл|File|Image):/i, '')
+          .trim();
+        if (file && /\.(?:jpe?g|png|webp)$/i.test(file)) return file;
       }
-      return result;
-    }
-
-    function mergeCleanGenres(priorityLists, item = null) {
-      const result = [];
-      const add = (g) => {
-        const clean = String(g || '').trim();
-        if (!clean || /^(?:Фильм|Сериал|Кино)$/i.test(clean)) return;
-        if (!result.includes(clean)) result.push(clean);
-      };
-      const allFlat = priorityLists.flat().filter(Boolean);
-      if (allFlat.some(g => /^Аниме$/i.test(g))) add('Аниме');
-      if (allFlat.some(g => /^Мультфильм$/i.test(g)) || (item && item.type === 'cartoon')) add('Мультфильм');
-      priorityLists.forEach(list => (list || []).forEach(add));
-      if (!result.length && item) return [item.type === 'cartoon' ? 'Мультфильм' : item.type === 'series' ? 'Сериал' : 'Фильм'];
-      return result.slice(0, 5);
+      return '';
     }
 
     function getPosterSources(item) {
@@ -1410,10 +1317,10 @@
     }
 
     async function fetchFallbackPosterFromApi(item) {
-      if (!item) return '';
+      if (!item || isAnimeItem(item)) return '';
       const query = (item.originalTitle || item.title || '').trim();
       if (!query) return '';
-      // Tier 4: TVMaze API for series (reliable vertical posters with CORS)
+      // TVMaze API for series
       if (item.type === 'series') {
         try {
           const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(query)}`);
@@ -1424,7 +1331,7 @@
           }
         } catch (e) {}
       }
-      // Tier 5: iTunes Search API for movies & cartoons (high-res 600x900 vertical posters)
+      // iTunes Search API for movies & cartoons
       try {
         const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=movie&limit=5`);
         if (res.ok) {
@@ -1544,15 +1451,25 @@
     }
 
     const hydratingWikiIds = new Set();
+    // С Wikipedia подгружаются ТОЛЬКО обложки для не-аниме (по точному названию статьи, без поиска и жанров)
     async function hydrateWikiMetadataForItems(items) {
       const now = Date.now();
       const ttl = 14 * 24 * 3600 * 1000;
+      const animeItems = [];
       const queue = (items || []).filter(item => {
         if (!item || !item.id || item.id === 'preview' || hydratingWikiIds.has(item.id)) return false;
+        if (isAnimeItem(item)) {
+          const meta = state.wikiMetaCache[item.id];
+          if (!meta?.shikiFetched) animeItems.push(item);
+          return false;
+        }
         const meta = state.wikiMetaCache[item.id];
-        if (meta && meta.fetchedAt && (now - meta.fetchedAt) < ttl && (state.posterCache[item.id] || meta.posterTried) && state.genreCache[item.id]?.length) return false;
+        if (meta && meta.fetchedAt && (now - meta.fetchedAt) < ttl && (state.posterCache[item.id] || meta.posterTried)) return false;
         return true;
       });
+      if (animeItems.length) {
+        animeItems.slice(0, 5).forEach((ai, idx) => setTimeout(() => hydrateShikimoriForItem(ai), idx * 250));
+      }
       if (!queue.length) return;
       queue.forEach(i => hydratingWikiIds.add(i.id));
       let dirty = false;
@@ -1561,74 +1478,28 @@
         const directItems = [];
         queue.forEach(item => {
           const known = BUILTIN_WIKI_MAP[item.id];
-          const ruTitle = item.wikiPageTitle || state.wikiMetaCache[item.id]?.ruTitle || known?.ru || '';
-          const enTitle = item.enWikiTitle || state.wikiMetaCache[item.id]?.enTitle || known?.en || '';
-          if (ruTitle) directItems.push({ item, ruTitle, enTitle });
+          const ruTitle = item.wikiPageTitle || state.wikiMetaCache[item.id]?.ruTitle || known?.ru || item.title || '';
+          const enTitle = item.enWikiTitle || state.wikiMetaCache[item.id]?.enTitle || known?.en || item.originalTitle || '';
+          if (ruTitle || enTitle) directItems.push({ item, ruTitle, enTitle, posterUrl: '' });
         });
 
-        const needEnPoster = [];
-        const qidToEntries = new Map();
-
-        for (let i = 0; i < directItems.length; i += 10) {
-          const chunk = directItems.slice(i, i + 10);
-          try {
-            const url = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(chunk.map(x => x.ruTitle).join('|'))}&redirects=1&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&clshow=!hidden&cllimit=500&format=json&origin=*`;
-            const res = await fetch(url);
-            if (!res.ok) continue;
-            const data = await res.json();
-            const normMap = new Map((data?.query?.normalized || []).map(n => [n.from, n.to]));
-            const redirMap = new Map((data?.query?.redirects || []).map(r => [r.from, r.to]));
-            const pagesByTitle = new Map();
-            Object.values(data?.query?.pages || {}).forEach(p => { if (p && p.title && !p.missing) pagesByTitle.set(p.title, p); });
-
-            chunk.forEach(entry => {
-              let cur = normMap.get(entry.ruTitle) || entry.ruTitle;
-              for (let k = 0; k < 4 && redirMap.has(cur); k++) cur = redirMap.get(cur);
-              const page = pagesByTitle.get(cur) || pagesByTitle.get(entry.ruTitle);
-              if (!page) return;
-              entry.resolvedRuTitle = page.title;
-              entry.posterUrl = isValidWikiPosterUrl(page.thumbnail?.source) ? page.thumbnail.source : '';
-              entry.catGenres = extractGenresFromWikiCategories(page.categories);
-              entry.qid = page.pageprops?.wikibase_item || entry.item.qid || null;
-              if (entry.qid) {
-                if (!qidToEntries.has(entry.qid)) qidToEntries.set(entry.qid, []);
-                qidToEntries.get(entry.qid).push(entry);
-              }
-              if (!entry.posterUrl) needEnPoster.push(entry);
-            });
-          } catch (e) {}
+        const ruTitles = directItems.map(x => x.ruTitle).filter(Boolean);
+        if (ruTitles.length) {
+          const ruPosters = await batchFetchWikiPostersByTitles('ru', ruTitles);
+          directItems.forEach(entry => {
+            if (entry.ruTitle && ruPosters.has(entry.ruTitle)) entry.posterUrl = ruPosters.get(entry.ruTitle);
+          });
         }
 
-        const qids = Array.from(qidToEntries.keys());
-        for (let i = 0; i < qids.length; i += 40) {
-          const qChunk = qids.slice(i, i + 40);
-          try {
-            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qChunk.join('|')}&props=claims|sitelinks&format=json&origin=*`);
-            if (!wdRes.ok) continue;
-            const entities = (await wdRes.json()).entities || {};
-            qChunk.forEach(qid => {
-              const ent = entities[qid];
-              if (!ent) return;
-              const wdGenres = extractGenresFromWikidataEntity(ent);
-              const enSitelink = ent?.sitelinks?.enwiki?.title || '';
-              (qidToEntries.get(qid) || []).forEach(entry => {
-                entry.wdGenres = wdGenres;
-                if (enSitelink) entry.enTitle = enSitelink;
-              });
-            });
-          } catch (e) {}
-        }
-
-        const enTitles = needEnPoster.map(e => e.enTitle).filter(Boolean);
-        if (enTitles.length) {
-          const enPosters = await batchFetchWikiPostersByTitles('en', enTitles);
-          needEnPoster.forEach(entry => {
+        const needEn = directItems.filter(e => !e.posterUrl && e.enTitle);
+        if (needEn.length) {
+          const enPosters = await batchFetchWikiPostersByTitles('en', needEn.map(e => e.enTitle));
+          needEn.forEach(entry => {
             if (!entry.posterUrl && entry.enTitle && enPosters.has(entry.enTitle)) entry.posterUrl = enPosters.get(entry.enTitle);
           });
         }
 
-        // Tier 4 & 5: Для тайтлов, у которых Wikipedia не отдала постер — добираем через TVMaze (сериалы) / iTunes (фильмы)
-        const stillMissing = directItems.filter(entry => !entry.posterUrl);
+        const stillMissing = directItems.filter(entry => !entry.posterUrl && !entry.item.posterUrl);
         if (stillMissing.length) {
           await Promise.all(stillMissing.map(async (entry) => {
             const apiUrl = await fetchFallbackPosterFromApi(entry.item);
@@ -1638,18 +1509,21 @@
 
         directItems.forEach(entry => {
           const item = entry.item;
-          const finalGenres = mergeCleanGenres([entry.catGenres || [], entry.wdGenres || [], item.genres || []], item);
           if (entry.posterUrl) { state.posterCache[item.id] = entry.posterUrl; dirty = true; }
-          if (finalGenres.length) { state.genreCache[item.id] = finalGenres; dirty = true; }
-          state.wikiMetaCache[item.id] = { ruTitle: entry.resolvedRuTitle || entry.ruTitle, enTitle: entry.enTitle || '', qid: entry.qid || null, posterTried: true, fetchedAt: now };
+          state.wikiMetaCache[item.id] = {
+            ...(state.wikiMetaCache[item.id] || {}),
+            ruTitle: entry.ruTitle,
+            enTitle: entry.enTitle,
+            posterTried: true,
+            fetchedAt: now
+          };
           dirty = true;
-          applyWikiUpdatesToDom(item.id, entry.posterUrl || state.posterCache[item.id], finalGenres);
+          applyWikiUpdatesToDom(item.id, entry.posterUrl || state.posterCache[item.id], null);
         });
       } finally {
         queue.forEach(i => hydratingWikiIds.delete(i.id));
         if (dirty) {
           writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
-          writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
           writeLS(STORAGE_KEYS.WIKI_META_CACHE, state.wikiMetaCache);
         }
       }
@@ -1657,96 +1531,56 @@
 
     async function hydrateWikiMetadataForItem(item, { force = false, deep = true } = {}) {
       if (!item || !item.id || item.id === 'preview' || hydratingWikiIds.has(item.id)) return null;
+      if (isAnimeItem(item)) return hydrateShikimoriForItem(item, { force });
       const prevMeta = state.wikiMetaCache[item.id] || {};
-      if (!force && prevMeta.deepFetched && state.posterCache[item.id] && state.genreCache[item.id]?.length) {
-        return { posterUrl: state.posterCache[item.id], genres: state.genreCache[item.id] };
+      if (!force && prevMeta.deepFetched && state.posterCache[item.id]) {
+        return { posterUrl: state.posterCache[item.id] };
       }
       hydratingWikiIds.add(item.id);
       try {
         const known = BUILTIN_WIKI_MAP[item.id];
-        let ruTitle = item.wikiPageTitle || prevMeta.ruTitle || known?.ru || '';
-        let enTitle = item.enWikiTitle || prevMeta.enTitle || known?.en || '';
-        let qid = item.qid || prevMeta.qid || null;
+        const ruTitle = item.wikiPageTitle || prevMeta.ruTitle || known?.ru || item.title || '';
+        const enTitle = item.enWikiTitle || prevMeta.enTitle || known?.en || item.originalTitle || '';
         let posterUrl = (!force && isValidWikiPosterUrl(state.posterCache[item.id])) ? state.posterCache[item.id] : '';
-        let catGenres = [], infoboxGenres = [], wdGenres = [];
 
-        if (!ruTitle) {
-          const q = `${item.title} ${item.year || ''} ${item.type === 'series' ? 'сериал' : 'фильм'}`.trim();
-          const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&clshow=!hidden&cllimit=500&format=json&origin=*`);
-          if (res.ok) {
-            const pages = Object.values((await res.json())?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
-            const hit = pages.find(p => p && !p.missing);
-            if (hit) {
-              ruTitle = hit.title;
-              if (isValidWikiPosterUrl(hit.thumbnail?.source)) posterUrl = hit.thumbnail.source;
-              catGenres = extractGenresFromWikiCategories(hit.categories);
-              qid = hit.pageprops?.wikibase_item || qid;
-            }
-          }
-        } else {
-          const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(ruTitle)}&redirects=1&prop=pageimages|categories|pageprops&pilicense=any&piprop=thumbnail&pithumbsize=500&clshow=!hidden&cllimit=500&format=json&origin=*`);
-          if (res.ok) {
-            const page = Object.values((await res.json())?.query?.pages || {}).find(p => p && !p.missing);
-            if (page) {
-              ruTitle = page.title;
-              if (!posterUrl && isValidWikiPosterUrl(page.thumbnail?.source)) posterUrl = page.thumbnail.source;
-              catGenres = extractGenresFromWikiCategories(page.categories);
-              qid = page.pageprops?.wikibase_item || qid;
-            }
-          }
+        if (!posterUrl && ruTitle) {
+          const ruMap = await batchFetchWikiPostersByTitles('ru', [ruTitle]);
+          if (ruMap.has(ruTitle)) posterUrl = ruMap.get(ruTitle);
         }
 
-        if (deep && ruTitle) {
+        if (!posterUrl && deep && ruTitle) {
           try {
             const parseRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(ruTitle)}&section=0&prop=wikitext&format=json&origin=*`);
             if (parseRes.ok) {
               const wt = (await parseRes.json())?.parse?.wikitext?.['*'] || '';
-              const parsed = extractGenresAndPosterFromWikitext(wt);
-              infoboxGenres = parsed.genres;
-              if (!posterUrl && parsed.posterFile) posterUrl = await fetchWikiImageFileUrl('ru', parsed.posterFile);
+              const posterFile = extractPosterFileFromWikitext(wt);
+              if (posterFile) posterUrl = await fetchWikiImageFileUrl('ru', posterFile);
             }
           } catch (e) {}
         }
 
-        if (qid) {
-          try {
-            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}&props=claims|sitelinks&format=json&origin=*`);
-            if (wdRes.ok) {
-              const ent = (await wdRes.json())?.entities?.[qid];
-              if (ent) {
-                wdGenres = extractGenresFromWikidataEntity(ent);
-                if (ent?.sitelinks?.enwiki?.title) enTitle = ent.sitelinks.enwiki.title;
-              }
-            }
-          } catch (e) {}
+        if (!posterUrl && enTitle) {
+          const enMap = await batchFetchWikiPostersByTitles('en', [enTitle]);
+          if (enMap.has(enTitle)) posterUrl = enMap.get(enTitle);
         }
 
-        if (!posterUrl && (enTitle || item.originalTitle)) {
-          if (enTitle) {
-            const enMap = await batchFetchWikiPostersByTitles('en', [enTitle]);
-            if (enMap.has(enTitle)) posterUrl = enMap.get(enTitle);
-          }
-          if (!posterUrl && item.originalTitle) {
-            const enRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(item.originalTitle + (item.type === 'series' ? ' TV series' : ' film'))}&gsrlimit=2&prop=pageimages&pilicense=any&piprop=thumbnail&pithumbsize=500&format=json&origin=*`);
-            if (enRes.ok) {
-              const hit = Object.values((await enRes.json())?.query?.pages || {}).find(p => isValidWikiPosterUrl(p.thumbnail?.source));
-              if (hit) posterUrl = hit.thumbnail.source;
-            }
-          }
-        }
         if (!posterUrl) {
           posterUrl = await fetchFallbackPosterFromApi(item);
         }
 
-        const finalGenres = mergeCleanGenres([infoboxGenres, catGenres, wdGenres, item.genres || []], item);
         if (posterUrl) state.posterCache[item.id] = posterUrl;
-        if (finalGenres.length) state.genreCache[item.id] = finalGenres;
-        state.wikiMetaCache[item.id] = { ruTitle, enTitle, qid, posterTried: true, deepFetched: true, fetchedAt: Date.now() };
+        state.wikiMetaCache[item.id] = {
+          ...prevMeta,
+          ruTitle,
+          enTitle,
+          posterTried: true,
+          deepFetched: true,
+          fetchedAt: Date.now()
+        };
         writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
-        writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
         writeLS(STORAGE_KEYS.WIKI_META_CACHE, state.wikiMetaCache);
-        applyWikiUpdatesToDom(item.id, posterUrl, finalGenres);
-        return { posterUrl, genres: finalGenres };
+        applyWikiUpdatesToDom(item.id, posterUrl, null);
+        return { posterUrl };
       } catch (e) {
         return null;
       } finally {
@@ -1757,11 +1591,15 @@
     async function refreshItemFromWikipedia(titleId) {
       const item = getTitleById(titleId);
       if (!item) return;
-      showToast('Обновляем обложку, жанры, серии и актёров...');
-      const tasks = [
-        hydrateWikiMetadataForItem(item, { force: true, deep: true }),
-        hydrateExtendedStaff(item, { force: true })
-      ];
+      if (isAnimeItem(item)) {
+        showToast('Обновляем данные аниме с Shikimori...');
+        await hydrateShikimoriForItem(item, { force: true });
+        showToast('Данные аниме обновлены с Shikimori');
+        renderApp();
+        return;
+      }
+      showToast(item.type === 'series' ? 'Обновляем обложку и количество серий...' : 'Обновляем обложку...');
+      const tasks = [hydrateWikiMetadataForItem(item, { force: true, deep: true })];
       if (item.type === 'series') tasks.push(hydrateSeriesEpisodesAndCast(item, { force: true }));
       await Promise.allSettled(tasks);
       showToast('Данные обновлены');
@@ -1769,7 +1607,227 @@
     }
 
     /* =========================================================================
-       4B. SERIES EPISODES (TVMAZE + RU WIKIPEDIA) & EXTENDED CAST / GUEST CAST
+       4C. SHIKIMORI API (ANIME: INFO, POSTERS, GENRES, SEQUELS/PREQUELS)
+       ========================================================================= */
+    const SHIKI_BASE = 'https://shikimori.one';
+    const hydratingShikiIds = new Set();
+
+    function isAnimeItem(item) {
+      if (!item) return false;
+      if (item.shikiId || String(item.id || '').startsWith('shiki-')) return true;
+      const genres = getGenresForTitle(item);
+      return genres.some(g => /^аниме$/i.test(String(g || '').trim()));
+    }
+
+    function cleanShikiDescription(text) {
+      return String(text || '')
+        .replace(/\[[^\]]+\]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normalizeShikiPoster(img) {
+      const path = img?.original || img?.preview || '';
+      if (!path) return '';
+      if (path.startsWith('http')) return path;
+      return `${SHIKI_BASE}${path}`;
+    }
+
+    function mapShikiKindToType(kind) {
+      const k = String(kind || '').toLowerCase();
+      if (k === 'movie') return 'movie';
+      return 'series';
+    }
+
+    function mapShikiRelationType(rel) {
+      const r = String(rel || '').toLowerCase();
+      if (r.includes('prequel')) return 'prequel';
+      if (r.includes('sequel')) return 'sequel';
+      if (r.includes('spin') || r.includes('side story') || r.includes('alternative')) return 'spinoff';
+      return 'related';
+    }
+
+    function mapShikiToItem(a) {
+      const isMovie = a.kind === 'movie';
+      const year = a.aired_on ? Number(String(a.aired_on).slice(0, 4)) : '';
+      const epCount = Number(a.episodes || a.episodes_aired || 0) || (isMovie ? 1 : 12);
+      const genres = ['Аниме', ...(a.genres || []).map(g => g.russian || g.name).filter(Boolean)];
+      const uniqueGenres = Array.from(new Set(genres)).slice(0, 5);
+      const posterUrl = normalizeShikiPoster(a.image);
+      const id = `shiki-${a.id}`;
+
+      return {
+        id,
+        shikiId: a.id,
+        title: a.russian || a.name,
+        originalTitle: a.name || '',
+        type: mapShikiKindToType(a.kind),
+        year,
+        kpRating: a.score ? Number(a.score) : 0,
+        country: 'Япония',
+        duration: isMovie
+          ? (a.duration ? `${a.duration} мин` : '')
+          : (epCount ? `${epCount} сер.` : ''),
+        genres: uniqueGenres,
+        isEnglish: false,
+        posterUrl,
+        colors: ['#0f2942', '#2563eb', '#14b8a6'],
+        plot: cleanShikiDescription(a.description) || 'Описание загружается с Shikimori.',
+        defaultSeasons: isMovie ? [] : [{ num: 1, title: 'Сезон 1', episodes: epCount, episodeTitles: {} }],
+        cast: [],
+        dubCast: [],
+        crew: []
+      };
+    }
+
+    async function searchShikimoriAnime(query, limit = 10) {
+      try {
+        const res = await fetch(`${SHIKI_BASE}/api/animes?search=${encodeURIComponent(query)}&limit=${limit}&order=popularity`);
+        if (!res.ok) return [];
+        const list = await res.json();
+        if (!Array.isArray(list)) return [];
+        return list.map(mapShikiToItem);
+      } catch (e) {
+        console.warn('Shikimori search error:', e);
+        return [];
+      }
+    }
+
+    async function hydrateShikimoriForItem(item, { force = false } = {}) {
+      if (!item || !item.id || hydratingShikiIds.has(item.id)) return null;
+      if (!isAnimeItem(item) && !item.shikiId) return null;
+
+      const meta = state.wikiMetaCache[item.id] || {};
+      if (!force && meta.shikiFetched && state.posterCache[item.id]) {
+        return { posterUrl: state.posterCache[item.id], genres: state.genreCache[item.id] || item.genres };
+      }
+
+      hydratingShikiIds.add(item.id);
+      try {
+        let shikiId = item.shikiId || (String(item.id).startsWith('shiki-') ? Number(String(item.id).replace('shiki-', '')) : null);
+
+        if (!shikiId) {
+          const q = item.originalTitle || item.title;
+          const found = await searchShikimoriAnime(q, 5);
+          const hit = found.find(x => item.year && x.year && Math.abs(x.year - item.year) <= 1) || found[0];
+          if (hit) shikiId = hit.shikiId;
+        }
+        if (!shikiId) return null;
+
+        const [detailRes, relRes, rolesRes] = await Promise.all([
+          fetch(`${SHIKI_BASE}/api/animes/${shikiId}`).catch(() => null),
+          fetch(`${SHIKI_BASE}/api/animes/${shikiId}/related`).catch(() => null),
+          fetch(`${SHIKI_BASE}/api/animes/${shikiId}/roles`).catch(() => null)
+        ]);
+
+        if (detailRes && detailRes.ok) {
+          const d = await detailRes.json();
+          const mapped = mapShikiToItem(d);
+
+          item.shikiId = shikiId;
+          if (mapped.plot) item.plot = mapped.plot;
+          if (mapped.kpRating) item.kpRating = mapped.kpRating;
+          if (mapped.duration) item.duration = mapped.duration;
+          if (mapped.posterUrl) {
+            state.posterCache[item.id] = mapped.posterUrl;
+            item.posterUrl = mapped.posterUrl;
+          }
+          if (mapped.genres.length) {
+            state.genreCache[item.id] = mapped.genres;
+            item.genres = mapped.genres;
+          }
+          if (item.type === 'series' && mapped.defaultSeasons?.length && !state.customSeasons[item.id]) {
+            state.episodesCache[item.id] = {
+              seasons: mapped.defaultSeasons,
+              fetchedAt: Date.now()
+            };
+            writeLS(STORAGE_KEYS.EPISODES_CACHE, state.episodesCache);
+          }
+
+          if (String(item.id).startsWith('shiki-')) {
+            state.customTitles[item.id] = { ...(state.customTitles[item.id] || {}), ...item };
+            writeLS(STORAGE_KEYS.CUSTOM_TITLES, state.customTitles);
+          }
+        }
+
+        if (relRes && relRes.ok) {
+          const relList = await relRes.json();
+          if (Array.isArray(relList)) {
+            const items = relList
+              .filter(r => r && r.anime && r.anime.id)
+              .map(r => {
+                const relItem = mapShikiToItem(r.anime);
+                relItem.relationType = mapShikiRelationType(r.relation_russian || r.relation);
+                if (relItem.posterUrl) state.posterCache[relItem.id] = relItem.posterUrl;
+                return relItem;
+              });
+            if (items.length) {
+              state.relationsCache[item.id] = { items, fetchedAt: Date.now() };
+              writeLS(STORAGE_KEYS.RELATIONS_CACHE, state.relationsCache);
+            }
+          }
+        }
+
+        if (rolesRes && rolesRes.ok) {
+          const rolesList = await rolesRes.json();
+          if (Array.isArray(rolesList)) {
+            const shikiCast = [];
+            const shikiCrew = [];
+            rolesList.forEach(r => {
+              const roleNames = (r.roles_russian && r.roles_russian.length) ? r.roles_russian : (r.roles || []);
+              const roleLabel = roleNames.join(', ') || 'Участник';
+              if (r.character && (r.character.russian || r.character.name)) {
+                const cName = r.character.russian || r.character.name;
+                const cImg = normalizeShikiPoster(r.character.image);
+                if (cImg && !state.personCache[cName]) state.personCache[cName] = cImg;
+                shikiCast.push({ name: cName, role: roleLabel });
+              } else if (r.person && (r.person.russian || r.person.name)) {
+                const pName = r.person.russian || r.person.name;
+                const pImg = normalizeShikiPoster(r.person.image);
+                if (pImg && !state.personCache[pName]) state.personCache[pName] = pImg;
+                shikiCrew.push({ name: pName, role: roleLabel });
+              }
+            });
+            if (shikiCast.length || shikiCrew.length) {
+              const prevStaff = state.staffCache[item.id] || { cast: [], dubCast: [], crew: [] };
+              state.staffCache[item.id] = {
+                cast: mergeUniquePeople([shikiCast, prevStaff.cast], 50),
+                dubCast: prevStaff.dubCast || [],
+                crew: mergeUniquePeople([shikiCrew, prevStaff.crew], 50),
+                wikiFetched: true,
+                shikiFetched: true,
+                fetchedAt: Date.now()
+              };
+              writeLS(STORAGE_KEYS.STAFF_CACHE, state.staffCache);
+              writeLS(STORAGE_KEYS.PERSON_CACHE, state.personCache);
+            }
+          }
+        }
+
+        state.wikiMetaCache[item.id] = {
+          ...meta,
+          shikiId,
+          shikiFetched: true,
+          deepFetched: true,
+          fetchedAt: Date.now()
+        };
+        writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
+        writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
+        writeLS(STORAGE_KEYS.WIKI_META_CACHE, state.wikiMetaCache);
+
+        applyWikiUpdatesToDom(item.id, state.posterCache[item.id], state.genreCache[item.id]);
+        if (state.route.startsWith('#/title/')) renderApp();
+        return { posterUrl: state.posterCache[item.id], genres: state.genreCache[item.id] };
+      } catch (e) {
+        console.warn('Shikimori item load error:', e);
+        return null;
+      } finally {
+        hydratingShikiIds.delete(item.id);
+      }
+    }
+
+    /* =========================================================================
+       4B. SERIES EPISODE COUNTS (WIKIPEDIA + TVMAZE, NON-ANIME ONLY)
        ========================================================================= */
     const hydratingEpisodesIds = new Set();
     const hydratingGuestEpIds = new Set();
@@ -1779,31 +1837,23 @@
       return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    function cleanWikiCell(str) {
-      return String(str || '')
-        .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
-        .replace(/<ref[^>]*\/>/gi, '')
-        .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, '$1')
-        .replace(/\[\[([^\]]+)\]\]/g, '$1')
-        .replace(/\{\{[^{}|]+\|([^{}|]+)\}\}/g, '$1')
-        .replace(/\{\{[^{}]*\}\}/g, '')
-        .replace(/<[^>]+>/g, '')
-        .replace(/''+/g, '')
-        .replace(/^[«"'\s]+|[»"'\s]+$/g, '')
-        .trim();
-    }
-
-    async function fetchRuWikiEpisodeTitles(item) {
-      const ruTitlesBySeason = {};
+    // Берём с Wikipedia ТОЛЬКО количество серий (и сезонов) для обычных сериалов (не аниме)
+    async function fetchRuWikiEpisodeCounts(item) {
+      if (!item || item.type !== 'series' || isAnimeItem(item)) return {};
+      const countsBySeason = {};
       try {
         const knownRu = item.wikiPageTitle || state.wikiMetaCache[item.id]?.ruTitle || BUILTIN_WIKI_MAP[item.id]?.ru || item.title;
+        if (!knownRu) return countsBySeason;
         const baseName = knownRu.replace(/\s*\([^)]*\)\s*$/, '').trim();
-        const candidatePages = [
+        const candidatePages = Array.from(new Set([
           `Список эпизодов телесериала «${baseName}»`,
           `Список серий телесериала «${baseName}»`,
           `Список эпизодов мультсериала «${baseName}»`,
           knownRu
-        ];
+        ]));
+
+        let infoboxSeasons = 0;
+        let infoboxEpisodes = 0;
 
         for (const pageTitle of candidatePages) {
           const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=wikitext&format=json&origin=*`);
@@ -1812,70 +1862,80 @@
           const wt = data?.parse?.wikitext?.['*'] || '';
           if (!wt) continue;
 
-          let currentSeason = 1;
-          let foundCount = 0;
-          const lines = wt.split('\n');
-          let currentEpInSeason = 0;
+          // 1. Инфобокс: Количество сезонов / Количество серий
+          if (!infoboxEpisodes) {
+            const sM = wt.match(/\|\s*(?:Количество сезонов|Сезонов|сезонов)\s*=\s*(\d+)/i);
+            const eM = wt.match(/\|\s*(?:Количество серий|Серий|Эпизодов|серий|эпизодов)\s*=\s*(\d+)/i);
+            if (sM) infoboxSeasons = Number(sM[1]) || 0;
+            if (eM) infoboxEpisodes = Number(eM[1]) || 0;
+          }
 
-          // 1. Парсинг шаблонов {{Список серий ...}} / {{Episode list ...}}
+          // 2. Подсчёт серий по сезонам из шаблонов {{Список серий}} / {{Episode list}}
+          let foundDetailed = false;
           const tplRegex = /\{\{(?:Список серий|Episode list)[\s\S]*?\}\}/gi;
-          let seasonCursor = 1;
-          const chunks = wt.split(/===\s*Сезон\s*(\d+)|==\s*Сезон\s*(\d+)/i);
+          const chunks = wt.split(/===?\s*Сезон\s*(\d+)/i);
           if (chunks.length > 1) {
-            for (let i = 1; i < chunks.length; i += 3) {
-              const sNum = Number(chunks[i] || chunks[i + 1]) || seasonCursor;
-              const body = chunks[i + 2] || '';
-              let epIdx = 0;
+            for (let i = 1; i < chunks.length; i += 2) {
+              const sNum = Number(chunks[i]);
+              const body = chunks[i + 1] || '';
+              if (!sNum || sNum > 60) continue;
               const matches = body.match(tplRegex) || [];
-              matches.forEach(block => {
-                const epNumM = block.match(/\|\s*(?:НомерСерииВСезоне|EpisodeNumber2|НомерВСезоне)\s*=\s*(\d+)/i);
-                const titleM = block.match(/\|\s*(?:Название|Title|РусНазвание)\s*=\s*([^\n|{}]+)/i);
-                epIdx = epNumM ? Number(epNumM[1]) : epIdx + 1;
-                const cleanT = titleM ? cleanWikiCell(titleM[1]) : '';
-                if (cleanT && cleanT.length > 1 && /[а-яё]/i.test(cleanT)) {
-                  ruTitlesBySeason[sNum] = ruTitlesBySeason[sNum] || {};
-                  ruTitlesBySeason[sNum][epIdx] = cleanT;
-                  foundCount++;
-                }
-              });
-              seasonCursor++;
+              if (matches.length) {
+                countsBySeason[sNum] = Math.max(countsBySeason[sNum] || 0, matches.length);
+                foundDetailed = true;
+              }
             }
           }
 
-          // 2. Резервный парсинг простых таблиц серий
-          if (foundCount < 2) {
-            lines.forEach(line => {
+          // 3. Резервный подсчёт строк серий в таблицах сезонов
+          if (!foundDetailed) {
+            let curSeason = 1;
+            const seenInSeason = {};
+            wt.split('\n').forEach(line => {
               const sm = line.match(/^===?\s*Сезон\s*(\d+)/i);
-              if (sm) { currentSeason = Number(sm[1]); currentEpInSeason = 0; return; }
-              const tm = line.match(/^\|\s*(\d+)\s*\|\|\s*(?:\d+\s*\|\|\s*)?(?:'''|«|")([^|\n]{2,80})/);
+              if (sm) { curSeason = Number(sm[1]) || curSeason; return; }
+              const tm = line.match(/^\|\s*(\d+)\s*\|\|\s*(?:\d+\s*\|\|\s*)?(?:'''|«|")/);
               if (tm) {
                 const epNum = Number(tm[1]);
-                const cleanT = cleanWikiCell(tm[2]);
-                if (epNum >= 1 && epNum <= 50 && cleanT && /[а-яё]/i.test(cleanT)) {
-                  ruTitlesBySeason[currentSeason] = ruTitlesBySeason[currentSeason] || {};
-                  ruTitlesBySeason[currentSeason][epNum] = cleanT;
-                  foundCount++;
+                if (epNum >= 1 && epNum <= 100) {
+                  seenInSeason[curSeason] = Math.max(seenInSeason[curSeason] || 0, epNum);
                 }
+              }
+            });
+            Object.entries(seenInSeason).forEach(([s, cnt]) => {
+              if (cnt >= 1) {
+                countsBySeason[Number(s)] = Math.max(countsBySeason[Number(s)] || 0, cnt);
+                foundDetailed = true;
               }
             });
           }
 
-          if (foundCount >= 2) break;
+          if (foundDetailed) break;
+        }
+
+        if (!Object.keys(countsBySeason).length && infoboxEpisodes > 0) {
+          const sCount = Math.max(1, Math.min(25, infoboxSeasons || 1));
+          const perSeason = Math.max(1, Math.round(infoboxEpisodes / sCount));
+          for (let s = 1; s <= sCount; s++) {
+            countsBySeason[s] = s === sCount
+              ? Math.max(1, infoboxEpisodes - perSeason * (sCount - 1))
+              : perSeason;
+          }
         }
       } catch (e) {}
-      return ruTitlesBySeason;
+      return countsBySeason;
     }
 
     async function hydrateSeriesEpisodesAndCast(item, { force = false } = {}) {
-      if (!item || item.type !== 'series' || hydratingEpisodesIds.has(item.id)) return;
+      if (!item || item.type !== 'series' || isAnimeItem(item) || hydratingEpisodesIds.has(item.id)) return;
       if (!force && state.episodesCache[item.id]?.fetchedAt) return;
       hydratingEpisodesIds.add(item.id);
 
       try {
         const query = (item.originalTitle || item.title || '').trim();
-        const [tvRes, ruEpMap] = await Promise.all([
+        const [tvRes, wikiEpCounts] = await Promise.all([
           query ? fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(query)}&embed[]=episodes&embed[]=cast&embed[]=crew`).catch(() => null) : Promise.resolve(null),
-          fetchRuWikiEpisodeTitles(item)
+          fetchRuWikiEpisodeCounts(item)
         ]);
 
         const seasonsMap = new Map();
@@ -1897,12 +1957,11 @@
             }
             const sObj = seasonsMap.get(sNum);
             if (eNum > sObj.episodes) sObj.episodes = eNum;
-            const ruTitle = ruEpMap?.[sNum]?.[eNum] || '';
             const origTitle = ep.name || '';
-            sObj.episodeTitles[eNum] = ruTitle || origTitle;
+            sObj.episodeTitles[eNum] = origTitle;
             sObj.episodeMeta[eNum] = {
               tvmazeId: ep.id || null,
-              ruTitle,
+              ruTitle: '',
               origTitle,
               airdate: ep.airdate || '',
               runtime: ep.runtime ? `${ep.runtime} мин` : '',
@@ -1925,17 +1984,20 @@
             if (img && !state.personCache[name]) state.personCache[name] = img;
             tvCrew.push({ name, role: c?.type || 'Создатель' });
           });
-        } else if (Object.keys(ruEpMap).length) {
-          Object.entries(ruEpMap).forEach(([sKey, eps]) => {
-            const sNum = Number(sKey);
-            const epNums = Object.keys(eps).map(Number);
-            seasonsMap.set(sNum, {
-              num: sNum, title: `Сезон ${sNum}`,
-              episodes: Math.max(...epNums, 1),
-              episodeTitles: eps, episodeMeta: {}
-            });
-          });
         }
+
+        // Применяем количество серий по сезонам с Wikipedia (только для не-аниме сериалов)
+        Object.entries(wikiEpCounts || {}).forEach(([sKey, epCount]) => {
+          const sNum = Number(sKey);
+          const count = Number(epCount) || 0;
+          if (!sNum || count < 1) return;
+          if (!seasonsMap.has(sNum)) {
+            seasonsMap.set(sNum, { num: sNum, title: `Сезон ${sNum}`, episodes: count, episodeTitles: {}, episodeMeta: {} });
+          } else {
+            const sObj = seasonsMap.get(sNum);
+            if (count > sObj.episodes) sObj.episodes = count;
+          }
+        });
 
         if (seasonsMap.size) {
           state.episodesCache[item.id] = { seasons: Array.from(seasonsMap.values()).sort((a, b) => a.num - b.num), fetchedAt: Date.now() };
@@ -1983,106 +2045,6 @@
         state.episodeGuestCastCache[tvmazeEpisodeId] = [];
       } finally {
         hydratingGuestEpIds.delete(tvmazeEpisodeId);
-        if (state.route.startsWith('#/title/')) renderApp();
-      }
-    }
-
-    async function hydrateExtendedStaff(item, { force = false } = {}) {
-      if (!item || !item.id || hydratingStaffIds.has(item.id)) return;
-      if (!force && state.staffCache[item.id]?.wikiFetched) return;
-      hydratingStaffIds.add(item.id);
-
-      const cast = [];
-      const dubCast = [];
-      const crew = [];
-
-      try {
-        // 1. Русская Википедия (списки и таблицы «В ролях», «Актёры и персонажи», «Роли дублировали»)
-        const ruTitle = item.wikiPageTitle || state.wikiMetaCache[item.id]?.ruTitle || BUILTIN_WIKI_MAP[item.id]?.ru || '';
-        if (ruTitle) {
-          const pRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(ruTitle)}&prop=wikitext&format=json&origin=*`);
-          if (pRes.ok) {
-            const wt = (await pRes.json())?.parse?.wikitext?.['*'] || '';
-            const parsePeopleBlock = (secText, targetArr, isDub = false) => {
-              if (!secText) return;
-              secText.split('\n').forEach(line => {
-                if (targetArr.length >= 50) return;
-                // Маркированный список: * [[Актёр]] — Роль
-                const mList = line.match(/^\*\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*[—–-]\s*(.+)/);
-                if (mList) {
-                  const name = cleanWikiCell(mList[2] || mList[1]);
-                  const role = cleanWikiCell(mList[3]).slice(0, 60);
-                  if (name.length > 2) targetArr.push(isDub ? { name, role: role || 'Персонаж', dubsFor: 'Русский дубляж' } : { name, role: role || 'Актёр' });
-                  return;
-                }
-                // Таблица: | [[Актёр]] || Роль
-                const mTable = line.match(/^\|\s*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]\s*\|\|\s*(.+)/);
-                if (mTable) {
-                  const name = cleanWikiCell(mTable[2] || mTable[1]);
-                  const role = cleanWikiCell(mTable[3].split('||')[0]).slice(0, 60);
-                  if (name.length > 2) targetArr.push(isDub ? { name, role: role || 'Персонаж', dubsFor: 'Русский дубляж' } : { name, role: role || 'Актёр' });
-                }
-              });
-            };
-
-            const castM = wt.match(/==\s*(?:В ролях|Актёры и персонажи|Актёрский состав|Роли озвучивали)\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
-            if (castM) parsePeopleBlock(castM[1], cast, false);
-            const dubM = wt.match(/==\s*(?:Роли дублировали|Русский дубляж|Озвучивание)\s*==([\s\S]*?)(?:\n==[^=]|$)/i);
-            if (dubM) parsePeopleBlock(dubM[1], dubCast, true);
-          }
-        }
-
-        // 2. Wikidata (P161 актёры, P725 озвучка, P57 режиссёр, P58 сценарист, P86 композитор, P162 продюсер)
-        const qid = item.qid || state.wikiMetaCache[item.id]?.qid || null;
-        if (qid) {
-          const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qid)}&props=claims&format=json&origin=*`);
-          if (wdRes.ok) {
-            const claims = (await wdRes.json())?.entities?.[qid]?.claims || {};
-            const propRoles = [
-              ['P161', 'Актёр', 'cast'],
-              ['P725', 'Озвучивание', 'cast'],
-              ['P57', 'Режиссёр', 'crew'],
-              ['P58', 'Сценарист', 'crew'],
-              ['P86', 'Композитор', 'crew'],
-              ['P162', 'Продюсер', 'crew']
-            ];
-            const personQids = [];
-            const assignments = [];
-            propRoles.forEach(([prop, role, bucket]) => {
-              (claims[prop] || []).slice(0, bucket === 'cast' ? 25 : 6).forEach(c => {
-                const pq = c?.mainsnak?.datavalue?.value?.id;
-                if (pq) { personQids.push(pq); assignments.push({ pq, role, bucket }); }
-              });
-            });
-
-            const uniqueP = Array.from(new Set(personQids)).slice(0, 45);
-            if (uniqueP.length) {
-              const pRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${uniqueP.join('|')}&props=labels&languages=ru|en&format=json&origin=*`);
-              if (pRes.ok) {
-                const pEnts = (await pRes.json())?.entities || {};
-                assignments.forEach(({ pq, role, bucket }) => {
-                  const name = pEnts[pq]?.labels?.ru?.value || pEnts[pq]?.labels?.en?.value || '';
-                  if (!name) return;
-                  if (bucket === 'cast') cast.push({ name, role });
-                  else crew.push({ name, role });
-                });
-              }
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('Extended staff load warning:', e);
-      } finally {
-        hydratingStaffIds.delete(item.id);
-        const prev = state.staffCache[item.id] || { cast: [], dubCast: [], crew: [] };
-        state.staffCache[item.id] = {
-          cast: mergeUniquePeople([prev.cast, cast], 50),
-          dubCast: mergeUniquePeople([prev.dubCast, dubCast], 50),
-          crew: mergeUniquePeople([prev.crew, crew], 50),
-          wikiFetched: true,
-          fetchedAt: Date.now()
-        };
-        writeLS(STORAGE_KEYS.STAFF_CACHE, state.staffCache);
         if (state.route.startsWith('#/title/')) renderApp();
       }
     }
@@ -2160,7 +2122,7 @@
     }
 
     /* =========================================================================
-       6. SMART SEARCH (FUZZY + HYPHEN-FREE + WIKIPEDIA/WIKIDATA)
+       6. SMART SEARCH (FUZZY + SHIKIMORI / ITUNES / TVMAZE)
        ========================================================================= */
     function parseSearchQuery(raw) {
       let text = String(raw || '').trim();
@@ -2210,9 +2172,103 @@
       return { tier: 'none', score: 0 };
     }
 
-    const WIKIDATA_ALLOWED_P31 = new Set(['Q11424', 'Q202866', 'Q29168811', 'Q5398426', 'Q581714', 'Q117467246', 'Q1259759', 'Q20650540', 'Q63952888', 'Q24869', 'Q1107']);
-    const WIKIDATA_SERIES_P31 = new Set(['Q5398426', 'Q581714', 'Q117467246', 'Q1259759', 'Q63952888']);
-    const WIKIDATA_ANIM_P31 = new Set(['Q202866', 'Q29168811', 'Q581714', 'Q117467246']);
+    const EXTERNAL_GENRE_MAP = {
+      'Drama': 'Драма', 'Comedy': 'Комедия', 'Action': 'Боевик', 'Action & Adventure': 'Боевик',
+      'Thriller': 'Триллер', 'Sci-Fi': 'Фантастика', 'Science-Fiction': 'Фантастика', 'Sci-Fi & Fantasy': 'Фантастика',
+      'Fantasy': 'Фэнтези', 'Crime': 'Криминал', 'Adventure': 'Приключения', 'Horror': 'Ужасы',
+      'Romance': 'Мелодрама', 'Mystery': 'Детектив', 'Biography': 'Биография', 'History': 'История',
+      'War': 'Военный', 'Family': 'Семейный', 'Kids & Family': 'Семейный', 'Music': 'Музыка',
+      'Animation': 'Мультфильм', 'Anime': 'Аниме', 'Documentary': 'Документальный', 'Supernatural': 'Фэнтези',
+      'Боевики и приключения': 'Боевик', 'Комедии': 'Комедия', 'Драмы': 'Драма', 'Триллеры': 'Триллер',
+      'Фантастика и фэнтези': 'Фантастика', 'Ужасы': 'Ужасы', 'Для всей семьи': 'Семейный',
+      'Мультфильмы': 'Мультфильм', 'Криминал': 'Криминал', 'Мелодрамы': 'Мелодрама', 'Документальные': 'Документальный'
+    };
+
+    function mapExternalGenre(g) {
+      const clean = String(g || '').trim();
+      if (!clean) return '';
+      return EXTERNAL_GENRE_MAP[clean] || clean;
+    }
+
+    async function searchItunesMovies(query, year) {
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=movie&country=ru&lang=ru_ru&limit=10`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = Array.isArray(data?.results) ? data.results : [];
+        return list.filter(m => m && m.trackId && m.trackName).map(m => {
+          const y = m.releaseDate ? Number(String(m.releaseDate).slice(0, 4)) : (year || '');
+          const rawGenre = mapExternalGenre(m.primaryGenreName);
+          const isAnim = /мультфильм|анимац|animation|kids & family/i.test(`${m.primaryGenreName || ''} ${m.longDescription || ''}`);
+          const genres = Array.from(new Set([
+            ...(isAnim ? ['Мультфильм'] : []),
+            ...(rawGenre ? [rawGenre] : [])
+          ])).filter(Boolean);
+          const durMin = m.trackTimeMillis ? Math.round(m.trackTimeMillis / 60000) : 0;
+          const posterUrl = m.artworkUrl100 ? m.artworkUrl100.replace('100x100bb', '600x900bb') : '';
+          return {
+            id: `itunes-${m.trackId}`,
+            title: m.trackName,
+            originalTitle: '',
+            type: 'movie',
+            year: y,
+            kpRating: 0,
+            country: m.country === 'RUS' ? 'Россия' : '',
+            duration: durMin ? `${durMin} мин` : '',
+            genres: genres.length ? genres : ['Фильм'],
+            isEnglish: m.country !== 'RUS',
+            posterUrl,
+            colors: ['#0f2942', '#2563eb', '#10b981'],
+            plot: m.longDescription || m.shortDescription || 'Описание отсутствует.',
+            cast: [],
+            dubCast: [],
+            crew: m.artistName ? [{ name: m.artistName, role: 'Режиссёр' }] : []
+          };
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchTvMazeSeries(query) {
+      try {
+        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+        if (!res.ok) return [];
+        const list = await res.json();
+        if (!Array.isArray(list)) return [];
+        return list
+          .map(entry => entry?.show)
+          .filter(s => s && s.id && s.name && !(s.type === 'Animation' && s.language === 'Japanese'))
+          .slice(0, 8)
+          .map(s => {
+            const y = s.premiered ? Number(String(s.premiered).slice(0, 4)) : '';
+            const genres = Array.from(new Set([
+              ...(s.type === 'Animation' ? ['Мультфильм'] : []),
+              ...(s.genres || []).map(mapExternalGenre)
+            ])).filter(Boolean);
+            return {
+              id: `tvmaze-${s.id}`,
+              title: s.name,
+              originalTitle: s.name,
+              type: 'series',
+              year: y,
+              kpRating: s.rating?.average ? Number(s.rating.average) : 0,
+              country: s.network?.country?.name || s.webChannel?.country?.name || '',
+              duration: '',
+              genres: genres.length ? genres : ['Сериал'],
+              isEnglish: s.language === 'English',
+              posterUrl: s.image?.original || s.image?.medium || '',
+              colors: ['#102636', '#0d9488', '#2563eb'],
+              plot: stripHtmlTags(s.summary || '') || 'Описание отсутствует.',
+              cast: [],
+              dubCast: [],
+              crew: []
+            };
+          });
+      } catch (e) {
+        return [];
+      }
+    }
 
     let mainSearchSeq = 0;
     function clearCatalogSearch() {
@@ -2222,6 +2278,7 @@
       renderApp();
     }
 
+    // Поиск без Wikipedia: Shikimori (аниме) + iTunes (фильмы/мультфильмы) + TVMaze (сериалы)
     async function searchKinopoiskAndWiki(rawQuery) {
       const { cleanQuery, year } = parseSearchQuery(rawQuery);
       if (!cleanQuery || cleanQuery.length < 2) { clearCatalogSearch(); return; }
@@ -2231,87 +2288,36 @@
       renderApp();
 
       try {
-        const words = cleanQuery.split(/\s+/).filter(Boolean);
-        const orQuery = `${cleanQuery} ${year || ''} (мультфильм OR фильм OR сериал OR мультсериал OR аниме)`.trim();
-        const hyphenQuery = (words.length >= 2 && !cleanQuery.includes('-')) ? `${words[0]}-${words[1]} ${words.slice(2).join(' ')} (мультфильм OR фильм OR сериал)`.trim() : '';
-        const buildUrl = (q, lim) => `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${lim}&prop=pageimages|extracts|pageprops|categories&exintro=1&explaintext=1&exsentences=3&pilicense=any&piprop=thumbnail&pithumbsize=500&pilimit=50&clshow=!hidden&cllimit=500&format=json&origin=*`;
-
-        const reqs = [fetch(buildUrl(cleanQuery, 12)).catch(() => null), fetch(buildUrl(orQuery, 14)).catch(() => null)];
-        if (hyphenQuery) reqs.push(fetch(buildUrl(hyphenQuery, 12)).catch(() => null));
-        const resps = await Promise.all(reqs);
+        const [shikiRes, itunesRes, tvmazeRes] = await Promise.all([
+          searchShikimoriAnime(cleanQuery, 10).catch(() => []),
+          searchItunesMovies(cleanQuery, year).catch(() => []),
+          searchTvMazeSeries(cleanQuery).catch(() => [])
+        ]);
         if (reqId !== mainSearchSeq) return;
 
-        const pagesMap = new Map();
-        for (const r of resps) {
-          if (!r || !r.ok) continue;
-          const list = Object.values((await r.json())?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
-          list.forEach(p => { if (p && p.pageid && !pagesMap.has(p.pageid)) pagesMap.set(p.pageid, p); });
-        }
+        const mergedFound = [];
+        const addUnique = (item) => {
+          if (!item || !item.id) return;
+          const dup = mergedFound.some(x =>
+            x.id === item.id ||
+            (normalizeRuCompact(x.title) === normalizeRuCompact(item.title) && x.type === item.type)
+          );
+          if (!dup) mergedFound.push(item);
+        };
 
-        const pages = Array.from(pagesMap.values());
-        const qids = Array.from(new Set(pages.map(p => p.pageprops?.wikibase_item).filter(Boolean))).slice(0, 45);
-        let wdEntities = {};
-        if (qids.length) {
-          try {
-            const wdRes = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join('|')}&props=claims|labels|sitelinks&languages=ru|en&format=json&origin=*`);
-            if (wdRes.ok) wdEntities = (await wdRes.json()).entities || {};
-          } catch (e) {}
-        }
+        (shikiRes || []).forEach(addUnique);
+        (itunesRes || []).forEach(addUnique);
+        (tvmazeRes || []).forEach(addUnique);
 
-        const found = [];
-        pages.forEach(p => {
-          const rawTitle = String(p.title || '');
-          const extract = String(p.extract || '');
-          const firstSentence = (extract.split(/(?<=[.!?])\s+/)[0] || extract).slice(0, 240);
-          if (/\((?:франшиза|значения|игра|саундтрек|альбом|персонаж|книга)/i.test(rawTitle)) return;
-
-          const ent = p.pageprops?.wikibase_item ? wdEntities[p.pageprops.wikibase_item] : null;
-          const p31Ids = (ent?.claims?.P31 || []).map(c => c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
-          const kpId = ent?.claims?.P2603?.[0]?.mainsnak?.datavalue?.value ? Number(ent.claims.P2603[0].mainsnak.datavalue.value) : null;
-          const isAllowed = p31Ids.some(id => WIKIDATA_ALLOWED_P31.has(id));
-          const looksMedia = /(?:мультфильм|фильм|сериал|мультсериал|аниме)/i.test(rawTitle + ' ' + firstSentence);
-          if (!isAllowed && !kpId && !looksMedia) return;
-
-          const isSeries = p31Ids.some(id => WIKIDATA_SERIES_P31.has(id)) || /(?:телесериал|мультсериал|мини-сериал|сериал)/i.test(firstSentence);
-          const isCartoon = p31Ids.some(id => WIKIDATA_ANIM_P31.has(id)) || /мультфильм|мультсериал|анимацион/i.test(rawTitle + ' ' + firstSentence);
-          const titleClean = rawTitle.replace(/\s*\((?:фильм|сериал|мультфильм|мультсериал|телесериал|аниме)[^)]*\)/gi, '').trim();
-          const pubDate = ent?.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time || '';
-          const extractedYear = pubDate ? Number(pubDate.slice(1, 5)) : (year || '');
-          const id = kpId ? `kp-${kpId}` : `wiki-${p.pageid}`;
-          const genres = mergeCleanGenres([
-            isCartoon ? ['Мультфильм'] : [],
-            extractGenresFromWikiCategories(p.categories),
-            ent ? extractGenresFromWikidataEntity(ent) : [],
-            normalizeWikiGenresFromText(firstSentence)
-          ], { type: isSeries ? 'series' : isCartoon ? 'cartoon' : 'movie' });
-          const posterUrl = isValidWikiPosterUrl(p.thumbnail?.source) ? p.thumbnail.source : '';
-
-          if (!found.some(x => x.id === id)) {
-            found.push({
-              id, kpId, qid: p.pageprops?.wikibase_item || null, title: titleClean, originalTitle: ent?.labels?.en?.value || '',
-              wikiPageTitle: rawTitle, enWikiTitle: ent?.sitelinks?.enwiki?.title || '',
-              type: isSeries ? 'series' : 'movie', year: extractedYear, kpRating: 0, genres,
-              isEnglish: /американск|США|Великобритани|Pixar|Disney|DreamWorks/i.test(extract),
-              posterUrl, colors: ['#0f2942', '#2563eb', '#10b981'], plot: extract || 'Найдено на Wikipedia.', cast: [], dubCast: [], crew: []
-            });
-          }
-        });
-
-        const topFound = found.slice(0, 18);
-        const needEn = topFound.filter(x => !x.posterUrl && x.enWikiTitle);
-        if (needEn.length) {
-          const enMap = await batchFetchWikiPostersByTitles('en', needEn.map(x => x.enWikiTitle));
-          needEn.forEach(x => { if (enMap.has(x.enWikiTitle)) x.posterUrl = enMap.get(x.enWikiTitle); });
-        }
-        topFound.forEach(x => {
+        mergedFound.forEach(x => {
           if (x.posterUrl) state.posterCache[x.id] = x.posterUrl;
-          if (x.genres?.length) state.genreCache[x.id] = x.genres;
+          if (x.genres?.length && isAnimeItem(x)) state.genreCache[x.id] = x.genres;
         });
         writeLS(STORAGE_KEYS.POSTER_CACHE, state.posterCache);
         writeLS(STORAGE_KEYS.GENRE_CACHE, state.genreCache);
 
         if (reqId === mainSearchSeq) {
-          state.liveResults = topFound;
+          state.liveResults = mergedFound;
           state.liveResultsQuery = qKey;
           state.lastSearchedQuery = qKey;
         }
@@ -3093,7 +3099,7 @@
           return `<div class="search-loading-banner">${icon('sync', 'sf-icon-sm spin-icon')} Подождите секунду — ищем дополнительные результаты, сиквелы и приквелы...</div>
             <div class="grid">${directMatches.map(renderMovieCard).join('')}</div>`;
         }
-        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Подождите секунду...</div><div>Ищем «${escapeHtml(qTrim)}» на Wikipedia и в каталоге.</div></div>`;
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('sync', 'sf-icon-xl spin-icon')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">Подождите секунду...</div><div>Ищем «${escapeHtml(qTrim)}» в каталоге, на Shikimori, iTunes и TVMaze.</div></div>`;
       }
 
       if (!hasQuery) {
@@ -3120,7 +3126,7 @@
       }
 
       if (qTrim && !alreadySearched) {
-        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В локальном каталоге нет совпадений</div><div style="margin-bottom:16px;">Нажмите «Найти» для поиска по всей базе Wikipedia.</div><button class="btn-primary" onclick="searchKinopoiskAndWiki(state.searchQuery)">${icon('search', 'sf-icon-sm')} Найти «${escapeHtml(qTrim)}»</button></div>`;
+        return `<div class="empty-state"><div style="margin-bottom:10px;color:var(--accent);">${icon('search', 'sf-icon-xl')}</div><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">В локальном каталоге нет совпадений</div><div style="margin-bottom:16px;">Нажмите «Найти» для поиска аниме на Shikimori, фильмов и сериалов.</div><button class="btn-primary" onclick="searchKinopoiskAndWiki(state.searchQuery)">${icon('search', 'sf-icon-sm')} Найти «${escapeHtml(qTrim)}»</button></div>`;
       }
       return `<div class="empty-state"><div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px;">Ничего не найдено</div><button class="btn-secondary" onclick="navigate('#/add')">Добавить фильм вручную</button></div>`;
     }
@@ -3145,7 +3151,7 @@
 
       return `
         <section class="hero-section">
-          <div class="hero-eyebrow">Персональный рейтинг 0–100 • Сезоны • Обложки и жанры с Wikipedia</div>
+          <div class="hero-eyebrow">Персональный рейтинг 0–100 • Сезоны • Shikimori для аниме</div>
           <h1 class="hero-title">Ваша киновселенная на русском</h1>
           <p class="hero-sub">Находите фильмы, сериалы и мультфильмы, оценивайте каждый сезон и серию от 0 до 100.</p>
           <form class="search-box" onsubmit="event.preventDefault(); searchKinopoiskAndWiki(state.searchQuery);">
@@ -3210,8 +3216,7 @@
       const epCombinedCast = mergeUniquePeople([epGuests, allCast.slice(0, 8)], 18);
 
       if (!state.wikiMetaCache[item.id]?.deepFetched) setTimeout(() => hydrateWikiMetadataForItem(item, { force: false, deep: true }), 40);
-      if (!state.staffCache[item.id]?.wikiFetched) setTimeout(() => hydrateExtendedStaff(item), 70);
-      if (item.type === 'series' && !state.episodesCache[item.id]?.fetchedAt) setTimeout(() => hydrateSeriesEpisodesAndCast(item), 60);
+      if (item.type === 'series' && !isAnimeItem(item) && !state.episodesCache[item.id]?.fetchedAt) setTimeout(() => hydrateSeriesEpisodesAndCast(item), 60);
       if (item.type === 'series' && state.detailScope === 'episode' && epMeta.tvmazeId && !state.episodeGuestCastCache[epMeta.tvmazeId]) {
         setTimeout(() => hydrateEpisodeGuestCast(epMeta.tvmazeId), 50);
       }
@@ -3243,7 +3248,7 @@
               ${item.year ? `<span class="type-pill">${escapeHtml(item.year)}</span>` : ''}
               ${item.country ? `<span class="type-pill">${escapeHtml(item.country)}</span>` : ''}
               ${item.duration ? `<span class="type-pill">${escapeHtml(item.duration)}</span>` : ''}
-              ${item.kpRating ? `<span class="kp-badge">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}</span>` : ''}
+              ${item.kpRating ? `<span class="kp-badge" title="${isAnimeItem(item) ? 'Рейтинг Shikimori' : 'Рейтинг Кинопоиск'}">${icon('starFill', 'sf-icon-sm')} ${item.kpRating}${isAnimeItem(item) ? ' Shiki' : ''}</span>` : ''}
             </div>
             <div>
               <h1 class="detail-title">${escapeHtml(item.title)}</h1>
@@ -3259,6 +3264,7 @@
                 ${isInWishlist(item.id) ? `${icon('bookmarkFill', 'sf-icon-sm')} В списке желаемого` : `${icon('bookmark', 'sf-icon-sm')} Хочу посмотреть`}
               </button>
               ${item.type === 'series' ? `<button class="btn-secondary" onclick="state.showSeasonEditor=!state.showSeasonEditor; renderApp();">${icon('gear', 'sf-icon-sm')} Сезоны и серии</button>` : ''}
+              ${(item.shikiId || state.wikiMetaCache[item.id]?.shikiId) ? `<a class="btn-secondary" href="${SHIKI_BASE}/animes/${item.shikiId || state.wikiMetaCache[item.id]?.shikiId}" target="_blank" rel="noopener noreferrer">${icon('compass', 'sf-icon-sm')} Shikimori</a>` : ''}
             </div>
           </div>
         </section>
@@ -3281,7 +3287,7 @@
               </div>
             ` : ''}
             ${state.detailScope === 'episode' && currentSeasonObj ? `
-              ${hydratingEpisodesIds.has(item.id) ? `<div class="staff-loading-hint">${icon('sync', 'sf-icon-sm spin-icon')} Загружаем названия серий с TVMaze и Wikipedia...</div>` : ''}
+              ${hydratingEpisodesIds.has(item.id) ? `<div class="staff-loading-hint">${icon('sync', 'sf-icon-sm spin-icon')} Загружаем серии (TVMaze и количество серий с Wikipedia)...</div>` : ''}
               <div class="episode-grid">
                 ${Array.from({ length: currentSeasonObj.episodes }, (_, i) => i + 1).map(ep => {
                   const eScore = rec?.episodes?.[`s${currentSeasonObj.num}e${ep}`]?.score;
@@ -3382,8 +3388,7 @@
 
         <div class="cast-columns ${item.isEnglish ? '' : 'single'}">
           <section class="bento-card" style="margin-bottom:0;">
-            <div class="bento-header"><h2 class="bento-title">${icon('person2')} Актёрский состав <span class="count-pill">${visCast.length} из ${allCast.length}</span></h2></div>
-            ${hydratingStaffIds.has(item.id) ? `<div class="staff-loading-hint">${icon('sync', 'sf-icon-sm spin-icon')} Подгружаем актёров с Wikipedia, Wikidata и TVMaze...</div>` : ''}
+            <div class="bento-header"><h2 class="bento-title">${icon('person2')} ${isAnimeItem(item) ? 'Персонажи и актёры' : 'Актёрский состав'} <span class="count-pill">${visCast.length} из ${allCast.length}</span></h2></div>
             ${state.castExpanded && allCast.length > 8 ? `<div class="people-mini-search">${icon('search', 'sf-icon-sm')}<input type="text" placeholder="Поиск среди ${allCast.length} актёров..." value="${escapeHtml(state.castFilterQuery)}" oninput="state.castFilterQuery=this.value; renderApp();" /></div>` : ''}
             <div class="people-grid">
               ${visCast.length ? visCast.map(a => {
